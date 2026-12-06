@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VC0VmwMQ7RhN5Qu32u69Hi3n5BqPzpxRVfwTX8FBaQU='; style-src 'sha256-BT5rzbui0eIRfUA3xSXfhtWuhMUFQEos1AQBSUq8ho8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qd30u/yziPCKfRASYJjJt6SbecUkXv5yho8pwH1Uur8='; style-src 'sha256-BT5rzbui0eIRfUA3xSXfhtWuhMUFQEos1AQBSUq8ho8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -774,7 +774,7 @@ table.rig input.qty{width:72px;min-width:72px}table.rig td:nth-child(2) select{m
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.0', build: '2026-12-06', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.1', build: '2026-12-06', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -3315,9 +3315,10 @@ async function openC(key, c, aad) {
 }
 // Aus Passwort + E-Mail: (1) Anmeldegeheimnis für den Server, (2) Schlüssel zum Auspacken des Betriebsschlüssels.
 // Der Server erhält nie das Passwort selbst und kann den Betriebsschlüssel nicht auspacken.
+// Gleiches Verfahren (auch gleicher Salt) wie HandwerkerPilot: ein Konto mit einer E-Mail-Adresse und einem Passwort für beide Apps.
 async function cloudSecrets(pw, email) {
   const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('stagepilot:' + email.trim().toLowerCase()), iterations: KDF_ITER, hash: 'SHA-256' }, base, 512));
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('handwerkerpilot:' + email.trim().toLowerCase()), iterations: KDF_ITER, hash: 'SHA-256' }, base, 512));
   return { secret: b64u(bits.slice(0, 32)), uk: await importAes(bits.slice(32)) };
 }
 const encName = name => sealC(cdkKey, enc.encode(S(name, 100)), 'hp-member');
@@ -3772,7 +3773,7 @@ async function signUpOrIn(email, pw) {
   } catch (e) {
     if (e.code !== 'user_already_exists' && e.code !== 'email_exists') throw e;
     try { setSession(await authCall('token?grant_type=password', { email, password: s.secret })); }
-    catch { throw new Error('Für diese E-Mail-Adresse gibt es bereits ein Konto mit einem anderen Passwort.'); }
+    catch { throw new Error('Für diese E-Mail-Adresse gibt es bereits ein Konto, z. B. aus HandwerkerPilot. Bitte verwenden Sie dasselbe Passwort wie dort – dann bekommt Ihr Konto zusätzlich einen Betrieb in StagePilot.'); }
   }
   return s;
 }
