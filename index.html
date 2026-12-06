@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VVoPopd6fEiXJ+nZiboduF3IOjWh/VqEX8suvF55rxs='; style-src 'sha256-ynvNo3tXW7/zaTROjmmAc4nmrMbNyD9OofRRBqvAeTY='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-s52fOv4Cmu55115+9vUySo4HL+vEQ1NpBfMc0tKOiKE='; style-src 'sha256-mQWr6dW3izGC/wB+rmYnkexK3UhfzSKKG0pJ3Ip0nIo='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -645,6 +645,10 @@ html.ios-app{height:auto;min-height:min(100lvh,calc(100% + env(safe-area-inset-t
 #pv-bar .pv-title span{font-size:12px;opacity:.7}
 #pv-bar .btn{white-space:nowrap;flex-shrink:0}
 body.previewing{overflow:hidden}
+/* Beim Zoomen (Zwei-Finger) zeigt Safari kurz, was hinter der Vorschau liegt – das (aufwendige, feste) App-Hintergrundbild flimmerte dann.
+   Deshalb während der Vorschau alles andere ausblenden und die ganze Seite in der Vorschaufarbe einfärben. */
+html.previewing,html.previewing body{background:#4b5563!important;background-image:none!important}
+body.previewing>*:not(#print):not(#pv-bar):not(#toasts){display:none!important}
 body.previewing .tabbar{display:none}
 @media (max-width:560px){#pv-bar .pv-hide-s{display:none}#pv-bar{gap:6px;padding-left:8px;padding-right:8px}#pv-bar .btn{padding-left:10px;padding-right:10px}}
 @media print{#pv-bar{display:none!important}}
@@ -800,7 +804,7 @@ table.crew-slots input{min-width:0;width:100%}table.crew-slots input.qty{max-wid
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.5', build: '2026-12-06', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.6', build: '2026-12-06', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -4520,8 +4524,8 @@ let pv = null;
 function closePreview() {
   if (!pv) return; const p = $('#print');
   p.classList.remove('pdf-measure', 'pv'); p.innerHTML = ''; p.removeAttribute('role'); p.removeAttribute('aria-modal'); p.removeAttribute('aria-label');
-  const bar = $('#pv-bar'); if (bar) bar.remove(); document.body.classList.remove('previewing');
-  const back = pv.returnFocus; pv = null; if (back && back.focus) back.focus({ preventScroll: true });
+  const bar = $('#pv-bar'); if (bar) bar.remove(); document.body.classList.remove('previewing'); document.documentElement.classList.remove('previewing');
+  const back = pv.returnFocus, y = pv.scrollY || 0; pv = null; window.scrollTo(0, y); if (back && back.focus) back.focus({ preventScroll: true });
 }
 function pvFit() {
   if (!pv) return; const pages = $('#print .pv-pages'); if (!pages) return;
@@ -4559,7 +4563,7 @@ async function printDoc(tpl) {
     <button type="button" class="btn ghost" data-pv="zoom" hidden>Vergrößern</button>
     ${pdfOnly ? '' : html`<button type="button" class="btn" data-pv="print">${icon('printer')}<span class="pv-hide-s"> Drucken</span></button>`}
     <button type="button" class="btn primary" data-pv="pdf">${icon('download')} ${pdfOnly ? 'PDF / Drucken' : share ? 'PDF teilen' : 'PDF speichern'}</button>`);
-  document.body.appendChild(bar); document.body.classList.add('previewing'); pvFit();
+  document.body.appendChild(bar); pv.scrollY = window.scrollY; document.documentElement.classList.add('previewing'); document.body.classList.add('previewing'); pvFit();
   bar.querySelector('[data-pv=pdf]').focus({ preventScroll: true });
   // PDF schon im Hintergrund bauen, damit „Teilen“ sofort nach dem Tipp öffnet (sonst blockiert Safari das Teilen)
   pv.pdfP = pdfFrom(src).then(r => { if (pv) pv.pdf = r; return r; });
