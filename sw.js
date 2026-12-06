@@ -1,5 +1,5 @@
 // StagePilot Service Worker – Offline-Betrieb. Speichert nur die App-Dateien, keine Nutzerdaten.
-const CACHE = 'stagepilot-1.0.1';
+const CACHE = 'stagepilot-1.0.2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

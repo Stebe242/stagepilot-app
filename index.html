@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qd30u/yziPCKfRASYJjJt6SbecUkXv5yho8pwH1Uur8='; style-src 'sha256-BT5rzbui0eIRfUA3xSXfhtWuhMUFQEos1AQBSUq8ho8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8Ox967ZH4ih3jlzzWT5B/5xzzUlYuSdtTNBBl9gBDbs='; style-src 'sha256-BT5rzbui0eIRfUA3xSXfhtWuhMUFQEos1AQBSUq8ho8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -774,7 +774,7 @@ table.rig input.qty{width:72px;min-width:72px}table.rig td:nth-child(2) select{m
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.1', build: '2026-12-06', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.2', build: '2026-12-06', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -3781,7 +3781,7 @@ async function useCdk(raw) { cloud.cdk = b64(raw); cdkKey = await importAes(raw)
 async function cloudLogin(email, pw) {
   const s = await signIn(email, pw);
   const ms = await api(`memberships?user_id=eq.${cloud.uid}&active=eq.true&select=company_id,role,wrapped_key,name_enc,companies(name,sync,app,license,seats,created_at)&order=created_at`).then(l => l.filter(x => !x.companies || (x.companies.app || 'handwerkerpilot') === APP_ID));
-  if (!ms.length) throw new Error(`Dieses Konto hat (noch) keinen Betrieb in ${APP.name}. Legen Sie einen an oder nutzen Sie als Mitarbeiter den Einladungslink.`);
+  if (!ms.length) throw new CloudError('app', `Dieses Konto hat (noch) keinen Betrieb in ${APP.name}. Legen Sie einen an oder nutzen Sie als Mitarbeiter den Einladungslink.`, 0, 'no_company');
   const m = ms.find(x => x.role === 'chef') || ms[0];
   let raw; try { raw = await openC(s.uk, m.wrapped_key, 'hp-cdk'); } catch { throw new Error('Der Betriebsschlüssel konnte nicht entschlüsselt werden.'); }
   await useCdk(raw);
@@ -3841,8 +3841,10 @@ const loginBody = () => html`<p class="muted">Mit dem Konto anmelden, das Sie be
   <p class="hint">Passwort vergessen? Chef: <button type="button" class="linklike" data-act="pw-recover-chef">mit Wiederherstellungsschlüssel zurücksetzen</button>. Büro/Mitarbeiter: den Chef um einen Link zum Zurücksetzen bitten.</p>`;
 ACTIONS['cloud-login'] = async () => {
   const r = await modal({ title: 'Beim Betrieb anmelden', submit: 'Anmelden', body: loginBody(),
-    validate: async d => { checkCloudInput(d, false); try { const n = await cloudLogin(d.email, d.pw); return { pw: d.pw, n }; } catch (e) { failCloud(e); } } });
+    validate: async d => { checkCloudInput(d, false); try { const n = await cloudLogin(d.email, d.pw); return { pw: d.pw, n }; } catch (e) { if (e.code === 'no_company') return { pw: d.pw, email: d.email, none: true }; failCloud(e); } } });
   if (!r) return;
+  // Konto gibt es schon (z. B. aus HandwerkerPilot), aber noch ohne Betrieb in dieser App: gleich hier anlegen
+  if (r.none) return addAppCompany(r.email, r.pw);
   const st = emptyState(); st.employees = [];
   await finishCloudSetup(r.pw, st, 'Anmeldung');
   toast(syncOn() ? `Angemeldet bei ${cloud.cname}. Daten werden geladen …` : `Angemeldet bei ${cloud.cname}. Der Team-Abgleich ist aus: Die Daten des Betriebs liegen nur auf dem Gerät, auf dem sie erfasst wurden. Der Chef kann den Abgleich dort einschalten.`, syncOn() ? 'ok' : 'info');
@@ -3862,6 +3864,17 @@ ACTIONS['cloud-register'] = async () => {
   await finishCloudSetup(r.pw, st, 'Betrieb registriert');
   toast('Konto angelegt. Ihre Daten bleiben auf diesem Gerät.');
 };
+async function addAppCompany(email, pw) {
+  const r = await modal({ title: `Betrieb in ${APP.name} anlegen`, submit: 'Betrieb anlegen', body: html`<div class="alert info"><p>Ihr Konto <strong>${email}</strong> ist angemeldet, hat aber noch keinen Betrieb in ${APP.name} – zum Beispiel, weil Sie es bisher für HandwerkerPilot nutzen. Legen Sie jetzt Ihren ${APP.name}-Betrieb an. E-Mail und Passwort bleiben gleich; die Daten beider Apps bleiben getrennt.</p></div>
+    <div class="fields"><div class="full"><label for="ac-co">Name des Betriebs *</label><input id="ac-co" name="company" required maxlength="120" autocomplete="organization"></div>
+    <div class="full"><label for="ac-na">Ihr Name *</label><input id="ac-na" name="name" required maxlength="100" autocomplete="name"></div></div>`,
+    validate: async d => { if (!S(d.company).trim() || !S(d.name).trim()) throw new Error('Bitte Betrieb und Namen angeben.'); try { return { code: await cloudRegister({ email, pw, company: d.company, name: d.name }) }; } catch (e) { failCloud(e); } } });
+  if (!r) { cloud = null; cdkKey = null; return; }
+  const st = emptyState(); applyGate(st);
+  await showRecoveryCode(r.code, true); st.settings.company = cloud.cname; st.settings.owner = cloud.name; st.employees = [{ id: cloud.uid, name: cloud.name, active: true }];
+  await finishCloudSetup(pw, st, 'Betrieb angelegt (bestehendes Konto)');
+  toast(`${APP.name}-Betrieb angelegt. Sie melden sich in beiden Apps mit derselben E-Mail an.`);
+}
 // Bestehende lokale Daten in einen neuen Cloud-Betrieb übernehmen
 ACTIONS['cloud-create'] = async () => {
   const r = await modal({ title: 'Konto anlegen', submit: 'Konto anlegen', wide: true, body: html`<div class="alert info"><p>Ihre Daten bleiben auf diesem Gerät und werden nicht übertragen. Das Passwort des Kontos schützt künftig auch die Daten auf diesem Gerät und ersetzt das bisherige Gerätepasswort.</p></div>${registerBody(state.settings.company, state.settings.owner)}`,
