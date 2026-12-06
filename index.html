@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-7Q26vftsu5es4o5ekpi2OM6ouhnehKxw/Trj+yaEnR4='; style-src 'sha256-m+5mvz6VfiT2H0VHm4YW5UHHHKrz8R7v4FjKg14cJ8k='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IaYhKO/C9XR/bDgRoYpGZAr2kLq2r04lU2lND99oF5E='; style-src 'sha256-ynvNo3tXW7/zaTROjmmAc4nmrMbNyD9OofRRBqvAeTY='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -760,6 +760,23 @@ table.rig input.qty{width:72px;min-width:72px}table.rig td:nth-child(2) select{m
 .ri-prev .table-wrap{margin:6px 0}
 .pre{white-space:pre-line}
 .strong{font-weight:600}
+/* Personal-Anfragen */
+table.crew th.crew-h{vertical-align:bottom;min-width:120px}
+table.crew th.crew-h span{display:block;font-weight:600}
+table.crew th.crew-h .badge{display:inline-flex;margin-top:4px;font-weight:600}
+table.crew td.crew-c{text-align:center}
+.crew-ans{min-width:96px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+.crew-ans.ok{background:#1d4a38;color:#a8f0ca;border-color:#1d4a38}.crew-ans.warn{background:#5a4522;color:#ffdfa1;border-color:#5a4522}.crew-ans.danger{background:#5a1f22;color:#ffc4c4;border-color:#5a1f22}
+[data-theme=hell] .crew-ans.ok{background:#d6f1e3;color:#155c3c;border-color:#b5e2c9}[data-theme=hell] .crew-ans.warn{background:#fbecd0;color:#6b4a10;border-color:#f0d59f}[data-theme=hell] .crew-ans.danger{background:#fadcdc;color:#7d1f22;border-color:#f0b8b8}
+table.crew-slots input{min-width:0;width:100%}table.crew-slots input.qty{max-width:80px}
+.ask-slots{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.ask-slot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg-btn{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer;min-height:44px}
+.seg-btn.on.ok{background:#1d4a38;color:#a8f0ca;border-color:#2f7a5a}.seg-btn.on.warn{background:#5a4522;color:#ffdfa1;border-color:#8a6a33}.seg-btn.on.danger{background:#5a1f22;color:#ffc4c4;border-color:#8a3338}
+[data-theme=hell] .seg-btn.on.ok{background:#d6f1e3;color:#155c3c}[data-theme=hell] .seg-btn.on.warn{background:#fbecd0;color:#6b4a10}[data-theme=hell] .seg-btn.on.danger{background:#fadcdc;color:#7d1f22}
+.seg-btn:disabled{opacity:.5;cursor:default}
+.muted-card{opacity:.7}
 </style>
 </head>
 <body class="gated">
@@ -783,7 +800,7 @@ table.rig input.qty{width:72px;min-width:72px}table.rig td:nth-child(2) select{m
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.3', build: '2026-12-06', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.4', build: '2026-12-06', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -920,7 +937,7 @@ async function unseal(v) {
   try { return await aesDecrypt(dek, v.iv, v.ct); } catch { throw new Error('Datensatz konnte nicht entschlüsselt werden (beschädigt oder falscher Schlüssel).'); }
 }
 
-const emptyState = () => ({ schema: 2, settings: { company: '', owner: '', street: '', zip: '', city: '', zipCity: '', phone: '', email: '', autoLockMin: 10, backupDays: 7, lastBackupAt: '', ...sanSettingsExtras({}) }, customers: [], orders: [], tasks: [], photos: [], seq: {}, audit: [], catalog: defaultCatalog(), employees: [], time: [], timers: [], offerSeq: {}, invoiceSeq: {} });
+const emptyState = () => ({ schema: 2, settings: { company: '', owner: '', street: '', zip: '', city: '', zipCity: '', phone: '', email: '', autoLockMin: 10, backupDays: 7, lastBackupAt: '', ...sanSettingsExtras({}) }, customers: [], orders: [], tasks: [], photos: [], seq: {}, audit: [], catalog: defaultCatalog(), employees: [], time: [], timers: [], offerSeq: {}, invoiceSeq: {}, asks: [], avail: [] });
 const cust = id => state.customers.find(c => c.id === id);
 const ord = id => state.orders.find(o => o.id === id);
 const custName = o => (state.customers.find(c => c.id === o.customerId) || {}).name || o.cName || 'Kein Kunde';
@@ -1524,7 +1541,7 @@ ROUTES.dashboard = () => {
   const stat = (label, value) => html`<div class="metric static"><span class="metric-label">${label}</span><span class="metric-value">${value}</span></div>`;
   return html`${pageHead(`${greet}${owner ? ', ' + owner : ''}!`, fmtLong(new Date()), newOrderBtn())}
   ${abBanner()}${backupDue() ? html`<div class="alert warn"><p><strong>Backup empfohlen:</strong> ${st.settings.lastBackupAt ? `Die letzte Sicherung ist ${daysSince(st.settings.lastBackupAt)} Tage alt.` : 'Es wurde noch kein Backup erstellt.'} Ihre Daten liegen nur auf diesem Gerät.</p><button class="btn small" data-go="backup">Jetzt sichern</button></div>` : ''}
-  ${accountBanner()}${licLocked() ? '' : licenseBanner()}${demoBanner()}${reminderCard()}${isEmpty ? html`<section class="card"><h2>Willkommen bei StagePilot 👋</h2><p class="muted">In drei Schritten startklar:</p><ol class="steps"><li><a href="#/settings">Betriebsdaten eintragen</a> – erscheinen auf Ausdrucken und Berichten.</li><li><a href="#/customers">Ersten Kunden anlegen</a>.</li><li>Einen Auftrag anlegen und Checkliste, Aufgaben und Fotos zuordnen.</li></ol><p class="small muted">Zu viele Funktionen? Unter <a href="#/settings">Einstellungen</a> gibt es einen <strong>Einfach-Modus</strong> und die Auswahl Ihrer <strong>Bereiche</strong>.</p><div class="row-actions"><button class="btn primary" data-act="customer-new">${icon('plus')} Ersten Kunden anlegen</button><button class="btn ghost" data-act="demo-load">Mit Beispieldaten ausprobieren</button></div></section>` : ''}
+  ${accountBanner()}${licLocked() ? '' : licenseBanner()}${demoBanner()}${reminderCard()}${crewDashCard()}${isEmpty ? html`<section class="card"><h2>Willkommen bei StagePilot 👋</h2><p class="muted">In drei Schritten startklar:</p><ol class="steps"><li><a href="#/settings">Betriebsdaten eintragen</a> – erscheinen auf Ausdrucken und Berichten.</li><li><a href="#/customers">Ersten Kunden anlegen</a>.</li><li>Einen Auftrag anlegen und Checkliste, Aufgaben und Fotos zuordnen.</li></ol><p class="small muted">Zu viele Funktionen? Unter <a href="#/settings">Einstellungen</a> gibt es einen <strong>Einfach-Modus</strong> und die Auswahl Ihrer <strong>Bereiche</strong>.</p><div class="row-actions"><button class="btn primary" data-act="customer-new">${icon('plus')} Ersten Kunden anlegen</button><button class="btn ghost" data-act="demo-load">Mit Beispieldaten ausprobieren</button></div></section>` : ''}
   <div class="metrics">${metric('Aktive Einsätze', active.length, 'sites', false, 'Einsätze ansehen')}${metric('Offene Angebote / pausiert', planned.length, 'orders', false, 'Aufträge ansehen')}${metric('Offene Aufgaben', open.length, 'tasks', false, 'Aufgaben ansehen')}${metric('Überfällige Aufgaben', over.length, 'tasks', over.length > 0, 'Jetzt prüfen')}</div>
   <div class="metrics">${isWorker() ? stat('Kunden', st.customers.length) : metric('Kunden', st.customers.length, 'customers', false, 'Kunden ansehen')}${metric('Offene Checklisten', cls.length, 'checklists', false, 'Checklisten ansehen')}${metric('Termine nächste 7 Tage', events.length, 'plan', false, 'Wochenplan ansehen')}${metric('Abgeschlossene Aufträge', done.length, 'orders', false, 'Erledigte ansehen', 'Erledigt')}</div>
   ${dashExtras()}
@@ -2551,6 +2568,7 @@ function sanTopExtras(o, st) {
   const eids = new Set(st.employees.map(e => e.id)), oids = new Set(st.orders.map(x => x.id));
   st.time = arr(o.time).filter(t => t && typeof t === 'object' && eids.has(t.employeeId) && D(t.date)).slice(0, 200000).map(t => ({ id: ID(t.id) || uid(), orderId: oids.has(t.orderId) ? t.orderId : '', employeeId: t.employeeId, date: D(t.date), start: TIME(t.start), end: TIME(t.end), pause: Math.min(600, Math.round(num(t.pause, 600))), hours: num(t.hours, 24), note: S(t.note, 300) }));
   st.timers = arr(o.timers).filter(t => t && typeof t === 'object' && eids.has(t.employeeId) && oids.has(t.orderId)).map(t => ({ employeeId: t.employeeId, orderId: t.orderId, startedAt: TS(t.startedAt) }));
+  st.asks = arr(o.asks).map(askSan).filter(Boolean).slice(0, 2000); st.avail = arr(o.avail).map(availSan).filter(Boolean).slice(0, 20000);
   st.offerSeq = {}; const os = o.offerSeq && typeof o.offerSeq === 'object' ? o.offerSeq : {};
   for (const k of Object.keys(os)) if (/^\d{4}$/.test(k) && Number.isInteger(os[k]) && os[k] >= 0) st.offerSeq[k] = os[k];
   st.invoiceSeq = {}; const is = o.invoiceSeq && typeof o.invoiceSeq === 'object' ? o.invoiceSeq : {};
@@ -2624,7 +2642,7 @@ function dashExtras() {
 }
 
 // ---------- Auftragsdetail mit Reitern ----------
-const OTABS = [['', 'Übersicht'], ['ablauf', 'Ablauf & Acts'], ['pack', 'Packliste'], ['technik', 'Traversen & Strom'], ['angebot', 'Angebot'], ['zeiten', 'Zeiten'], ['tagebuch', 'Protokoll'], ['abnahme', 'Schäden & Übergabe'], ['rechnung', 'Rechnung'], ['fotos', 'Fotos']];
+const OTABS = [['', 'Übersicht'], ['ablauf', 'Ablauf & Acts'], ['crew', 'Personal'], ['pack', 'Packliste'], ['technik', 'Traversen & Strom'], ['angebot', 'Angebot'], ['zeiten', 'Zeiten'], ['tagebuch', 'Protokoll'], ['abnahme', 'Schäden & Übergabe'], ['rechnung', 'Rechnung'], ['fotos', 'Fotos']];
 // Weitere Reiter tragen ihre Ansicht und Zählung hier ein (Mietpark, Ablauf, Technik)
 const OTAB_VIEW = {}, OTAB_COUNT = {};
 ROUTES.order = arg => {
@@ -3304,8 +3322,8 @@ const isOffice = () => cloudOn() && !isWorker();
 const isChef = () => myRole() === 'chef';
 const WORKER_HIDDEN = new Set(['offers', 'gear', 'customers', 'customer', 'catalog', 'exports', 'backup', 'invoices']);
 const routeAllowed = name => (!isWorker() || !WORKER_HIDDEN.has(name)) && featRoute(name);
-const tabAllowed = tab => (!isWorker() || !['angebot', 'material', 'rechnung'].includes(tab)) && featTab(tab);
-const navItems = () => NAV.filter(n => !n || routeAllowed(n[0]));
+const tabAllowed = tab => (!isWorker() || !['angebot', 'material', 'rechnung', 'crew'].includes(tab)) && featTab(tab);
+const navItems = () => NAV.filter(n => !n || (routeAllowed(n[0]) && (n[0] !== 'asks' || (cloudOn() && (isWorker() || state.asks.length)))));
 
 class CloudError extends Error { constructor(kind, msg, status, code) { super(msg || kind); this.kind = kind; this.status = status || 0; this.code = code || ''; } }
 
@@ -3435,8 +3453,8 @@ function cloudForget() { cloud = null; cdkKey = null; clearTimeout(syncTimer); s
 // ---------- Abbildung: lokaler Zustand <-> Server-Datensätze ----------
 const DEVICE_SETTINGS = ['autoLockMin', 'backupDays', 'lastBackupAt'];
 const CORE = ['id', 'number', 'title', 'type', 'status', 'priority', 'address', 'start', 'end', 'description', 'checklist', 'plannedHours', 'rooms', 'diary', 'defects', 'timesheets', 'apptTime', 'remindedFor', 'confirmedAt', 'event', 'runsheet', 'acts', 'dj', 'pack', 'rig', 'createdAt', 'updatedAt'];
-const OFFICE = ['customerId', 'value', 'offer', 'materials', 'bought', 'acceptance', 'invoices'];
-const KORD = { settings: 0, catalog: 1, customer: 2, order: 3, office: 4, task: 5, time: 6, photo: 7 };
+const OFFICE = ['customerId', 'value', 'offer', 'materials', 'bought', 'acceptance', 'invoices', 'crew'];
+const KORD = { settings: 0, catalog: 1, customer: 2, order: 3, office: 4, task: 5, time: 6, photo: 7, ask: 8, avail: 9 };
 const PHOTO_META = ['id', 'orderId', 'category', 'note', 'name', 'date', 'size'];
 const pick = (o, keys) => { const r = {}; for (const k of keys) r[k] = o[k] === undefined ? null : o[k]; return r; };
 async function extract() {
@@ -3458,6 +3476,10 @@ async function extract() {
   for (const p of state.photos) { const orid = await rid(p.orderId); if (!office && !cloud.recs[orid]) continue; put(await rid(p.id), 'photo', orid, null, pick(p, PHOTO_META)); }
   const members = new Set(cloud.members.map(m => m.id));
   for (const t of state.time) { if (!office && t.employeeId !== me) continue; put(await rid(t.id), 'time', t.orderId ? await rid(t.orderId) : null, members.has(t.employeeId) ? t.employeeId : me, t); }
+  // Personal-Anfragen: je Mitarbeiter ein Datensatz, den nur er lesen kann; die Antwort schreibt nur er selbst
+  if (office) { for (const o of state.orders) if (o.crew) for (const e of Object.keys(o.crew.asked)) if (members.has(e)) { const a = askOf(o, e); put(await rid(a.id), 'ask', null, e, a); } }
+  else for (const a of state.asks) if (a.empId === me) put(await rid(a.id), 'ask', null, me, a);
+  for (const a of state.avail) if (office ? members.has(a.empId) : a.empId === me) put(await rid(a.id), 'avail', null, a.empId, a);
   return out;
 }
 function replaceById(list, item) { const i = list.findIndex(x => x.id === item.id); if (i >= 0) list[i] = item; else list.push(item); }
@@ -3497,6 +3519,8 @@ function applyPut(kind, d) {
       const s = sanitizeState({ orders: [{ id: d.orderId }], photos: [d] }).photos[0]; if (!s || !ord(s.orderId)) return false;
       replaceById(state.photos, s); return true;
     }
+    case 'ask': { if (isOffice()) return false; const a = askSan(d); if (!a) return false; replaceById(state.asks, a); return true; }
+    case 'avail': { const a = availSan(d); if (!a) return false; replaceById(state.avail, a); if (isOffice()) availToCrew(a); return true; }
     case 'time': {
       if (typeof d.employeeId !== 'string' || !ID(d.employeeId)) return false;
       addEmployee(d.employeeId, (cloud.members.find(m => m.id === d.employeeId) || {}).name);
@@ -3518,6 +3542,8 @@ function applyDel(kind, id) {
     if (isWorker()) state.time = state.time.filter(t => t.orderId !== id);
   } else if (kind === 'task') state.tasks = state.tasks.filter(t => t.id !== id);
   else if (kind === 'time') state.time = state.time.filter(t => t.id !== id);
+  else if (kind === 'ask') { state.asks = state.asks.filter(a => a.id !== id); }
+  else if (kind === 'avail') state.avail = state.avail.filter(a => a.id !== id);
   else if (kind === 'photo') { if (state.photos.some(p => p.id === id)) removedPhotos.push(id); state.photos = state.photos.filter(p => p.id !== id); }
 }
 // Zusammenführen bei gleichzeitiger Änderung: Listen mit IDs werden vereinigt, sonst gewinnt dieses Gerät.
@@ -7278,6 +7304,185 @@ CHANGES['rider-files'] = async el => {
   if (done) { persist(); if (ctx.newband && ctx.last && riders.length === 1) go('#/bands/' + ctx.last); else rerender(); toast('Übernommen – bitte kurz gegenlesen.'); }
   if (bad.length) toast(bad.map(x => `${x.file.name}: ${x.error || x.res.error}`).join(' · '), 'error');
 };
+
+// ---- 29_crew.js ----
+// ===================== Personal: Termine je Veranstaltung, Mitarbeiter anfragen, Zusagen =====================
+// Im Auftrag (Büro): o.crew = { slots, asked, answers, notes, answeredAt, msg }. Im Team bekommt jeder angefragte Mitarbeiter
+// einen eigenen, verschlüsselten Datensatz „ask“ (nur er kann ihn lesen) und antwortet mit „avail“ (nur er schreibt ihn).
+// Mitarbeiter ohne App: Anfrage als Nachricht (WhatsApp, SMS, Teilen), Antwort trägt das Büro per Klick ein.
+const CREW_ANS = ['ja', 'vielleicht', 'nein'];
+const CREW_LABELS = ['Aufbau', 'Veranstaltung', 'Abbau', 'Get-in / Anlieferung', 'Soundcheck', 'Show', 'Rückbau', 'Transport', 'Lager / Verladen', 'Probe'];
+const ASK_ID = /^[A-Za-z0-9_-]{1,64}:(ask|avail):[A-Za-z0-9_-]{1,64}$/;
+function slotSan(x) { const r = x && typeof x === 'object' ? x : {}; return { id: ID(r.id) || uid(), label: S(r.label, 60).trim() || 'Termin', date: D(r.date), start: TM(r.start), end: TM(r.end), need: Math.max(0, Math.min(99, Math.round(N(r.need)))) }; }
+function ansMap(m) { const o = {}; if (m && typeof m === 'object') for (const [k, v] of Object.entries(m)) if (ID(k) && CREW_ANS.includes(v)) o[k] = v; return o; }
+function crewSan(c) {
+  const x = c && typeof c === 'object' ? c : {}, asked = {}, answers = {}, notes = {}, answeredAt = {};
+  for (const [k, v] of Object.entries(x.asked && typeof x.asked === 'object' ? x.asked : {})) if (ID(k)) asked[k] = TS(v) || nowISO();
+  for (const [k, v] of Object.entries(x.answers && typeof x.answers === 'object' ? x.answers : {})) if (ID(k)) answers[k] = ansMap(v);
+  for (const [k, v] of Object.entries(x.notes && typeof x.notes === 'object' ? x.notes : {})) if (ID(k) && v) notes[k] = S(v, 300);
+  for (const [k, v] of Object.entries(x.answeredAt && typeof x.answeredAt === 'object' ? x.answeredAt : {})) if (ID(k) && v) answeredAt[k] = TS(v);
+  return { slots: arr(x.slots).filter(s => s && typeof s === 'object').slice(0, 30).map(slotSan), asked, answers, notes, answeredAt, msg: S(x.msg, 1000) };
+}
+ORDER_EXT.push(x => ({ crew: x.crew ? crewSan(x.crew) : null }));
+// Anfrage, wie sie der Mitarbeiter bekommt (ohne Preise, Kunden oder Antworten anderer)
+function askSan(d) {
+  if (!d || typeof d !== 'object' || typeof d.id !== 'string' || !ASK_ID.test(d.id) || !ID(d.orderId) || !ID(d.empId)) return null;
+  return { id: d.id, orderId: d.orderId, empId: d.empId, title: S(d.title, 200), place: S(d.place, 300), from: S(d.from, 120), msg: S(d.msg, 1000), at: TS(d.at) || '', done: d.done === true, slots: arr(d.slots).filter(s => s && typeof s === 'object').slice(0, 30).map(slotSan) };
+}
+function availSan(d) {
+  if (!d || typeof d !== 'object' || typeof d.id !== 'string' || !ASK_ID.test(d.id) || !ID(d.orderId) || !ID(d.empId)) return null;
+  return { id: d.id, orderId: d.orderId, empId: d.empId, answers: ansMap(d.answers), note: S(d.note, 300), at: TS(d.at) || '' };
+}
+const askOf = (o, e) => askSan({ id: `${o.id}:ask:${e}`, orderId: o.id, empId: e, title: o.title, place: [o.event && o.event.venue, o.address].filter(Boolean).join(', '), from: state.settings.company || '', msg: o.crew.msg, at: o.crew.asked[e], done: o.status === 'Erledigt', slots: o.crew.slots });
+function availToCrew(a) {
+  const o = ord(a.orderId); if (!o || !o.crew || !o.crew.asked[a.empId]) return;
+  o.crew.answers[a.empId] = { ...a.answers }; if (a.note) o.crew.notes[a.empId] = a.note; else delete o.crew.notes[a.empId]; o.crew.answeredAt[a.empId] = a.at || nowISO();
+}
+const appUser = id => cloudOn() && cloud.members.some(m => m.id === id && m.active !== false);
+const crewName = id => (state.employees.find(e => e.id === id) || (cloudOn() && cloud.members.find(m => m.id === id)) || {}).name || 'Mitarbeiter';
+const slotWhen = s => [s.date ? new Date(s.date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '', s.start ? s.start + (s.end ? '–' + s.end : '') + ' Uhr' : ''].filter(Boolean).join(' ');
+const crewCount = (o, s) => Object.values(o.crew.answers).filter(a => a[s.id] === 'ja').length;
+const ANS_UI = { ja: ['✓', 'Ja', 'ok'], vielleicht: ['?', 'Vielleicht', 'warn'], nein: ['✗', 'Nein', 'danger'], '': ['–', 'offen', ''] };
+
+// ---------- Reiter „Personal“ im Auftrag ----------
+OTAB_COUNT.crew = o => o.crew ? Object.keys(o.crew.asked).length : 0;
+OTAB_VIEW.crew = o => {
+  const c = o.crew || crewSan({}), slots = c.slots, asked = Object.keys(c.asked), emps = state.employees.filter(e => e.active || c.asked[e.id]);
+  const at = (s, k, t, extra = '') => html`<input type="${t}" value="${s[k]}" data-change="crew-slot" data-order="${o.id}" data-id="${s.id}" data-k="${k}" ${raw(extra)} aria-label="${k}">`;
+  return html`<section class="card"><div class="card-head"><h2>${icon('calendar')} Termine für das Personal</h2><div class="actions">
+      <button class="btn small" data-act="crew-slot-add" data-order="${o.id}">${icon('plus')} Termin</button>${slots.length ? '' : html`<button class="btn small" data-act="crew-tpl" data-order="${o.id}">Aufbau · Veranstaltung · Abbau</button>`}</div></div>
+    ${slots.length ? html`<div class="table-wrap"><table class="calc crew-slots"><thead><tr><th>Was</th><th>Tag</th><th>von</th><th>bis</th><th class="num">Leute gebraucht</th><th></th></tr></thead><tbody>
+      ${slots.map(s => html`<tr><td>${at(s, 'label', 'text', 'list="dl-crew" maxlength="60"')}</td><td>${at(s, 'date', 'date')}</td><td>${at(s, 'start', 'time')}</td><td>${at(s, 'end', 'time')}</td><td class="num">${at(s, 'need', 'number', 'min="0" max="99" class="qty"')}</td>
+        <td><button class="icon-btn" data-act="crew-slot-del" data-order="${o.id}" data-id="${s.id}" aria-label="Termin löschen">${icon('trash')}</button></td></tr>`)}</tbody></table></div>
+      <datalist id="dl-crew">${CREW_LABELS.map(l => html`<option value="${l}">`)}</datalist>`
+    : empty('Noch keine Termine.', 'Legen Sie die Termine an, für die Sie Leute brauchen – z. B. Aufbau am Vortag, Veranstaltung, Abbau.')}</section>
+  <section class="card"><div class="card-head"><h2>${icon('users')} Wer kann?</h2><div class="actions">
+      ${slots.length ? html`<button class="btn small primary" data-act="crew-ask" data-order="${o.id}">Mitarbeiter anfragen</button>` : ''}
+      ${asked.length ? html`<button class="btn small" data-act="crew-msg" data-order="${o.id}">Als Nachricht senden</button><button class="btn small" data-act="crew-print" data-order="${o.id}">${icon('printer')} Einsatzplan</button>` : ''}
+      ${asked.length && isOffice() ? html`<button class="btn small" data-act="crew-assign" data-order="${o.id}">Zusagen einteilen</button>` : ''}</div></div>
+    ${!slots.length ? html`<p class="muted small">Erst Termine anlegen, dann Mitarbeiter anfragen.</p>` : !asked.length ? html`<p class="muted small">Noch niemand angefragt. ${emps.length ? '' : html`Legen Sie zuerst Mitarbeiter an (<a href="#/times">Zeiterfassung</a>${cloudOn() ? '' : ' oder im Team-Betrieb einladen'}).`}</p>` : html`
+    <div class="table-wrap"><table class="calc crew"><thead><tr><th>Mitarbeiter</th>${slots.map(s => { const n = crewCount(o, s); return html`<th class="crew-h"><span>${s.label}</span><span class="small muted">${slotWhen(s)}</span><span class="badge ${s.need && n >= s.need ? 'ok' : n ? 'warn' : ''}">${n}${s.need ? ' / ' + s.need : ''} zugesagt</span></th>`; })}<th>Hinweis</th></tr></thead><tbody>
+      ${asked.map(e => { const a = c.answers[e] || {}; return html`<tr><td><strong>${crewName(e)}</strong><br><span class="small muted">${appUser(e) ? (c.answeredAt[e] ? 'per App · ' + fmtDT(c.answeredAt[e]) : 'App · noch keine Antwort') : 'ohne App · Antwort von Hand'}</span></td>
+        ${slots.map(s => { const v = a[s.id] || '', [sym, lab, cls] = ANS_UI[v]; return html`<td class="crew-c"><button type="button" class="crew-ans ${cls}" data-act="crew-cell" data-order="${o.id}" data-emp="${e}" data-id="${s.id}" title="Antwort ändern" aria-label="${crewName(e)}, ${s.label}: ${lab}">${sym} ${lab}</button></td>`; })}
+        <td class="small">${c.notes[e] || ''}<button class="icon-btn" data-act="crew-unask" data-order="${o.id}" data-emp="${e}" aria-label="Anfrage an ${crewName(e)} zurückziehen">${icon('trash')}</button></td></tr>`; })}</tbody></table></div>
+    <p class="hint">${cloudOn() ? 'Mitarbeiter mit App sehen die Anfrage unter „Anfragen“ und antworten dort; ihre Antworten kommen beim nächsten Abgleich hier an. ' : ''}Antworten können Sie jederzeit per Klick setzen (offen → Ja → Vielleicht → Nein). Ändern Sie Termine nach der Anfrage, bekommen App-Nutzer die neuen Zeiten automatisch – fragen Sie bei größeren Änderungen am besten kurz nach.</p>`}</section>`;
+};
+const crewOf = o => { if (!o.crew) o.crew = crewSan({}); return o.crew; };
+ACTIONS['crew-slot-add'] = d => { const o = ord(d.order); if (!o || isWorker()) return; const c = crewOf(o), last = c.slots[c.slots.length - 1]; c.slots.push(slotSan({ label: '', date: last ? last.date : o.start })); persist(); rerender(); setTimeout(() => { const l = document.querySelectorAll('[data-change=crew-slot][data-k=label]'); if (l.length) l[l.length - 1].focus(); }, 0); };
+ACTIONS['crew-tpl'] = d => {
+  const o = ord(d.order); if (!o || isWorker()) return; const c = crewOf(o), ev = o.event || {}, s = o.start || todayISO(), e = o.end || s;
+  const show = ev.showStart || '', end = ev.curfew || '';
+  c.slots.push(slotSan({ label: 'Aufbau', date: s, start: ev.getIn || '08:00', end: show || '16:00', need: 4 }), slotSan({ label: 'Veranstaltung', date: s, start: show || '18:00', end: end || '', need: 2 }), slotSan({ label: 'Abbau', date: e, start: end || '23:00', end: ev.getOut || '', need: 4 }));
+  persist(); rerender(); toast('Drei Termine angelegt – Zeiten bitte anpassen.');
+};
+CHANGES['crew-slot'] = el => { const o = ord(el.dataset.order); if (!o || !o.crew || isWorker()) return; const s = o.crew.slots.find(x => x.id === el.dataset.id); if (!s) return; s[el.dataset.k] = el.value; Object.assign(s, slotSan(s)); persist(); if (['date', 'start', 'end', 'label', 'need'].includes(el.dataset.k)) rerender(); };
+ACTIONS['crew-slot-del'] = async d => { const o = ord(d.order); if (!o || !o.crew) return; const s = o.crew.slots.find(x => x.id === d.id); if (!s) return;
+  const n = Object.values(o.crew.answers).filter(a => a[s.id]).length;
+  if (n && !await confirmDlg({ title: `„${s.label}“ löschen?`, message: `${n} Antwort(en) zu diesem Termin gehen verloren.` })) return;
+  o.crew.slots = o.crew.slots.filter(x => x.id !== s.id); for (const a of Object.values(o.crew.answers)) delete a[s.id]; persist(); rerender(); };
+ACTIONS['crew-cell'] = d => {
+  const o = ord(d.order); if (!o || !o.crew || isWorker()) return; const a = o.crew.answers[d.emp] = o.crew.answers[d.emp] || {}, cur = a[d.id] || '';
+  const nx = { '': 'ja', ja: 'vielleicht', vielleicht: 'nein', nein: '' }[cur]; if (nx) a[d.id] = nx; else delete a[d.id];
+  persist(); rerender();
+};
+ACTIONS['crew-unask'] = async d => { const o = ord(d.order); if (!o || !o.crew) return;
+  if (!await confirmDlg({ title: `Anfrage an ${crewName(d.emp)} zurückziehen?`, message: 'Die Antworten dieser Person zu diesem Auftrag werden entfernt.', confirm: 'Zurückziehen' })) return;
+  for (const k of ['asked', 'answers', 'notes', 'answeredAt']) delete o.crew[k][d.emp]; state.avail = state.avail.filter(a => !(a.orderId === o.id && a.empId === d.emp)); persist(); rerender(); };
+const crewText = (o, e) => { const c = o.crew, s = state.settings;
+  return `Hallo${e ? ' ' + crewName(e).split(' ')[0] : ''},\n\nkannst du bei „${o.title}“${o.address ? ` (${o.address})` : ''} helfen?\n\n${c.slots.map(x => `• ${x.label}: ${slotWhen(x) || 'Termin folgt'}${x.need ? ` (${x.need} Leute gesucht)` : ''}`).join('\n')}\n${c.msg ? '\n' + c.msg + '\n' : ''}\nBitte gib mir kurz Bescheid, an welchen Terminen du kannst (ja / nein / vielleicht).\n\nDanke!\n${s.owner || s.company || ''}`.trim(); };
+ACTIONS['crew-ask'] = async d => {
+  const o = ord(d.order); if (!o || isWorker()) return; const c = crewOf(o); if (!c.slots.length) throw new Error('Bitte zuerst Termine anlegen.');
+  if (cloudOn()) { try { await refreshMembers(); membersAt = Date.now(); syncEmployees(); } catch { /* offline: vorhandene Liste */ } }
+  const emps = state.employees.filter(e => e.active && !(cloudOn() && (e.id === cloud.uid || cloud.members.some(m => m.id === e.id && !m.active))));
+  if (cloudOn()) for (const m of cloud.members) if (m.active && m.id !== cloud.uid && !emps.some(e => e.id === m.id)) emps.push({ id: m.id, name: m.name, active: true });
+  if (!emps.length) throw new Error(cloudOn() ? 'Im Team gibt es noch keine Mitarbeiter. Laden Sie sie unter Einstellungen ein.' : 'Es sind noch keine Mitarbeiter angelegt (Zeiterfassung → Mitarbeiter).');
+  const r = await modal({ title: 'Mitarbeiter anfragen', wide: true, submit: 'Anfragen', body: html`<p class="small muted">${o.title} · ${c.slots.map(s => s.label + (slotWhen(s) ? ' (' + slotWhen(s) + ')' : '')).join(' · ')}</p>
+    <div class="check-grid">${emps.map(e => html`<label class="check plain"><input type="checkbox" name="e_${e.id}" ${c.asked[e.id] ? '' : 'checked'}><span>${e.name}<br><span class="small muted">${appUser(e.id) ? 'bekommt die Anfrage in der App' : 'ohne App – per Nachricht'}${c.asked[e.id] ? ' · schon angefragt' : ''}</span></span></label>`)}</div>
+    <label for="ca-m" class="mt">Nachricht dazu (optional)</label><textarea id="ca-m" name="msg" rows="3" maxlength="1000" placeholder="z. B. Treffpunkt Lager 7:30 Uhr, schwarze Kleidung">${c.msg}</textarea>
+    <p class="hint">Angefragte sehen nur Titel, Ort, Termine und Ihre Nachricht – keine Preise und keine Kundendaten. Den Auftrag selbst sehen sie erst, wenn Sie sie einteilen.</p>` });
+  if (!r) return;
+  const sel = emps.filter(e => r['e_' + e.id]); if (!sel.length) { toast('Niemand ausgewählt.', 'info'); return; }
+  c.msg = S(r.msg, 1000); const now = nowISO(); for (const e of sel) c.asked[e.id] = c.asked[e.id] || now;
+  persist(); if (cloudOn()) cloudSync(); rerender();
+  const app = sel.filter(e => appUser(e.id)), manual = sel.filter(e => !appUser(e.id));
+  toast(`${sel.length} angefragt${app.length ? ` – ${app.length} per App` : ''}.`);
+  if (manual.length) await crewSend(o, manual.map(e => e.id));
+};
+ACTIONS['crew-msg'] = d => { const o = ord(d.order); if (o && o.crew) return crewSend(o, Object.keys(o.crew.asked).filter(e => !appUser(e))); };
+async function crewSend(o, ids) {
+  const one = ids.length === 1 ? ids[0] : '';
+  await modal({ title: 'Anfrage als Nachricht senden', wide: true, submit: 'Fertig', cancel: '', body: html`<p class="small muted">${ids.length ? 'Für: ' + ids.map(crewName).join(', ') : 'Text für Ihre Gruppe oder einzelne Personen'}</p>
+    <label for="cm-x">Nachricht</label><textarea id="cm-x" rows="10" maxlength="3000">${crewText(o, one)}</textarea>
+    <div class="row-actions"><button type="button" class="btn primary" data-act="crew-go" data-via="wa">WhatsApp</button><button type="button" class="btn" data-act="crew-go" data-via="sms">SMS</button>${navigator.share ? html`<button type="button" class="btn" data-act="crew-go" data-via="share">Teilen …</button>` : ''}<button type="button" class="btn" data-act="crew-go" data-via="copy">Kopieren</button></div>
+    <p class="hint">Die Nachricht öffnet sich in der gewählten App – dort wählen Sie Person oder Gruppe aus. Die Antworten tragen Sie im Reiter „Personal“ per Klick ein.</p>` });
+}
+ACTIONS['crew-go'] = async d => {
+  const t = ($('#cm-x') || {}).value || '';
+  if (d.via === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  else if (d.via === 'sms') location.href = `sms:${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(t)}`;
+  else if (d.via === 'share') { try { await navigator.share({ text: t }); } catch { /* abgebrochen */ } }
+  else { try { await navigator.clipboard.writeText(t); toast('Kopiert.'); } catch { const x = $('#cm-x'); if (x) { x.select(); document.execCommand('copy'); toast('Kopiert.'); } } }
+};
+ACTIONS['crew-assign'] = async d => {
+  const o = ord(d.order); if (!o || !o.crew || !isOffice()) return;
+  const yes = Object.keys(o.crew.asked).filter(e => appUser(e) && Object.values(o.crew.answers[e] || {}).includes('ja') && cloud.members.some(m => m.id === e && m.role === 'mitarbeiter'));
+  const r = await rid(o.id), on = new Set(cloud.assign.filter(a => a.order_id === r).map(a => a.user_id)), todo = yes.filter(e => !on.has(e));
+  if (!todo.length) { toast(yes.length ? 'Alle mit Zusage sind schon eingeteilt.' : 'Noch keine Zusagen von Mitarbeitern mit App.', 'info'); return; }
+  if (!await confirmDlg({ title: 'Zusagen einteilen', message: `${todo.map(crewName).join(', ')} ${todo.length === 1 ? 'wird' : 'werden'} diesem Auftrag zugewiesen und ${todo.length === 1 ? 'sieht' : 'sehen'} dann Ablaufplan, Packliste und Checkliste.`, confirm: 'Einteilen', danger: false })) return;
+  for (const u of todo) { try { await api('assignments', { method: 'POST', body: { company_id: cloud.cid, order_id: r, user_id: u } }); } catch (e) { if (e.status !== 409) throw e; } cloud.assign.push({ order_id: r, user_id: u }); }
+  await cloudPersist(); cloudSync(); toast(`${todo.length} eingeteilt.`); rerender();
+};
+ACTIONS['crew-print'] = d => {
+  const o = ord(d.order); if (!o || !o.crew) return; const c = o.crew, ids = Object.keys(c.asked);
+  printDoc(html`<div class="p-doc"><h1>Einsatzplan ${o.title}</h1><p>${o.start ? fmtD(o.start) + (o.end && o.end !== o.start ? ' – ' + fmtD(o.end) : '') + ' · ' : ''}${o.address}</p>
+    ${c.slots.map(s => { const yes = ids.filter(e => (c.answers[e] || {})[s.id] === 'ja'), maybe = ids.filter(e => (c.answers[e] || {})[s.id] === 'vielleicht');
+      return html`<h2>${s.label} – ${slotWhen(s)}</h2><p>${yes.length ? yes.map(crewName).join(', ') : 'noch niemand'}${s.need ? ` (${yes.length} von ${s.need})` : ''}${maybe.length ? html`<br><span class="small">Vielleicht: ${maybe.map(crewName).join(', ')}</span>` : ''}</p>`; })}
+    ${c.msg ? html`<p class="small">${c.msg}</p>` : ''}</div>`);
+};
+
+// ---------- Seite „Anfragen“ (Mitarbeiter) ----------
+NAV.splice(NAV.findIndex(n => n && n[0] === 'orders') + 1, 0, ['asks', 'Anfragen', 'calendar']);
+const myAsks = () => !cloudOn() ? [] : state.asks.filter(a => a.empId === cloud.uid);
+const myAvail = a => state.avail.find(x => x.id === `${a.orderId}:avail:${a.empId}`);
+const askOpen = a => !a.done && a.slots.some(s => !s.date || s.date >= todayISO());
+const askPending = a => askOpen(a) && a.slots.some(s => !(myAvail(a) || { answers: {} }).answers[s.id]);
+ROUTES.asks = () => {
+  const list = myAsks().slice().sort((a, b) => (askOpen(b) - askOpen(a)) || ((a.slots[0] || {}).date || '').localeCompare((b.slots[0] || {}).date || ''));
+  return html`${pageHead('Anfragen', 'Hier fragt Ihr Betrieb, an welchen Terminen Sie können.')}
+  ${list.length ? list.map(a => { const v = myAvail(a) || { answers: {}, note: '' }, open = askOpen(a), yes = a.slots.filter(s => v.answers[s.id] === 'ja');
+    return html`<section class="card ${open ? '' : 'muted-card'}"><div class="card-head"><h2>${a.title}</h2>${open ? (askPending(a) ? html`<span class="badge warn">Antwort fehlt</span>` : html`<span class="badge ok">beantwortet</span>`) : html`<span class="badge">vorbei</span>`}</div>
+      <p class="small muted">${[a.place, a.from && 'von ' + a.from, a.at && 'angefragt ' + fmtDT(a.at)].filter(Boolean).join(' · ')}</p>${a.msg ? html`<p class="pre">${a.msg}</p>` : ''}
+      <div class="ask-slots">${a.slots.map(s => html`<div class="ask-slot"><div><strong>${s.label}</strong><br><span class="small muted">${slotWhen(s) || 'Zeit folgt'}</span></div>
+        <div class="seg" role="group" aria-label="${s.label}">${CREW_ANS.map(k => html`<button type="button" class="seg-btn ${v.answers[s.id] === k ? 'on ' + ANS_UI[k][2] : ''}" data-act="ask-ans" data-id="${a.id}" data-slot="${s.id}" data-v="${k}" ${open ? '' : 'disabled'} aria-pressed="${v.answers[s.id] === k ? 'true' : 'false'}">${ANS_UI[k][0]} ${ANS_UI[k][1]}</button>`)}</div></div>`)}</div>
+      <label for="an-${a.id}" class="mt">Hinweis an den Betrieb (optional)</label><input id="an-${a.id}" value="${v.note}" maxlength="300" data-change="ask-note" data-id="${a.id}" placeholder="z. B. kann erst ab 10 Uhr" ${open ? '' : 'disabled'}>
+      ${yes.length ? html`<div class="row-actions mt"><button class="btn small" data-act="ask-ics" data-id="${a.id}">${icon('calendar')} Zusagen in den Handy-Kalender (${yes.length})</button></div>` : ''}
+      ${v.at ? html`<p class="hint">Antwort gespeichert ${fmtDT(v.at)} – wird automatisch an den Betrieb übertragen.</p>` : ''}</section>`; })
+    : empty('Keine Anfragen.', 'Wenn Ihr Betrieb Sie für einen Einsatz anfragt, erscheint das hier.')}`;
+};
+function availFor(a) { let v = myAvail(a); if (!v) { v = availSan({ id: `${a.orderId}:avail:${a.empId}`, orderId: a.orderId, empId: a.empId, answers: {} }); state.avail.push(v); } return v; }
+ACTIONS['ask-ans'] = d => { const a = myAsks().find(x => x.id === d.id); if (!a) return; const v = availFor(a); if (v.answers[d.slot] === d.v) delete v.answers[d.slot]; else v.answers[d.slot] = d.v; v.at = nowISO(); persist(); if (cloudOn()) cloudSync(); rerender(); };
+CHANGES['ask-note'] = el => { const a = myAsks().find(x => x.id === el.dataset.id); if (!a) return; const v = availFor(a); v.note = S(el.value, 300); v.at = nowISO(); persist(); if (cloudOn()) cloudSync(); };
+ACTIONS['ask-ics'] = d => {
+  const a = myAsks().find(x => x.id === d.id); if (!a) return; const v = myAvail(a) || { answers: {} };
+  const ev = a.slots.filter(s => v.answers[s.id] === 'ja' && s.date).map(s => { let min = 120; if (s.start && s.end) { const [h1, m1] = s.start.split(':').map(Number), [h2, m2] = s.end.split(':').map(Number); min = (h2 * 60 + m2) - (h1 * 60 + m1); if (min <= 0) min += 1440; }
+    return icsEvent({ uid: `crew-${a.orderId}-${s.id}`, start: s.date, end: s.date, time: s.start, minutes: min, title: `${s.label}: ${a.title}`, location: a.place, desc: [a.from, a.msg].filter(Boolean).join('\n') }); });
+  if (!ev.length) throw new Error('Für die Zusagen ist noch kein Datum eingetragen.');
+  download(`Einsatz_${a.title.replace(/[^\wÄÖÜäöüß-]+/g, '_').slice(0, 40)}.ics`, icsFile(a.title, ev), 'text/calendar;charset=utf-8');
+  toast('Kalenderdatei erstellt – öffnen, dann werden die Termine eingetragen.');
+};
+
+// ---------- Dashboard ----------
+function crewDashCard() {
+  if (isWorker() || (cloudOn() && myAsks().length && !isOffice())) {
+    const p = myAsks().filter(askPending); if (!p.length) return '';
+    return html`<section class="card"><div class="card-head"><h2>${icon('calendar')} Anfragen</h2><span class="badge warn">${p.length}</span></div><p>Ihr Betrieb möchte wissen, ob Sie können: ${p.map(a => a.title).join(', ')}.</p><a class="btn primary" href="#/asks">Jetzt antworten</a></section>`;
+  }
+  const t = todayISO(), list = state.orders.filter(o => o.crew && o.status !== 'Erledigt' && Object.keys(o.crew.asked).length && o.crew.slots.some(s => !s.date || s.date >= t));
+  if (!list.length) return '';
+  return html`<section class="card"><div class="card-head"><h2>${icon('users')} Personal-Anfragen</h2></div>
+    ${list.slice(0, 6).map(o => { const ids = Object.keys(o.crew.asked), ans = ids.filter(e => Object.keys(o.crew.answers[e] || {}).length).length, short = o.crew.slots.filter(s => s.need && crewCount(o, s) < s.need);
+      return html`<div class="dash-row"><div><a href="#/order/${o.id}/crew">${o.title}</a><div class="muted small">${ans} von ${ids.length} geantwortet${short.length ? ' · noch Leute gesucht: ' + short.map(s => `${s.label} ${crewCount(o, s)}/${s.need}`).join(', ') : ' · alle Termine besetzt'}</div></div><span class="badge ${short.length ? 'warn' : 'ok'}">${short.length ? 'offen' : 'voll'}</span></div>`; })}</section>`;
+}
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
