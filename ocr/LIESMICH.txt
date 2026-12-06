@@ -1,0 +1,5 @@
+Texterkennung für das Einlesen von Ridern (nur Web-App, wird bei Bedarf geladen):
+- tesseract.js 7.0.0 (Apache-2.0), tesseract.js-core 7.0.0 (Apache-2.0)
+- Sprachdaten deu/eng 4.0.0_best_int aus tessdata (Apache-2.0)
+- pdf.js (pdfjs-dist 6.5.438, legacy build, Apache-2.0)
+Alles läuft im Browser; Dateien werden nicht hochgeladen.

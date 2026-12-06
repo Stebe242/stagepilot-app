@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8Ox967ZH4ih3jlzzWT5B/5xzzUlYuSdtTNBBl9gBDbs='; style-src 'sha256-BT5rzbui0eIRfUA3xSXfhtWuhMUFQEos1AQBSUq8ho8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-7Q26vftsu5es4o5ekpi2OM6ouhnehKxw/Trj+yaEnR4='; style-src 'sha256-m+5mvz6VfiT2H0VHm4YW5UHHHKrz8R7v4FjKg14cJ8k='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -751,6 +751,15 @@ tr.rig-warn-row td:first-child{box-shadow:inset 3px 0 0 var(--orange,#f0b33c)}
 label.check-line{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-weight:normal}
 .pb-fill.w0{width:0%}.pb-fill.w5{width:5%}.pb-fill.w10{width:10%}.pb-fill.w15{width:15%}.pb-fill.w20{width:20%}.pb-fill.w25{width:25%}.pb-fill.w30{width:30%}.pb-fill.w35{width:35%}.pb-fill.w40{width:40%}.pb-fill.w45{width:45%}.pb-fill.w50{width:50%}.pb-fill.w55{width:55%}.pb-fill.w60{width:60%}.pb-fill.w65{width:65%}.pb-fill.w70{width:70%}.pb-fill.w75{width:75%}.pb-fill.w80{width:80%}.pb-fill.w85{width:85%}.pb-fill.w90{width:90%}.pb-fill.w95{width:95%}.pb-fill.w100{width:100%}
 table.rig input.qty{width:72px;min-width:72px}table.rig td:nth-child(2) select{min-width:120px}table.rig td:first-child input{min-width:140px}
+/* Rider & Programm einlesen */
+.ri-bar{width:100%;height:12px;margin:8px 0}
+.ri-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.ri-item legend{font-weight:600;padding:0 6px;word-break:break-all}
+.ri-checks{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}
+.ri-prev summary{cursor:pointer;color:var(--muted);font-size:.9em;margin:4px 0}
+.ri-prev .table-wrap{margin:6px 0}
+.pre{white-space:pre-line}
+.strong{font-weight:600}
 </style>
 </head>
 <body class="gated">
@@ -774,7 +783,7 @@ table.rig input.qty{width:72px;min-width:72px}table.rig td:nth-child(2) select{m
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.2', build: '2026-12-06', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.3', build: '2026-12-06', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6354,9 +6363,9 @@ const runTplFor = t => t === 'Hochzeit' ? 'Hochzeit' : /Konzert|Festival|Stadtfe
 const TM = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '';
 const inputSan = r => ({ id: ID(r.id) || uid(), src: S(r.src, 60), mic: S(r.mic, 60), stand: E(r.stand, STANDS, ''), p48: r.p48 === true, note: S(r.note, 120) });
 const monSan = r => ({ id: ID(r.id) || uid(), who: S(r.who, 60), type: E(r.type, MON_TYPES, 'Wedge'), note: S(r.note, 120) });
-const riderSan = r => { const x = r && typeof r === 'object' ? r : {}; return { inputs: arr(x.inputs).filter(i => i && typeof i === 'object').slice(0, 96).map(inputSan), monitors: arr(x.monitors).filter(i => i && typeof i === 'object').slice(0, 32).map(monSan), backline: S(x.backline, 2000), power: S(x.power, 500), stage: S(x.stage, 2000), hosp: S(x.hosp, 2000) }; };
-const actSan = a => ({ id: ID(a.id) || uid(), bandId: ID(a.bandId) || '', name: S(a.name, 120).trim() || 'Act', start: TM(a.start), end: TM(a.end), check: TM(a.check), contact: S(a.contact, 100), phone: S(a.phone, 50), members: Math.round(num(a.members, 100)), status: E(a.status, ACT_STATUS, 'Rider angefragt'), rider: riderSan(a.rider) });
-const runSan = r => ({ id: ID(r.id) || uid(), time: TM(r.time), title: S(r.title, 200), who: S(r.who, 100), song: S(r.song, 200), note: S(r.note, 300), done: r.done === true });
+const riderSan = r => { const x = r && typeof r === 'object' ? r : {}; return { inputs: arr(x.inputs).filter(i => i && typeof i === 'object').slice(0, 96).map(inputSan), monitors: arr(x.monitors).filter(i => i && typeof i === 'object').slice(0, 32).map(monSan), backline: S(x.backline, 2000), power: S(x.power, 500), stage: S(x.stage, 2000), hosp: S(x.hosp, 2000), notes: S(x.notes, 4000) }; };
+const actSan = a => ({ id: ID(a.id) || uid(), bandId: ID(a.bandId) || '', name: S(a.name, 120).trim() || 'Act', date: D(a.date), start: TM(a.start), end: TM(a.end), check: TM(a.check), contact: S(a.contact, 100), phone: S(a.phone, 50), members: Math.round(num(a.members, 100)), status: E(a.status, ACT_STATUS, 'Rider angefragt'), rider: riderSan(a.rider) });
+const runSan = r => ({ id: ID(r.id) || uid(), date: D(r.date), time: TM(r.time), title: S(r.title, 200), who: S(r.who, 100), song: S(r.song, 200), note: S(r.note, 300), done: r.done === true });
 const eventSan = e => { const x = e && typeof e === 'object' ? e : {}; return { venue: S(x.venue, 200), contact: S(x.contact, 100), phone: S(x.phone, 50), guests: Math.round(num(x.guests, 100000)), getIn: TM(x.getIn), doors: TM(x.doors), showStart: TM(x.showStart), curfew: TM(x.curfew), getOut: TM(x.getOut), load: S(x.load, 500), power: S(x.power, 500), notes: S(x.notes, 3000) }; };
 const djSan = d => { const x = d && typeof d === 'object' ? d : {}; return { style: S(x.style, 500), must: S(x.must, 4000), never: S(x.never, 4000), wishes: S(x.wishes, 200), limit: S(x.limit, 300), talk: D(x.talk) || '', host: S(x.host, 200), notes: S(x.notes, 3000) }; };
 ORDER_EXT.push(x => ({ event: x.event ? eventSan(x.event) : null, runsheet: arr(x.runsheet).filter(r => r && typeof r === 'object').slice(0, 300).map(runSan), acts: arr(x.acts).filter(a => a && typeof a === 'object').slice(0, 50).map(actSan), dj: x.dj ? djSan(x.dj) : null }));
@@ -6365,7 +6374,8 @@ CAT_EXT.push(c => ({ bands: arr(c.bands).filter(b => b && typeof b === 'object')
 
 // ---------- Hilfen ----------
 const tmin = t => { if (!t) return 9999; const [h, m] = t.split(':').map(Number); return (h < 6 ? h + 24 : h) * 60 + m; }; // nach Mitternacht ans Ende
-const runSorted = o => o.runsheet.slice().sort((a, b) => tmin(a.time) - tmin(b.time));
+const runSorted = o => o.runsheet.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || tmin(a.time) - tmin(b.time));
+const runDays = o => o.runsheet.some(r => r.date) || (o.start && o.end && o.end > o.start);
 const bandsList = () => state.catalog.bands || [];
 // Ziel einer Tabellenzeile: Ablauf, Inputs/Monitore eines Acts im Auftrag oder einer Band in der Datenbank
 function listOf(d) {
@@ -6380,7 +6390,7 @@ CHANGES['row-set'] = el => {
   if (isWorker() && !(d.list === 'runsheet' && d.k === 'done')) return;
   row[d.k] = el.type === 'checkbox' ? el.checked : el.value; Object.assign(row, SAN_ROW[d.list](row));
   if (d.k === 'mic' && /kondensator|di aktiv/i.test(row.mic)) row.p48 = true;
-  persist(); if (d.k === 'time' || d.k === 'done' || d.k === 'mic') rerender();
+  persist(); if (d.k === 'time' || d.k === 'date' || d.k === 'done' || d.k === 'mic') rerender();
 };
 ACTIONS['row-add'] = d => { const L = listOf(d); if (!L || isWorker()) return; L.push(SAN_ROW[d.list]({})); persist(); rerender(); setTimeout(() => { const ins = document.querySelectorAll(`[data-list="${d.list}"][data-k="${d.list === 'runsheet' ? 'title' : d.list === 'inputs' ? 'src' : 'who'}"]`); if (ins.length) ins[ins.length - 1].focus(); }, 30); };
 ACTIONS['row-del'] = d => { const L = listOf(d); if (!L || isWorker()) return; const i = L.findIndex(r => r.id === d.id); if (i >= 0) L.splice(i, 1); persist(); rerender(); };
@@ -6403,11 +6413,11 @@ function riderTpl(d, rider) {
   <h3 class="mt">Monitorwege</h3>${rider.monitors.length ? html`<div class="table-wrap"><table class="calc rider"><thead><tr><th class="num">Weg</th><th>Für</th><th>Art</th><th>Bemerkung</th>${w ? '' : html`<th></th>`}</tr></thead><tbody>
   ${rider.monitors.map((r, i) => html`<tr><td class="num">${i + 1}</td><td>${mon(r, 'who')}</td><td><select data-change="row-set" ${attr('monitors')} data-id="${r.id}" data-k="type" ${w ? 'disabled' : ''}>${MON_TYPES.map(s => html`<option ${s === r.type ? 'selected' : ''}>${s}</option>`)}</select></td><td>${mon(r, 'note')}</td>${w ? '' : html`<td><button class="icon-btn" data-act="row-del" ${attr('monitors')} data-id="${r.id}" aria-label="Monitorweg löschen">${icon('trash')}</button></td>`}</tr>`)}</tbody></table></div>` : html`<p class="muted small">Keine Monitorwege.</p>`}
   ${w ? '' : html`<button class="btn small" data-act="row-add" ${attr('monitors')}>${icon('plus')} Monitorweg</button>`}
-  <div class="fields mt">${[['backline', 'Backline (wer bringt was mit?)'], ['power', 'Strom auf der Bühne'], ['stage', 'Bühne / Stageplot-Beschreibung'], ['hosp', 'Catering & Hospitality']].map(([k, l]) => html`<div><label>${l}<textarea rows="2" data-change="rider-field" data-order="${d.order || ''}" data-band="${d.band || ''}" data-actid="${d.act || ''}" data-k="${k}" ${w ? 'disabled' : ''}>${rider[k]}</textarea></label></div>`)}</div>`;
+  <div class="fields mt">${[['backline', 'Backline (wer bringt was mit?)'], ['power', 'Strom auf der Bühne'], ['stage', 'Bühne / Stageplot-Beschreibung'], ['hosp', 'Catering & Hospitality'], ['notes', 'Weitere Technik-Hinweise (PA, Licht, FOH, Zeiten)']].map(([k, l]) => html`<div><label>${l}<textarea rows="${Math.min(8, Math.max(2, Math.ceil((rider[k] || "").length / 90)))}" data-change="rider-field" data-order="${d.order || ''}" data-band="${d.band || ''}" data-actid="${d.act || ''}" data-k="${k}" ${w ? 'disabled' : ''}>${rider[k]}</textarea></label></div>`)}</div>`;
 }
 // data-act wird für Aktionen gebraucht – Act-ID daher in data-actid
 const riderOf = d => { if (d.band) { const b = bandsList().find(x => x.id === d.band); return b && b.rider; } const o = ord(d.order), a = o && o.acts.find(x => x.id === d.actid); return a && a.rider; };
-CHANGES['rider-field'] = el => { if (isWorker()) return; const r = riderOf(el.dataset); if (!r) return; r[el.dataset.k] = S(el.value, el.dataset.k === 'power' ? 500 : 2000); persist(); };
+CHANGES['rider-field'] = el => { if (isWorker()) return; const r = riderOf(el.dataset); if (!r) return; r[el.dataset.k] = S(el.value, el.dataset.k === 'power' ? 500 : el.dataset.k === 'notes' ? 4000 : 2000); persist(); };
 ACTIONS['rider-preset'] = async d => {
   const r = riderOf(d); if (!r || isWorker()) return;
   const v = await modal({ title: 'Kanalliste aus Vorlage', submit: 'Einfügen', body: html`<label for="rp">Vorlage</label><select id="rp" name="p">${Object.keys(INPUT_PRESETS).map(k => html`<option>${k}</option>`)}</select><p class="hint">Die Kanäle werden unten angehängt und lassen sich danach anpassen.</p>` });
@@ -6438,22 +6448,22 @@ OTAB_COUNT.ablauf = o => (o.runsheet || []).length + (o.acts || []).length;
 const evF = [['venue', 'Location / Raum', 'text'], ['contact', 'Ansprechpartner vor Ort', 'text'], ['phone', 'Telefon vor Ort', 'tel'], ['guests', 'Gäste', 'number'], ['getIn', 'Anlieferung / Get-in', 'time'], ['doors', 'Einlass', 'time'], ['showStart', 'Beginn', 'time'], ['curfew', 'Ende / Curfew', 'time'], ['getOut', 'Abbau bis', 'time']];
 OTAB_VIEW.ablauf = o => {
   const w = isWorker(), ev = o.event || eventSan({}), run = runSorted(o), isWed = /Hochzeit|Geburtstag|Firmen|Club/.test(o.type), dj = o.dj || djSan({});
-  const ra = r => raw(`data-order="${o.id}" data-list="runsheet" data-id="${r.id}"`);
+  const ra = r => raw(`data-order="${o.id}" data-list="runsheet" data-id="${r.id}"`), days = runDays(o);
   return html`<section class="card"><div class="card-head"><h2>Eckdaten</h2>${w ? '' : html`<button class="btn small" data-act="run-print" data-order="${o.id}">${icon('printer')} Ablaufplan drucken</button>`}</div>
     <div class="fields three">${evF.map(([k, l, t]) => html`<div><label for="ev-${k}">${l}</label><input id="ev-${k}" type="${t}" value="${ev[k] || ''}" data-change="ev-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}></div>`)}</div>
     <div class="fields">${[['load', 'Zufahrt, Ladezone, Parken'], ['power', 'Stromanschlüsse vor Ort'], ['notes', 'Hinweise (Lärmschutz, Hausregeln, Aufzug …)']].map(([k, l]) => html`<div><label for="ev-${k}">${l}</label><textarea id="ev-${k}" rows="2" data-change="ev-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>${ev[k]}</textarea></div>`)}</div></section>
-  <section class="card"><div class="card-head"><h2>Ablaufplan</h2>${w ? '' : html`<div class="actions"><button class="btn small" data-act="row-add" data-order="${o.id}" data-list="runsheet">${icon('plus')} Programmpunkt</button>${run.length ? '' : html`<button class="btn small" data-act="run-tpl" data-order="${o.id}">Vorlage „${runTplFor(o.type)}“</button>`}</div>`}</div>
-    ${run.length ? html`<div class="table-wrap"><table class="calc run"><thead><tr><th>✓</th><th>Zeit</th><th>Programmpunkt</th><th>Musik / Song</th><th>Wer</th><th>Hinweis</th>${w ? '' : html`<th></th>`}</tr></thead><tbody>
+  <section class="card"><div class="card-head"><h2>Ablaufplan</h2>${w ? '' : html`<div class="actions"><button class="btn small" data-act="row-add" data-order="${o.id}" data-list="runsheet">${icon('plus')} Programmpunkt</button><label class="btn small file-btn">${icon('file')} Programm einlesen<input type="file" accept="application/pdf,.pdf,image/*" multiple data-change="rider-files" data-order="${o.id}"></label>${run.length ? '' : html`<button class="btn small" data-act="run-tpl" data-order="${o.id}">Vorlage „${runTplFor(o.type)}“</button>`}</div>`}</div>
+    ${run.length ? html`<div class="table-wrap"><table class="calc run"><thead><tr><th>✓</th>${days ? html`<th>Tag</th>` : ''}<th>Zeit</th><th>Programmpunkt</th><th>Musik / Song</th><th>Wer</th><th>Hinweis</th>${w ? '' : html`<th></th>`}</tr></thead><tbody>
     ${run.map(r => html`<tr class="${r.done ? 'done' : ''}"><td><input type="checkbox" ${r.done ? 'checked' : ''} data-change="row-set" ${ra(r)} data-k="done" aria-label="erledigt"></td>
-      ${['time', 'title', 'song', 'who', 'note'].map(k => html`<td><input ${k === 'time' ? raw('type="time"') : ''} value="${r[k]}" data-change="row-set" ${ra(r)} data-k="${k}" ${w ? 'disabled' : ''} aria-label="${k}"></td>`)}
-      ${w ? '' : html`<td><button class="icon-btn" data-act="row-del" ${ra(r)} aria-label="Programmpunkt löschen">${icon('trash')}</button></td>`}</tr>`)}</tbody></table></div><p class="hint">Sortiert nach Uhrzeit; Zeiten zwischen 0 und 6 Uhr gelten als nach Mitternacht.</p>`
+      ${days ? html`<td><input type="date" value="${r.date}" data-change="row-set" ${ra(r)} data-k="date" ${w ? 'disabled' : ''} aria-label="Tag"></td>` : ''}${['time', 'title', 'song', 'who', 'note'].map(k => html`<td><input ${k === 'time' ? raw('type="time"') : ''} value="${r[k]}" data-change="row-set" ${ra(r)} data-k="${k}" ${w ? 'disabled' : ''} aria-label="${k}"></td>`)}
+      ${w ? '' : html`<td><button class="icon-btn" data-act="row-del" ${ra(r)} aria-label="Programmpunkt löschen">${icon('trash')}</button></td>`}</tr>`)}</tbody></table></div><p class="hint">Sortiert nach ${days ? 'Tag und ' : ''}Uhrzeit; Zeiten zwischen 0 und 6 Uhr gelten als nach Mitternacht.</p>`
     : empty('Noch kein Ablaufplan.', w ? '' : 'Mit einer Vorlage starten oder Programmpunkte einzeln anlegen.')}</section>
-  <section class="card"><div class="card-head"><h2>Acts & Technical Rider</h2>${w ? '' : html`<div class="actions"><button class="btn small primary" data-act="act-add" data-order="${o.id}">${icon('plus')} Act</button>${o.acts.length ? html`<button class="btn small" data-act="rider-pack" data-order="${o.id}">Mikros & Stative → Packliste</button><button class="btn small" data-act="rider-print" data-order="${o.id}">${icon('printer')} Kanallisten drucken</button>` : ''}</div>`}</div>
-    ${o.acts.length ? o.acts.map(a => html`<details class="act" ${ui.actOpen === a.id ? 'open' : ''} data-act-open="${a.id}"><summary><strong>${a.name}</strong> <span class="small muted">${[a.check && 'Soundcheck ' + a.check, a.start && (a.start + (a.end ? '–' + a.end : '')), a.rider.inputs.length + ' Kanäle'].filter(Boolean).join(' · ')}</span> <span class="badge ${a.status === 'Bestätigt' || a.status === 'Technik geklärt' ? 'ok' : 'warn'}">${a.status}</span></summary>
-      <div class="fields three">${[['name', 'Name', 'text'], ['check', 'Soundcheck', 'time'], ['start', 'Auftritt von', 'time'], ['end', 'bis', 'time'], ['contact', 'Kontakt (Tour/Technik)', 'text'], ['phone', 'Telefon', 'tel']].map(([k, l, t]) => html`<div><label>${l}<input type="${t}" value="${a[k]}" data-change="act-field" data-order="${o.id}" data-actid="${a.id}" data-k="${k}" ${w ? 'disabled' : ''}></label></div>`)}
+  <section class="card"><div class="card-head"><h2>Acts & Technical Rider</h2>${w ? '' : html`<div class="actions"><button class="btn small primary" data-act="act-add" data-order="${o.id}">${icon('plus')} Act</button><label class="btn small file-btn">${icon('file')} Rider / Programm einlesen<input type="file" accept="application/pdf,.pdf,image/*" multiple data-change="rider-files" data-order="${o.id}"></label>${o.acts.length ? html`<button class="btn small" data-act="rider-pack" data-order="${o.id}">Mikros & Stative → Packliste</button><button class="btn small" data-act="rider-print" data-order="${o.id}">${icon('printer')} Kanallisten drucken</button>` : ''}</div>`}</div>
+    ${o.acts.length ? o.acts.map(a => html`<details class="act" ${ui.actOpen === a.id ? 'open' : ''} data-act-open="${a.id}"><summary><strong>${a.name}</strong> <span class="small muted">${[a.date && fmtD(a.date), a.check && 'Soundcheck ' + a.check, a.start && (a.start + (a.end ? '–' + a.end : '')), a.rider.inputs.length + ' Kanäle'].filter(Boolean).join(' · ')}</span> <span class="badge ${a.status === 'Bestätigt' || a.status === 'Technik geklärt' ? 'ok' : 'warn'}">${a.status}</span></summary>
+      <div class="fields three">${[['name', 'Name', 'text'], ['date', 'Tag', 'date'], ['check', 'Soundcheck', 'time'], ['start', 'Auftritt von', 'time'], ['end', 'bis', 'time'], ['contact', 'Kontakt (Tour/Technik)', 'text'], ['phone', 'Telefon', 'tel']].map(([k, l, t]) => html`<div><label>${l}<input type="${t}" value="${a[k]}" data-change="act-field" data-order="${o.id}" data-actid="${a.id}" data-k="${k}" ${w ? 'disabled' : ''}></label></div>`)}
         <div><label>Status<select data-change="act-field" data-order="${o.id}" data-actid="${a.id}" data-k="status" ${w ? 'disabled' : ''}>${ACT_STATUS.map(s => html`<option ${s === a.status ? 'selected' : ''}>${s}</option>`)}</select></label></div></div>
       ${riderTpl({ order: o.id, act: a.id }, a.rider)}
-      ${w ? '' : html`<div class="row-actions mt"><button class="btn small" data-act="act-save-band" data-order="${o.id}" data-actid="${a.id}">In Banddatenbank speichern</button><button class="btn small danger-ghost" data-act="act-del" data-order="${o.id}" data-actid="${a.id}">${icon('trash')} Act entfernen</button></div>`}</details>`)
+      ${w ? '' : html`<div class="row-actions mt"><label class="btn small file-btn">${icon('file')} Rider einlesen (PDF/Foto)<input type="file" accept="application/pdf,.pdf,image/*" data-change="rider-files" data-order="${o.id}" data-actid="${a.id}"></label><button class="btn small" data-act="act-save-band" data-order="${o.id}" data-actid="${a.id}">In Banddatenbank speichern</button><button class="btn small danger-ghost" data-act="act-del" data-order="${o.id}" data-actid="${a.id}">${icon('trash')} Act entfernen</button></div>`}</details>`)
     : empty('Noch keine Acts.', w ? '' : 'Band, DJ oder Redner hinzufügen – aus der Banddatenbank oder neu. Die Kanalliste ist der Technical Rider für Ihre Techniker.')}</section>
   ${isWed || o.dj ? html`<section class="card"><div class="card-head"><h2>DJ & Musikwünsche</h2>${w ? '' : html`<button class="btn small" data-act="dj-form" data-order="${o.id}">${icon('printer')} Musik-Fragebogen</button>`}</div>
     <div class="fields">${[['style', 'Musikrichtung / Stimmung', 2], ['must', 'Unbedingt spielen (je Zeile ein Titel)', 4], ['never', 'Bitte nicht spielen', 3], ['notes', 'Besondere Momente & Überraschungen', 3]].map(([k, l, n]) => html`<div><label>${l}<textarea rows="${n}" data-change="dj-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>${dj[k]}</textarea></label></div>`)}</div>
@@ -6463,7 +6473,7 @@ OTAB_VIEW.ablauf = o => {
 document.addEventListener('toggle', e => { const el = e.target; if (el && el.dataset && el.dataset.actOpen) { if (el.open) ui.actOpen = el.dataset.actOpen; else if (ui.actOpen === el.dataset.actOpen) ui.actOpen = ''; } }, true);
 CHANGES['ev-field'] = el => { const o = ord(el.dataset.order); if (!o || isWorker()) return; o.event = eventSan({ ...(o.event || {}), [el.dataset.k]: el.value }); persist(); };
 CHANGES['dj-field'] = el => { const o = ord(el.dataset.order); if (!o || isWorker()) return; o.dj = djSan({ ...(o.dj || {}), [el.dataset.k]: el.value }); persist(); };
-CHANGES['act-field'] = el => { const o = ord(el.dataset.order), a = o && o.acts.find(x => x.id === el.dataset.actid); if (!a || isWorker()) return; a[el.dataset.k] = el.value; Object.assign(a, actSan(a)); persist(); if (['name', 'status', 'start', 'end', 'check'].includes(el.dataset.k)) rerender(); };
+CHANGES['act-field'] = el => { const o = ord(el.dataset.order), a = o && o.acts.find(x => x.id === el.dataset.actid); if (!a || isWorker()) return; a[el.dataset.k] = el.value; Object.assign(a, actSan(a)); persist(); if (['name', 'status', 'date', 'start', 'end', 'check'].includes(el.dataset.k)) rerender(); };
 ACTIONS['run-tpl'] = d => { const o = ord(d.order); if (!o || isWorker()) return; for (const [time, title, extra] of RUN_TEMPLATES[runTplFor(o.type)]) o.runsheet.push(runSan({ time, title, note: extra || '' })); persist(); rerender(); toast('Vorlage eingefügt – Zeiten und Punkte anpassen.'); };
 ACTIONS['act-add'] = async d => {
   const o = ord(d.order); if (!o) return; const bl = bandsList();
@@ -6493,10 +6503,10 @@ ACTIONS['run-print'] = d => {
     ${o.acts.length ? html`<h2>Acts</h2><table class="p-table"><tbody>${o.acts.map(a => html`<tr><td><strong>${a.name}</strong></td><td>${a.check ? 'Soundcheck ' + a.check : ''}</td><td>${a.start}${a.end ? '–' + a.end : ''}</td><td>${a.contact} ${a.phone}</td></tr>`)}</tbody></table>` : ''}
     ${ev.load || ev.power || ev.notes ? html`<h2>Vor Ort</h2><p>${[ev.load && 'Zufahrt: ' + ev.load, ev.power && 'Strom: ' + ev.power, ev.notes].filter(Boolean).join(' · ')}</p>` : ''}</div>`);
 };
-const riderPrintTpl = (a, title) => html`<h2>${title || a.name}</h2><p class="small">${[a.check && 'Soundcheck ' + a.check, a.start && 'Auftritt ' + a.start + (a.end ? '–' + a.end : ''), a.contact && 'Kontakt ' + a.contact + ' ' + (a.phone || '')].filter(Boolean).join(' · ')}</p>
+const riderPrintTpl = (a, title) => html`<h2>${title || a.name}</h2><p class="small">${[a.date && fmtD(a.date), a.check && 'Soundcheck ' + a.check, a.start && 'Auftritt ' + a.start + (a.end ? '–' + a.end : ''), a.contact && 'Kontakt ' + a.contact + ' ' + (a.phone || '')].filter(Boolean).join(' · ')}</p>
   <table class="p-table"><thead><tr><th>Ch</th><th>Quelle</th><th>Mikro / DI</th><th>Stativ</th><th>48V</th><th>Bemerkung</th></tr></thead><tbody>${a.rider.inputs.map((i, n) => html`<tr><td>${n + 1}</td><td>${i.src}</td><td>${i.mic}</td><td>${i.stand}</td><td>${i.p48 ? '●' : ''}</td><td>${i.note}</td></tr>`)}</tbody></table>
   ${a.rider.monitors.length ? html`<table class="p-table"><thead><tr><th>Weg</th><th>Für</th><th>Art</th><th>Bemerkung</th></tr></thead><tbody>${a.rider.monitors.map((m, n) => html`<tr><td>${n + 1}</td><td>${m.who}</td><td>${m.type}</td><td>${m.note}</td></tr>`)}</tbody></table>` : ''}
-  ${['backline', 'power', 'stage', 'hosp'].filter(k => a.rider[k]).map(k => html`<p><strong>${{ backline: 'Backline', power: 'Strom', stage: 'Bühne', hosp: 'Catering' }[k]}:</strong> ${a.rider[k]}</p>`)}`;
+  ${['backline', 'power', 'stage', 'hosp', 'notes'].filter(k => a.rider[k]).map(k => html`<p class="pre"><strong>${{ backline: 'Backline', power: 'Strom', stage: 'Bühne', hosp: 'Catering', notes: 'Hinweise' }[k]}:</strong> ${a.rider[k]}</p>`)}`;
 ACTIONS['rider-print'] = d => {
   const o = ord(d.order); if (!o) return; const needs = riderNeeds(o);
   printDoc(html`<div class="p-doc"><h1>Kanallisten ${o.title}</h1><p>${o.start ? fmtD(o.start) + ' · ' : ''}${evLine(o)}</p>${o.acts.map((a, i) => html`${i ? raw('<div class="p-break"></div>') : ''}${riderPrintTpl(a)}`)}
@@ -6515,10 +6525,10 @@ ROUTES.bands = (arg = '') => {
   if (b) return html`${pageHead(b.name, b.genre || 'Act aus der Banddatenbank', html`<a class="btn" href="#/bands">← Alle Acts</a>`)}
     <section class="card"><div class="fields three">${[['name', 'Name', 'text'], ['genre', 'Genre / Art', 'text'], ['members', 'Personen', 'number'], ['contact', 'Kontakt', 'text'], ['phone', 'Telefon', 'tel'], ['email', 'E-Mail', 'email']].map(([k, l, t]) => html`<div><label>${l}<input type="${t}" value="${b[k] || ''}" data-change="band-field" data-band="${b.id}" data-k="${k}"></label></div>`)}</div>
       <label>Notizen (Gage, Besonderheiten, Erfahrungen)<textarea rows="2" data-change="band-field" data-band="${b.id}" data-k="notes">${b.notes}</textarea></label></section>
-    <section class="card"><h2>Technical Rider</h2>${riderTpl({ band: b.id }, b.rider)}<div class="row-actions mt"><button class="btn small" data-act="band-print" data-band="${b.id}">${icon('printer')} Rider drucken</button><button class="btn small danger-ghost" data-act="band-del" data-band="${b.id}">${icon('trash')} Löschen</button></div></section>`;
+    <section class="card"><h2>Technical Rider</h2>${riderTpl({ band: b.id }, b.rider)}<div class="row-actions mt"><label class="btn small file-btn">${icon('file')} Rider einlesen (PDF/Foto)<input type="file" accept="application/pdf,.pdf,image/*" data-change="rider-files" data-band="${b.id}"></label><button class="btn small" data-act="band-print" data-band="${b.id}">${icon('printer')} Rider drucken</button><button class="btn small danger-ghost" data-act="band-del" data-band="${b.id}">${icon('trash')} Löschen</button></div></section>`;
   const q = (ui.bandQ || '').toLowerCase(), list = bandsList().filter(x => !q || (x.name + ' ' + x.genre).toLowerCase().includes(q));
   const used = id2 => state.orders.filter(o => o.acts && o.acts.some(a => a.bandId === id2));
-  return html`${pageHead('Bands & Acts', 'Ihre Banddatenbank mit Kontakten und Technical Rider – einmal anlegen, in jedem Auftrag wiederverwenden.', html`<button class="btn primary" data-act="band-new">${icon('plus')} Act</button>`)}
+  return html`${pageHead('Bands & Acts', 'Ihre Banddatenbank mit Kontakten und Technical Rider – einmal anlegen, in jedem Auftrag wiederverwenden.', html`<div class="actions"><label class="btn file-btn">${icon('file')} Rider einlesen<input type="file" accept="application/pdf,.pdf,image/*" multiple data-change="rider-files" data-newband="1"></label><button class="btn primary" data-act="band-new">${icon('plus')} Act</button></div>`)}
     <section class="card"><input type="search" id="bq" placeholder="Suchen …" value="${ui.bandQ || ''}" data-input="band-q" aria-label="Acts durchsuchen">
     ${list.length ? html`<div class="list mt">${list.map(x => { const u = used(x.id); return html`<a class="item" href="#/bands/${x.id}"><div class="item-main"><strong>${x.name}</strong><span class="small muted">${[x.genre, x.members ? x.members + ' Personen' : '', x.rider.inputs.length + ' Kanäle', x.contact].filter(Boolean).join(' · ')}</span></div><div class="item-meta small muted">${u.length ? `${u.length} Einsatz/Einsätze` : ''}</div></a>`; })}</div>`
       : empty(bandsList().length ? 'Nichts gefunden.' : 'Noch keine Acts gespeichert.', bandsList().length ? '' : 'Legen Sie Bands, DJs und Künstler mit ihrem Rider an – oder speichern Sie einen Act aus einem Auftrag („In Banddatenbank speichern“).')}</section>`;
@@ -6712,6 +6722,561 @@ ACTIONS['rig-print'] = d => {
     ${rig.notes ? html`<p><strong>Notizen:</strong> ${rig.notes}</p>` : ''}
     <p class="fill">Abnahme durch: ______________________ Datum/Uhrzeit: ____________ Unterschrift: ______________________</p>
     <p class="small">Lastangaben sind Planungsnäherungen. Maßgeblich sind die Herstellertabellen der Traversen und Kettenzüge sowie die Freigabe der Hängepunkte durch den Betreiber der Location.</p></div>`);
+};
+
+// ---- 27_riderparse.js ----
+// ===================== Rider & Programm erkennen (reine Textlogik, ohne Bildschirm) =====================
+// Eingabe: Seiten aus pdf.js oder der Texterkennung: [{ ocr, words: [{ x0, x1, y0, y1, t, c }] }].
+// Ergebnis: Name, Kontakt, Kanalliste, Monitorwege, Bühne/Strom/Backline/Catering/Hinweise – oder ein Veranstaltungsprogramm.
+const RI = (() => {
+  const JUNK = /^[\s|!;:,'‘’‚"“”„_~—–©®°•·»«<>\\{}[\]`´^¦¢]+|[\s|!;,'‘’‚"“”„_~—–©®°•·»«<>\\{}[\]`´^¦¢]+$/g;
+  const alnum = s => (s.match(/[0-9A-Za-zÄÖÜäöüß]/g) || []).length;
+  const fold = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const lev = (a, b) => { if (a === b) return 0; const m = a.length, n = b.length; if (!m || !n) return m || n; let p = Array.from({ length: n + 1 }, (_, i) => i); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+  const sq = s => String(s || '').replace(/\s+/g, ' ').trim();
+  // typische Lesefehler der Texterkennung bei Umlauten
+  const fixOcr = t => t.replace(/([A-Za-zÄÖÜäöüß])ii(?=[a-zäöüß])/g, '$1ü').replace(/^Bl?ihn/, 'Bühn').replace(/^Uber(?=[a-z])/, 'Über').replace(/^f(ir|iir|ur)$/, 'für')
+    .replace(/^(gro)(?:[BR]|f3)(?=[e+\s]|$)/i, '$1ß').replace(/([aeiouäöü])[BR](?=[a-zäöü])/g, '$1ß').replace(/^D\.l\./, 'D.I.').replace(/^Mikro(fon|phon)/i, 'Mikro$1');
+
+  // ---------- Wörter → Zeilen → Zellen ----------
+  function linesOf(page, pi) {
+    const ws = [];
+    for (const w of page.words || []) {
+      let t = String(w.t || '').replace(JUNK, ''); if (!t) continue;
+      if (page.ocr) { const a = alnum(t) + (t.match(/[./-]/g) || []).length * 0.8; if (!/^[\/+&=×-]$/.test(t) && a < t.length * (w.c < 60 ? 0.6 : 0.3)) continue; t = fixOcr(t); }
+      ws.push({ ln: w.ln, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, t, c: w.c == null ? 99 : w.c, cy: (w.y0 + w.y1) / 2, h: Math.max(1, w.y1 - w.y0) });
+    }
+    // Einheiten: eine Zeile der Texterkennung (folgt auch schrägen Scans) oder ein einzelnes Wort aus dem PDF
+    const units = new Map(); ws.forEach((w, i) => { const k = w.ln != null ? 'l' + w.ln : 'w' + i; if (!units.has(k)) units.set(k, []); units.get(k).push(w); });
+    const us = [...units.values()].map(g => { const hs = g.map(w => w.h).sort((a, b) => a - b); return { words: g, cy: g.reduce((s, w) => s + w.cy, 0) / g.length, h: hs[hs.length >> 1], x0: Math.min(...g.map(w => w.x0)), x1: Math.max(...g.map(w => w.x1)) }; }).sort((a, b) => a.cy - b.cy || a.x0 - b.x0);
+    const lines = [];
+    for (const u of us) {
+      let L = null;
+      for (let i = lines.length - 1; i >= 0 && i >= lines.length - 10; i--) {
+        const l = lines[i]; if (Math.abs(l.cy - u.cy) <= Math.min(l.h, u.h) * 0.55 && !l.words.some(v => v.x0 < u.x1 - 2 && u.x0 < v.x1 - 2)) { L = l; break; }
+      }
+      if (!L) lines.push(L = { cy: u.cy, h: u.h, words: [], n: 0 });
+      L.words.push(...u.words); L.n++; L.cy += (u.cy - L.cy) / L.n; L.h += (u.h - L.h) / L.n;
+    }
+    const out = [];
+    for (const l of lines) {
+      l.words.sort((a, b) => a.x0 - b.x0);
+      const hs = l.words.map(w => w.h).sort((a, b) => a - b), h = hs[hs.length >> 1], cells = [];
+      for (const w of l.words) { const c = cells[cells.length - 1]; if (c && w.x0 - c.x1 <= h * 0.9) { c.t += ' ' + w.t; c.x1 = w.x1; c.words.push(w); } else cells.push({ x0: w.x0, x1: w.x1, t: w.t, words: [w] }); }
+      const text = cells.map(c => c.t).join('   '), conf = l.words.reduce((s, w) => s + w.c, 0) / l.words.length;
+      if (page.ocr && ((conf < 55 && alnum(text) < text.replace(/\s/g, '').length * 0.75) || !l.words.some(w => alnum(w.t) >= 2))) continue;
+      out.push({ page: pi, y: l.cy, h, x0: l.words[0].x0, x1: l.words[l.words.length - 1].x1, words: l.words, cells, text, plain: sq(cells.map(c => c.t).join(' ')), conf, ocr: !!page.ocr });
+    }
+    return out.sort((a, b) => a.y - b.y);
+  }
+
+  // ---------- Abschnitte ----------
+  const SECS = [
+    ['inputs', /^(input ?(list|liste)?|inputs?|kanal ?(liste|belegung)|kanäle|channels?( ?list)?|patch ?(list|liste)?|eingänge|mikrofonierung|input ?patch)$/],
+    ['monitors', /^(monitor(e|ing|s|wege|mix)?( ?(liste|setup|list|mixes))?|outputs?( ?list)?|in-?ears?( ?monitoring)?|bühnenmonitor(e|ing)?|iem|monitoring ?\/ ?in-?ear)$/],
+    ['backline', /^(backline|instrumente|equipment|band ?equipment|bandequipment|backline ?\/ ?equipment)$/],
+    ['power', /^(strom(anschluss|anschlüsse|versorgung|anschluß)?|power( ?supply)?|elektrik|stromanschl\w*|power ?\/ ?strom)$/],
+    ['stage', /^(bühne|stage|bühnenfläche|location|anforderungen location|bühnenmaße|riser|podest|stage ?plot|stageplan|bühnenplan|stagelayout|bühnenaufbau|beschaffenheit der bühne|stage ?(size|requirements))$/],
+    ['hosp', /^(catering|hospitality|verpflegung|garderobe|backstage|parken|parking|hotel|übernachtung|getränke|anforderungen an den veranstalter|sonstiges|verschiedenes|sicherheit|security|dressing ?room|accommodation)$/],
+    ['notes', /^(p\.?\s?a\.?|pa[- ]?system|foh(\s?\/\s?fx)?|beschallung|licht|light(ing)?|zeit(en)?|ablauf|soundcheck|anforderungen technik|technik|fx|effekte|vor ort benötigen wir|crew|personal|beleuchtung|lichttechnik|tontechnik|sound|schedule|beschaffenheit foh|foh-platz|foh platz)$/],
+    ['contact', /^(kontakt(e|daten)?|contacts?|ansprechpartner( für technisches| technik| vor ort)?|tech(nik)? ?kontakt|technical contact|tour ?manager|management)$/]
+  ];
+  const headKey = line => {
+    let t = line.plain.replace(/^[-–•*o0©>]+\s+/i, '').replace(/^(\d{1,2}\.)\s+/, '').replace(/[:.]+$/, '').trim();
+    if (t.length > 40 || t.split(' ').length > 5 || /\d{2}/.test(t.replace(/^\d+\.?\s*/, ''))) return null;
+    const f = t.toLowerCase(); for (const [k, rx] of SECS) if (rx.test(f)) return { key: k, title: t };
+    return null;
+  };
+  const inlineKey = line => { const m = /^[-–•*o0©>]*\s*([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .\/&-]{1,28}):\s+(.{3,})$/.exec(line.plain); if (!m) return null; const k = headKey({ plain: m[1] }); return k ? { ...k, rest: m[2] } : null; };
+
+  // ---------- Kanalliste ----------
+  const CH_RX = /^(?:(?:ch|kanal|input|in|nr|no|#)\.?\s*)?(\d{1,2})(?:\s*(?:[+\/&]|-(?=\s*\d))\s*(\d{1,2}))?\s*[.):]?(?:\s+(.*))?$/i;
+  const NOT_ROW = /^(x|×|mal|uhr|h|min|minuten|m|meter|cm|mm|kg|v|a|kw|w|%|personen|pers|stück|stk|wochen|tage|std|stunden|db|hz|band\b)\b/i;
+  const chRow = text => {
+    const t = text.replace(/^\S\s+(?=\d)/, ''); const m = CH_RX.exec(t); if (!m) return null;
+    const n = +m[1], rest = sq(m[3] || ''); if (!n || n > 96) return null;
+    if (NOT_ROW.test(rest) || /^\d/.test(rest) || /^[.:]\d/.test(t.slice(m[1].length))) return null;
+    return { n, n2: m[2] ? +m[2] : 0, rest };
+  };
+  const MIC_RX = /\b(own\b|eigene?s?\b|sm ?\d{2}\w?|beta ?\d{2}\s?a?\b|e ?\d{3}\w?|md ?\d{3}|km ?\d{2,3}|mke ?\d|d ?\d{1,2}\b|i5\b|c ?\d{3,4}\w*|at ?\d{4}|nt ?\d\w*|xlr\b|d\.\s?i\.?(\s?box)?|di\b(\s?box)?|di-box|line\b|condenser|kondensator|dynamisch|funk|wireless|headset|ksm ?\d+|re ?20|m ?88|audix|shure|sennheiser|akg|neumann|r[øo]de|beyer\w*|electro-?voice|kein kabel|radial|bss|klark|bodypack|lavalier|pzm|grenzfläche|kontaktmikro|pickup|tonabnehmer|qlxd\w*|ulxd\w*|ew ?\d{3}|skm ?\d+|sen ex|mic\b|mikro\b|stereo ?di|usb)/i;
+  const STAND_RX = /((small|short|high|tall|big|large|kleine?s?|kurze?s?|gro(ß|ss)e?s?|lange?s?)\s*(\+\s*)?)?(boom\s*)?(stand|stativ|ga[il]gen(stativ)?|clamp|clip|klemme|tischstativ|table ?stand|desk ?stand|schwanenhals|gooseneck)\b.*$/i;
+  const P48_RX = /condenser|kondensator|\bkm ?1\d\d|\bnt ?[1-5]|\bc ?(4[15]\d|214|391)|\bmke ?\d|\be ?[69]1[45]|neumann|phantom|\b48 ?v|\+48|di aktiv|aktive? di|active di|\bat ?40\d\d/i;
+  const standOf = t => {
+    const f = fold(t);
+    if (/k[il1]e?[il1]n|small|short|kurz/.test(f)) return 'klein';
+    if (/gross|high|tall|big|large|lang/.test(f)) return 'groß (Galgen)';
+    if (/clamp|clip|klemme/.test(f)) return 'Clamp';
+    if (/tisch|table|desk/.test(f)) return 'Tischstativ';
+    if (/schwanenhals|gooseneck/.test(f)) return 'Schwanenhals';
+    if (/galgen|gaigen|boom|stand|stativ/.test(f)) return 'groß (Galgen)';
+    return '';
+  };
+  const HEAD = { ch: /^(ch|chan|channel|kanal|nr|no|#|in|input)\.?$/i, src: /^(instrument|instr|source|quelle|signal|name|bezeichnung|instrument\/source)\.?$/i, mic: /^(mic|mics|mikro|mikrofon|microphone|mic\/di|di|mic\/line|mic\/di\/line|abnahme|mikro\/di)\.?$/i, stand: /^(stand|stands|stativ|stative|stativtyp)\.?$/i, p48: /^(48 ?v|phantom|\+48|p48|48v\?)\.?$/i, note: /^(remarks?|bemerkung(en)?|notes?|comments?|kommentar|info|hinweis(e)?|insert|fx|inserts|anmerkung(en)?)\.?$/i };
+  const headerOf = line => {
+    const cols = []; for (const w of line.words) { const t = w.t.replace(/[[\]|]/g, ''); for (const k in HEAD) if (HEAD[k].test(t) || (k === 'mic' && /^mic\/?di$/i.test(t))) { if (!cols.some(c => c.k === k)) cols.push({ k, x0: w.x0 }); break; } }
+    return cols.filter(c => c.k !== 'ch').length >= 2 ? cols.sort((a, b) => a.x0 - b.x0) : null;
+  };
+  const splitFree = (rest) => {
+    // ohne Spaltenköpfe: Quelle – Mikro – Stativ – Bemerkung anhand typischer Begriffe trennen
+    const r = { src: rest, mic: '', standTxt: '', note: '' }; const fw = /^\S+\s*/.exec(rest)[0].length;
+    const sm = STAND_RX.exec(rest.slice(fw)); let body = rest; if (sm) { r.standTxt = sq(sm[0]); body = rest.slice(0, fw + sm.index); }
+    const mm = MIC_RX.exec(body.slice(fw)); if (mm) { r.src = sq(body.slice(0, fw + mm.index)); r.mic = sq(body.slice(fw + mm.index)); } else r.src = sq(body);
+    return r;
+  };
+  function findRuns(lines) {
+    const runs = []; let run = null, miss = 0;
+    const close = () => { if (run && run.rows.length >= 3) runs.push(run); run = null; miss = 0; };
+    lines.forEach((l, i) => {
+      if (l.head && run) { close(); return; }
+      const r = l.sec === 'monitors' ? null : chRow(l.cells[0].t.match(/^\S+$/) && l.cells[1] ? l.cells[0].t + ' ' + l.cells.slice(1).map(c => c.t).join('   ') : l.text);
+      if (r && run && r.n >= run.last && r.n <= run.last + 3 && l.page - run.page <= 1) {
+        if (r.n === run.last) r.n = run.last + 1; for (let k = run.last + 1; k < r.n; k++) run.rows.push({ n: k, empty: true, line: null });
+        run.rows.push({ ...r, line: l }); run.last = r.n2 || r.n; run.page = l.page; miss = 0; return;
+      }
+      if (r && r.n <= 3) { close(); run = { start: i, rows: [{ ...r, line: l }], last: r.n2 || r.n, page: l.page, sec: l.sec }; for (let k = 1; k < r.n; k++) run.rows.splice(k - 1, 0, { n: k, empty: true, line: null }); return; }
+      if (!run) return;
+      const last = run.rows[run.rows.length - 1];
+      if (/^\(/.test(l.plain) && last.line && l.y - last.line.y < last.line.h * 2.6) { last.extra = (last.extra ? last.extra + ' ' : '') + l.plain; return; }
+      const m = /^\S{1,2}\s+([A-Za-zÄÖÜäöü].*)$/.exec(l.plain);
+      if (m && !/^\d/.test(l.plain) && miss === 0 && run.rows.length >= 2 && l.y - last.line.y < last.line.h * 4) { run.last++; run.rows.push({ n: run.last, rest: m[1], line: l, guessed: true }); return; }
+      if (++miss >= 3) close();
+    });
+    close(); return runs;
+  }
+  function headerFor(lines, run) {
+    const first = run.rows.find(r => r.line).line;
+    for (let i = run.start - 1; i >= Math.max(0, run.start - 4); i--) { const l = lines[i]; if (l.page !== first.page) break; const h = headerOf(l); if (h) return h; }
+    return null;
+  }
+  function parseRun(lines, run) {
+    const head = headerFor(lines, run), out = [];
+    for (const row of run.rows) {
+      if (row.empty || !row.line) { out.push({ src: '', mic: '', stand: '', p48: false, note: 'frei' }); continue; }
+      let f;
+      if (head && !row.guessed) {
+        const col = { src: [], mic: [], stand: [], p48: [], note: [] }, firstX = head.find(c => c.k !== 'ch').x0, tol = row.line.h * 1.6;
+        let skipNum = true;
+        for (const w of row.line.words) {
+          if (skipNum && /^(ch\.?|kanal|#)?\d{1,2}([+\/&-]\d{1,2})?[.):]?$/i.test(w.t) && w.x0 < firstX - tol * 0.3) { skipNum = false; continue; }
+          skipNum = false; let k = 'src';
+          for (const c of head) if (c.x0 <= w.x0 + tol) k = c.k === 'ch' ? 'src' : c.k;
+          col[k].push(w.t);
+        }
+        f = { src: col.src.join(' '), mic: col.mic.join(' '), standTxt: col.stand.join(' '), note: col.note.join(' '), p48t: col.p48.join(' ') };
+        if (!f.mic && !f.standTxt && f.src) f = { ...splitFree(f.src), note: f.note, p48t: f.p48t };
+      } else f = splitFree(row.rest || '');
+      let src = sq(f.src).replace(/^[-–.]+$/, ''), mic = sq(f.mic).replace(/^[-–.]+$/, ''), note = sq([f.note, row.extra].filter(Boolean).join(' ')).replace(/^[-–.=]+$/, '');
+      const st = sq(f.standTxt).replace(/^[-–.=]+$/, ''), stand = standOf(st);
+      const rem = fold(st).replace(/k[il1]e?[il1]n\w*|gro\w*|small|short|kurz\w*|gross\w*|high|tall|big|large|lang\w*|boom|stands?|stativ|ga[il]gen|clip|clamp|klemme|[+\s.-]/g, '');
+      if (st && (rem.length > 2 || !stand)) note = sq(st + (note ? ' · ' + note : ''));
+      const p48 = P48_RX.test(mic) || /^(x|✓|✔|ja|yes|y|\+48|48 ?v)$/i.test(sq(f.p48t || ''));
+      if (!src && !mic) note = note || 'frei';
+      const base = { src: src.slice(0, 60), mic: mic.slice(0, 60), stand, p48, note: note.slice(0, 120) };
+      if (row.n2 && row.n2 === row.n + 1 && !/\b(l|r|left|right|links|rechts)\b/i.test(src)) { out.push({ ...base, src: (src + ' L').slice(0, 60) }, { ...base, src: (src + ' R').slice(0, 60) }); }
+      else out.push(base);
+    }
+    return out;
+  }
+
+  // ---------- Monitorwege ----------
+  const MON_RX = /^(?:mon(?:itor)?\.?\s*(?:ch\.?|weg|way|mix|nr\.?)?\s*)?(\d{1,2})(?:\s*[+\/&-]\s*(\d{1,2}))?\s*[.):]?\s+(.+)$/i;
+  const MON_KEY = /in-?\s?[ek]ars?|\biem\b|side ?fill|drum ?fill|kopfhörer|headphone|wedge|floor|monitor|\bmon\b|bodyshaker|butt ?kicker/i;
+  const monType = t => { const f = t.toLowerCase(); const hits = [[/in-?\s?[ek]ars?|\biem\b/, 'In-Ear'], [/side ?fill/, 'Sidefill'], [/drum ?fill/, 'Drumfill'], [/kopfhörer|headphone/, 'Kopfhörer'], [/wedge|floor|monitor/, 'Wedge']].map(([rx, k]) => { const m = rx.exec(f); return m ? [m.index, k] : null; }).filter(Boolean).sort((a, b) => a[0] - b[0]); return hits.length ? hits[0][1] : 'Wedge'; };
+  function monRow(l) {
+    const isMonLine = /^mon(itor)?\.?\s*(ch\.?|weg|nr\.?)?\s*\d/i.test(l.plain);
+    if (l.sec !== 'monitors' && !isMonLine) return null;
+    if (/^mon(itor)?\.?\s*ch\.?$/i.test(l.plain)) return null;
+    const m = MON_RX.exec(l.plain.replace(/^\S\s+(?=\d)/, ''));
+    if (m && !NOT_ROW.test(m[3])) return { n: +m[1], n2: m[2] ? +m[2] : 0, rest: m[3], line: l };
+    if (l.sec === 'monitors' && MON_KEY.test(l.plain) && l.plain.split(' ').length <= 9 && !/[.!?]$/.test(l.plain) && !/^\d+\s*(x|×)/i.test(l.plain)) return { n: 0, rest: l.plain.replace(/^[^A-Za-z0-9\s]{1,2}\s+(?=[A-Za-z])/, ''), line: l, loose: true };
+    return null;
+  }
+  function monFrom(rest, line) {
+    const cells = line ? line.cells.map(c => sq(c.t)).filter(Boolean) : [];
+    let who = '', note = '';
+    const paren = /\(([^)]{2,40})\)/g; let m;
+    while ((m = paren.exec(rest))) if (!/^(xlr|stereo|mono|aux|post|pre|spare|l|r|\d.*)$/i.test(m[1].trim())) { who = m[1].trim(); break; }
+    const cellsNoNum = cells.length > 1 ? cells.filter(c => !/^(mon(itor)?\.?\s*)?\d{1,2}([+\/&-]\d{1,2})?\.?$/i.test(c)) : [];
+    if (!who && cellsNoNum.length >= 2) { const nonType = cellsNoNum.filter(c => !MON_KEY.test(c)); if (nonType.length) who = nonType.join(' / '); }
+    if (!who) who = sq(rest.replace(/\(([^)]*)\)/g, '').replace(/\b\d+\s*(x|×)\s*/gi, '').replace(/in-?\s?[ek]ars?|\biem\b|side ?fill|drum ?fill|kopfhörer|headphones?|wedges?|floor-?monitore?|monitor(e)?|\bmon\b|min\.?\s*\d+\S*|\d+\s*("|“|”|zoll|inch)/gi, ''));
+    note = sq(rest.replace(who, '').replace(/\(\s*\)/g, ''));
+    return { who: who.slice(0, 60), type: monType(rest), note: note.slice(0, 120) };
+  }
+  function findMonitors(lines) {
+    const runs = []; let run = null;
+    for (const l of lines) {
+      if (l.head && l.head.key !== 'monitors' && run) { runs.push(run); run = null; }
+      const r = monRow(l); if (!r) continue;
+      if (r.loose) { if (run) run.rows.push(r); continue; }
+      if (run && r.n > run.last && r.n <= run.last + 3) { run.rows.push(r); run.last = r.n2 || r.n; continue; }
+      if (run) runs.push(run); run = r.n <= 2 ? { rows: [r], last: r.n2 || r.n } : null;
+    }
+    if (run) runs.push(run);
+    const best = runs.filter(r => r.rows.length >= 2 || (r.rows.length === 1 && r.rows[0].line.sec === 'monitors')).sort((a, b) => b.rows.length - a.rows.length)[0];
+    return best ? best.rows.map(r => ({ ...monFrom(r.rest, r.line), _line: r.line })) : [];
+  }
+
+  // ---------- Kontakt, Name, Personen ----------
+  const PHONE_RX = /(?:\+|00)?\d[\d \t\/().-]{5,}\d/g;
+  const EMAIL_RX = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+  function contactsOf(lines) {
+    const list = [];
+    for (const l of lines) {
+      if (l.inRun) continue;
+      for (const c of l.cells) {
+        PHONE_RX.lastIndex = 0; let m;
+        while ((m = PHONE_RX.exec(c.t))) {
+          const digits = m[0].replace(/\D/g, ''); if (digits.length < 7 || digits.length > 15) continue;
+          const before = c.t.slice(0, m.index); if (/(iec|din|en|vde|ust|steuer|iban|blz|plz|kto|bic|hrb)\W*$/i.test(before) || /\d{1,2}\.\d{1,2}\.\d{2,4}/.test(m[0])) continue;
+          let name = sq((alnum(before) < 2 && l.cells[l.cells.indexOf(c) - 1] ? l.cells[l.cells.indexOf(c) - 1].t : before).replace(/(tel(efon)?|mobil|handy|phone|fon|mob|cell)\.?\s*:?\s*$/i, '').replace(/[:,;-]+\s*$/, ''));
+          if (!/[A-Za-zÄÖÜäöü]{2}/.test(name) || name.length > 40 || name.split(' ').length > 4) name = '';
+          list.push({ name, phone: sq(m[0]), contactSec: l.sec === 'contact' });
+        }
+      }
+    }
+    const emails = []; for (const l of lines) { const e = l.plain.replace(/\s*@\s*/g, '@').match(EMAIL_RX); if (e) emails.push(...e); }
+    list.sort((a, b) => (b.contactSec - a.contactSec) || (!!b.name - !!a.name));
+    return { list, emails: [...new Set(emails)] };
+  }
+  const RIDER_WORDS = ['technical', 'rider', 'technik', 'bühnenanweisung', 'bühnenrider', 'stageplot', 'stagelayout', 'stageplan', 'bühnenplan', 'input', 'inputlist', 'tech', 'techrider', 'tec', 'list', 'liste'];
+  const isRiderWord = w => { const f = fold(w).replace(/[^a-z]/g, ''); if (f.length < 3) return false; return RIDER_WORDS.some(r => { const rf = fold(r); return f === rf || (f.length >= 6 && rf.length >= 6 && lev(f, rf) <= (rf.length > 8 ? 2 : 1)); }); };
+  const cleanName = t => sq(t.replace(/\((stand|version|stand:|as of)[^)]*\)/gi, '').replace(/\b(stand|version)\s*:?\s*[\d./-]+/gi, '').replace(/\b\d{1,2}[./]\d{4}\b|\b(19|20)\d{2}\b/g, '').split(/\s+/).filter(w => !isRiderWord(w) && !(fold(w).length === 5 && lev(fold(w), 'rider') <= 1) && !/^(\(|\)|-|–|&)$/.test(w)).join(' ')).replace(/^[-–:,.]+|[-–:,.]+$/g, '').trim();
+  const titleCase = t => t === t.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(t) ? t.toLowerCase().replace(/(^|[\s-])([a-zäöüß])/g, (m, a, b) => a + b.toUpperCase()) : t;
+  function nameOf(lines, fileName) {
+    const first = lines.filter(l => l.page === 0 && !l.inRun).slice(0, 30); let name = '';
+    for (let i = 0; i < first.length && !name; i++) {
+      const l = first[i]; if (l.head || i > 15 || l.plain.split(' ').length > 7 || !l.words.some(w => isRiderWord(w.t))) continue;
+      const rest = cleanName(l.plain); if (alnum(rest) >= 3 && !headKey({ plain: rest })) { name = rest; break; }
+      const nx = first[i + 1]; if (nx && !nx.head && nx.plain.length <= 50 && nx.h >= l.h * 0.7) { const r2 = cleanName(nx.plain); if (alnum(r2) >= 3 && !/[.!?]$/.test(r2)) name = r2; }
+    }
+    if (!name) {
+      const cands = first.filter(l => !l.head && l.plain.length <= 50 && !/[.!?:]$/.test(l.plain) && (!l.ocr || (l.conf >= 80 && l.words.every(w => w.c >= 70)))).map(l => ({ l, t: cleanName(l.plain) })).filter(c => alnum(c.t) >= 3 && /[A-Za-zÄÖÜäöü]{3}/.test(c.t));
+      const hs = first.map(l => l.h).sort((a, b) => a - b), med = hs[hs.length >> 1] || 0, maxH = Math.max(0, ...cands.map(c => c.l.h));
+      const big = cands.find(c => c.l.h >= maxH * 0.85 && c.l.h >= med * 1.3 && maxH > 0);
+      if (big && first.indexOf(big.l) < 6) name = big.t;
+    }
+    if (!name || alnum(name) < 3) name = fileTitle(fileName);
+    return titleCase(name).slice(0, 120);
+  }
+  const fileTitle = f => sq(String(f || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_+]+/g, ' ').replace(/([a-zäöü])([A-ZÄÖÜ])/g, '$1 $2').replace(/\b(technical|tech|rider|stageplot|stage plot|bühnenanweisung|input ?list)\b/gi, '').replace(/\b(19|20)\d{2}\b/g, '')) || 'Act';
+  const membersOf = text => { let m = /(\d{1,2})\s*(musiker(innen)?|mitglieder|bandmitglieder|members|musicians|köpfe)\b/i.exec(text); if (m) return +m[1]; m = /(mahlzeit|essen|catering|verpflegung|meal|dinner|getränke)[^.]{0,60}?für\s*(ca\.?\s*)?(\d{1,2})\s*(personen|pers|leute)/i.exec(text) || /für\s*(ca\.?\s*)?(\d{1,2})\s*(personen|pers)[^.]{0,40}(mahlzeit|essen|catering)/i.exec(text); return m ? +(m[3] && /^\d+$/.test(m[3]) ? m[3] : m[2]) : 0; };
+
+  // ---------- Fließtext den Feldern zuordnen ----------
+  const BOILER = /bestandteil des\s+\S*\s*vertrag|vielen dank|dankeschön|danke schön|unterschrift|ort\s*\/\s*datum|bestätigen wir|gelesen und|wir freuen uns|weitergeleitet|setzen sie sich bitte|lösung finden|^seite \d|^page \d/i;
+  const POWER_RX = /schuko|schutzkontakt|\bcee\b|kraftstrom|starkstrom|drehstrom|steckdose|\b(2[234]0|400)\s?v\b|\b(16|32|63|125)\s?a\b|stromanschl|stromversorgung|power ?lock|\bpowercon|stromkreis|separat abgesichert|fi-schutz|\brcd\b|aggregat|generator/i;
+  const STAGE_RX = /\b\d+([.,]\d+)?\s*(x|×)\s*\d+([.,]\d+)?\s*(m|meter)\b|\briser\b|podest|bühnenfläche|bühnengröße|bühnenmaß|lichte höhe|überdach|rückwand|stage size|\d+\s?m (breit|tief)|breite|tiefe/i;
+  const HOSP_RX = /catering|getränke|mahlzeit|\bessen\b|brötchen|wasser|garderobe|backstage|umkleide|toilette|handtücher|parkpl|hotel|übernacht|buyout|verpflegung/i;
+  const BACKLINE_RX = /backline|\bamp\b|verstärker|drumset|schlagzeug|keyboard|e-?piano|bass ?amp|gitarren ?amp|bringt .* mit|bringen .* mit|eigene (bühnen)?technik/i;
+  function paragraphs(lines) {
+    const paras = []; let cur = null;
+    for (const l of lines) {
+      if (l.ocr && l.conf < 65) continue;
+      const t = l.ocr ? sq(l.words.filter(w => w.c >= 55).map(w => w.t).join(' ')) : l.plain; if (!t) continue; const bullet = /^([-–•*>]|o|0|©|Oo|\d+\.)\s+/.test(t);
+      const txt = t.replace(/^([-–•*>]|o|0|©|Oo)\s+/, '');
+      if (cur && !bullet && l.page === cur.page && l.y - cur.y < l.h * 2.2 && !/[:]$/.test(cur.text) && Math.abs(l.x0 - cur.x0) < l.h * 6) {
+        cur.text = /[a-zäöüß]-$/.test(cur.text) && /^[a-zäöüß]/.test(txt) ? cur.text.slice(0, -1) + txt : cur.text + ' ' + txt; cur.y = l.y;
+      } else { cur = { text: (bullet ? '• ' : '') + txt, y: l.y, page: l.page, x0: l.x0, sec: l.sec, title: l.secTitle }; paras.push(cur); }
+    }
+    return paras;
+  }
+  const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„"•])/).map(sq).filter(Boolean);
+  function assignText(lines, res) {
+    const free = lines.filter(l => !l.inRun && !l.inMon && !l.head);
+    const fields = { stage: [], power: [], backline: [], hosp: [], notes: [] };
+    for (const p of paragraphs(free)) {
+      if (p.text.length < 3 || BOILER.test(p.text)) continue;
+      const sec = p.sec === 'inputs' || p.sec === 'monitors' || p.sec === 'contact' || !p.sec ? 'notes' : p.sec;
+      for (const s of sentences(p.text)) {
+        if (BOILER.test(s)) continue;
+        let f = sec;
+        if (POWER_RX.test(s) && sec !== 'power' && !/^(p\.?a|ton|sound)/i.test(p.title || '')) f = 'power';
+        else if (sec === 'power' && !POWER_RX.test(s) && HOSP_RX.test(s)) f = 'hosp';
+        else if (sec === 'notes' && STAGE_RX.test(s)) f = 'stage';
+        else if (sec === 'notes' && HOSP_RX.test(s) && !/foh|pult|mischpult/i.test(s)) f = 'hosp';
+        else if (sec === 'notes' && BACKLINE_RX.test(s)) f = 'backline';
+        if (p.sec === 'contact' && (PHONE_RX.test(s) || /@/.test(s))) { PHONE_RX.lastIndex = 0; continue; }
+        PHONE_RX.lastIndex = 0;
+        const tag = f === 'notes' && p.title && p.sec ? p.title : '';
+        const list = fields[f]; const key = fold(s).replace(/\W/g, '');
+        if (list.some(x => fold(x.s).replace(/\W/g, '') === key)) continue;
+        list.push({ s, tag });
+      }
+    }
+    // Strom-Symbole im Bühnenplan zählen (z. B. „220 V“ an Amps und Risern)
+    const vcount = lines.filter(l => !l.inRun).reduce((n, l) => n + l.cells.filter(c => /^\s*(\S+\s+){0,3}(2[234]0)\s?v\b/i.test(c.t) && c.t.length <= 30).length, 0);
+    if (vcount >= 2 && !fields.power.length) fields.power.push({ s: `Laut Bühnenplan ${vcount} Stromanschlüsse 230 V`, tag: '' });
+    const join = (list, max) => { let out = '', last = ''; for (const { s, tag } of list) { const piece = (tag && tag !== last ? (out ? '\n' : '') + tag + ': ' : (out ? (s.startsWith('•') ? '\n' : ' ') : '')) + s; last = tag || last; if ((out + piece).length > max) break; out += piece; } return out; };
+    res.stage = join(fields.stage, 2000); res.power = join(fields.power, 500); res.backline = join(fields.backline, 2000); res.hosp = join(fields.hosp, 2000); res.notes = join(fields.notes, 4000);
+  }
+
+  // ---------- Veranstaltungsprogramm ----------
+  const WD = '(mo|di|mi|do|fr|sa|so|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday)';
+  const DATE_HEAD = new RegExp('^' + WD + '\\w*\\.?,?\\s+(\\d{1,2})\\.\\s?(\\d{1,2})\\.(\\d{2,4})?', 'i');
+  const TIME_RX = /^(?:ab\s+)?(\d{1,2})[:.](\d{2})(?:\s*(?:uhr|h))?(?:\s*[-–—]?\s*(?:bis\s+)?(\d{1,2})[:.](\d{2})\s*(?:uhr|h)?)?\s+(.{2,})$/i;
+  const NOT_ACT = /eröffnung|fassanstich|start der|\bstart\b|eintreffen|begrüßung|ende\b|einlass|pause|ausfahrt|siegerehrung|verlosung|gottesdienst|umzug|feuerwerk|geöffnet|öffnung|anstich|preisverleihung|ansprache|rede\b|tombola|frühschoppen|frühstück|markt\b|führung|gewinnspiel|teilnehmer/i;
+  const pad = n => String(n).padStart(2, '0');
+  function programOf(lines) {
+    let date = '', yearHint = ''; const items = []; let cur = null;
+    for (const l of lines) { const m = /\b(\d{1,2})\.(\d{1,2})\.((?:19|20)\d{2})\b/.exec(l.plain); if (m) { yearHint = m[3]; break; } }
+    for (const l of lines) {
+      const d = DATE_HEAD.exec(l.plain) || /^(\d{1,2})\.(\d{1,2})\.((?:19|20)?\d{2})\b/.exec(l.plain) && [null, '', ...(/^(\d{1,2})\.(\d{1,2})\.((?:19|20)?\d{2})\b/.exec(l.plain).slice(1))];
+      if (d && !TIME_RX.test(l.plain)) { let y = d[4] || yearHint || String(new Date().getFullYear()); if (y.length === 2) y = '20' + y; date = `${y}-${pad(d[3])}-${pad(d[2])}`; cur = null; continue; }
+      const t = TIME_RX.exec(l.plain);
+      if (t && +t[1] < 30 && +t[2] < 60) { cur = { date, start: `${pad(t[1] % 24)}:${t[2]}`, end: t[3] ? `${pad(t[3] % 24)}:${t[4]}` : '', title: sq(t[5]), desc: '', x: l.cells.length > 1 ? l.cells[1].x0 : l.x0, h: l.h, y: l.y, page: l.page }; items.push(cur); continue; }
+      if (cur && l.page === cur.page && l.y - cur.y < cur.h * 3.2 && l.x0 >= cur.x - cur.h * 1.5 && !headKey(l)) { cur.desc = sq(cur.desc + ' ' + l.plain); cur.y = l.y; continue; }
+      cur = null;
+    }
+    for (const it of items) { it.isAct = !NOT_ACT.test(it.title) && it.title.split(' ').length <= 6 && !/^(ab|bis)\b/i.test(it.title); delete it.x; delete it.h; delete it.y; delete it.page; }
+    const head = lines.filter(l => l.page === 0).slice(0, 6).map(l => l.plain).filter(t => !/^(programm|program|line-?up|ablauf)$/i.test(t) && !DATE_HEAD.test(t) && !TIME_RX.test(t));
+    const dates = items.map(i => i.date).filter(Boolean).sort();
+    return { title: head[0] ? sq(head[0]).slice(0, 120) : '', items, from: dates[0] || '', to: dates[dates.length - 1] || '' };
+  }
+
+  // ---------- Gesamterkennung ----------
+  function parse(pages, fileName) {
+    const lines = []; pages.forEach((p, i) => lines.push(...linesOf(p, i)));
+    // Abschnitte zuordnen
+    let sec = '', secTitle = '', secX = 0;
+    for (const l of lines) {
+      const h = headKey(l), il = !h && inlineKey(l);
+      if (h) { l.head = h; sec = h.key; secTitle = h.title; secX = l.x0; }
+      l.sec = il ? il.key : sec; l.secTitle = il ? il.title : secTitle; void secX;
+    }
+    const res = { kind: 'rider', name: '', contact: '', phone: '', email: '', contacts: [], members: 0, inputs: [], monitors: [], stage: '', power: '', backline: '', hosp: '', notes: '', ocr: pages.some(p => p.ocr), chars: lines.reduce((n, l) => n + l.plain.length, 0) };
+    const runs = findRuns(lines).map(r => ({ r, head: !!headerFor(lines, r) })).sort((a, b) => (b.r.rows.length * 2 + (b.head ? 6 : 0) + (b.r.rows[0].n === 1 ? 2 : 0)) - (a.r.rows.length * 2 + (a.head ? 6 : 0) + (a.r.rows[0].n === 1 ? 2 : 0)));
+    const prog = programOf(lines);
+    if (prog.items.length >= 3 && (!runs.length || runs[0].r.rows.length < 4)) return { ...res, kind: 'program', program: prog, name: prog.title || fileTitle(fileName) };
+    // alle Kanallisten markieren (auch Doppelungen auf Bühnenplan-Seiten), die beste übernehmen
+    for (const { r } of runs) for (const row of r.rows) if (row.line) row.line.inRun = true;
+    if (runs[0]) res.inputs = parseRun(lines, runs[0].r);
+    for (const l of lines) if (l.inRun) continue; else if (/^\(/.test(l.plain) && lines[lines.indexOf(l) - 1] && lines[lines.indexOf(l) - 1].inRun) l.inRun = true;
+    res.monitors = findMonitors(lines.filter(l => !l.inRun)); for (const m of res.monitors) { if (m._line) m._line.inMon = true; delete m._line; }
+    const c = contactsOf(lines); res.contacts = c.list.slice(0, 8);
+    if (c.list[0]) { res.contact = c.list[0].name; res.phone = c.list[0].phone; }
+    res.email = c.emails[0] || '';
+    res.name = nameOf(lines, fileName);
+    res.members = membersOf(lines.map(l => l.plain).join(' '));
+    for (const l of lines) if (l.plain && res.name && fold(cleanName(l.plain)) === fold(res.name)) l.inRun = true;
+    for (const l of lines) if (l.words.some(w => isRiderWord(w.t)) && alnum(cleanName(l.plain)) < 3 && l.plain.length < 50) l.inRun = true;
+    assignText(lines, res);
+    if (res.contacts.length > 1) { const more = res.contacts.slice(1).filter(x => x.phone !== res.phone).map(x => (x.name ? x.name + ' ' : '') + x.phone); if (more.length) res.notes = sq(('Weitere Kontakte: ' + more.join(', ') + '\n' + res.notes)).slice(0, 4000).replace(/ (?=[A-ZÄÖÜ][^:\n]{1,30}: )/g, m => m); }
+    return res;
+  }
+
+  // ---------- Namen vergleichen (Datei / Rider ↔ Act) ----------
+  const STOP = new Set(['the', 'die', 'der', 'das', 'band', 'showband', 'trio', 'duo', 'quartett', 'live', 'feat', 'und', 'and', 'music', 'musik', 'tribute', 'rider', 'technical', 'tech', 'stageplot', 'pdf', 'cover', 'coverband', 'stage', 'buehnenanweisung', 'buehnenrider', 'program', 'programm']);
+  const toks = s => fold(s).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(t => t.length >= 3 && !STOP.has(t) && !/^\d+$/.test(t));
+  function nameScore(a, b) {
+    const A = toks(a), B = toks(b); if (!A.length || !B.length) return 0;
+    const ja = A.join(''), jb = B.join(''); if (ja === jb) return 1; if ((ja.length >= 5 && jb.includes(ja)) || (jb.length >= 5 && ja.includes(jb))) return 0.95;
+    let best = 0; for (const x of A) for (const y of B) { if (x.length < 4 || y.length < 4) { if (x === y) best = Math.max(best, 0.85); continue; } best = Math.max(best, 1 - lev(x, y) / Math.max(x.length, y.length)); }
+    const flat = (s) => fold(s).replace(/[^a-z0-9]/g, ''); const fa = flat(a), fb = flat(b);
+    if (fa.length >= 5 && fb.length >= 5 && (fa.includes(fb) || fb.includes(fa))) best = Math.max(best, 0.9);
+    return best;
+  }
+  return { parse, linesOf, nameScore, fold, fileTitle, standOf, monType };
+})();
+
+// ---- 28_riderimport.js ----
+// ===================== Rider & Programm einlesen (PDF, Scan, Foto) =====================
+// Alles läuft auf dem Gerät: pdf.js liest PDFs, Tesseract erkennt Text in Scans und Fotos. Die Dateien werden nirgendwohin hochgeladen.
+// Die Bibliotheken (ca. 9–15 MB) liegen im Ordner ./ocr/ der Web-App und werden erst beim ersten Einlesen geladen (danach offline verfügbar).
+const OCR_BASE = './ocr/';
+const ocrUrl = f => new URL(OCR_BASE + f, location.href).href;
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('nicht geladen: ' + src)); document.head.append(s); });
+const riderLibErr = () => new Error(location.protocol === 'file:' ? 'Das Einlesen von PDFs und Fotos funktioniert in der Web-App (im Browser oder installiert), nicht in der heruntergeladenen Einzeldatei.' : 'Die Texterkennung konnte nicht geladen werden. Beim ersten Einlesen ist eine Internetverbindung nötig.');
+let pdfjsP = null, ocrP = null, ocrLog = null;
+function getPdfjs() {
+  if (!pdfjsP) pdfjsP = import(ocrUrl('pdf.min.js')).then(m => { m.GlobalWorkerOptions.workerSrc = ocrUrl('pdf.worker.min.js'); return m; }).catch(e => { pdfjsP = null; console.error(e); throw riderLibErr(); });
+  return pdfjsP;
+}
+const wasmSimd = () => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch { return false; } };
+function getOcr() {
+  if (!ocrP) ocrP = (async () => {
+    if (!window.Tesseract) await loadScript(ocrUrl('tesseract.min.js'));
+    return window.Tesseract.createWorker('deu+eng', 1, { workerPath: ocrUrl('worker.min.js'), corePath: ocrUrl(wasmSimd() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'), langPath: ocrUrl('lang'), gzip: true, cacheMethod: 'none', workerBlobURL: false, logger: m => { if (ocrLog) ocrLog(m); } });
+  })().catch(e => { ocrP = null; console.error(e); throw riderLibErr(); });
+  return ocrP;
+}
+async function ocrDone() { if (!ocrP) return; const p = ocrP; ocrP = null; try { await (await p).terminate(); } catch { /* schon beendet */ } }
+
+// Scan aufbereiten: Schwarz/Weiß (bei Farbseiten mit örtlicher Schwelle) und lange Tabellenlinien entfernen – sonst liest die Erkennung Tabellen kaum.
+function cleanScan(cv) {
+  const W = cv.width, H = cv.height, n = W * H, ctx = cv.getContext('2d', { willReadFrequently: true }), im = ctx.getImageData(0, 0, W, H), d = im.data;
+  const g = new Uint8Array(n), dark = new Uint8Array(n); let sat = 0; const hist = new Uint32Array(256);
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const r = d[j], gg = d[j + 1], b = d[j + 2], v = (r * 77 + gg * 150 + b * 29) >> 8; g[i] = v; hist[v]++; if (Math.max(r, gg, b) - Math.min(r, gg, b) > 60) sat++; }
+  if (sat / n > 0.03) {
+    const I = new Uint32Array((W + 1) * (H + 1)), W1 = W + 1, r = Math.max(8, W >> 5);
+    for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += g[y * W + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row; } }
+    for (let y = 0; y < H; y++) { const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1); for (let x = 0; x < W; x++) { const x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1), s = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0], v = g[y * W + x]; dark[y * W + x] = v < 215 && v * (y1 - y0) * (x1 - x0) < s * 0.82 ? 1 : 0; } }
+  } else {
+    // Otsu-Schwelle, leicht aufgehellt (blasse Scans)
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sB = 0, wB = 0, best = 0, t = 128; for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += i * hist[i]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; t = i; } }
+    t = Math.min(190, Math.max(120, t + 15)); for (let i = 0; i < n; i++) dark[i] = g[i] < t ? 1 : 0;
+  }
+  const L = Math.max(60, Math.round(W / 30)), mask = new Uint8Array(n);
+  for (let y = 0; y < H; y++) { let a = -1; for (let x = 0; x <= W; x++) { const on = x < W && dark[y * W + x]; if (on && a < 0) a = x; else if (!on && a >= 0) { if (x - a >= L) for (let k = Math.max(0, a - 1); k < Math.min(W, x + 1); k++) { mask[y * W + k] = 1; if (y > 0) mask[(y - 1) * W + k] = 1; if (y < H - 1) mask[(y + 1) * W + k] = 1; } a = -1; } } }
+  for (let x = 0; x < W; x++) { let a = -1; for (let y = 0; y <= H; y++) { const on = y < H && dark[y * W + x]; if (on && a < 0) a = y; else if (!on && a >= 0) { if (y - a >= L) for (let k = Math.max(0, a - 1); k < Math.min(H, y + 1); k++) { mask[k * W + x] = 1; if (x > 0) mask[k * W + x - 1] = 1; if (x < W - 1) mask[k * W + x + 1] = 1; } a = -1; } } }
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const v = dark[i] && !mask[i] ? 0 : 255; d[j] = d[j + 1] = d[j + 2] = v; d[j + 3] = 255; }
+  ctx.putImageData(im, 0, 0); return cv;
+}
+async function ocrCanvas(cv, onP) {
+  cleanScan(cv);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png')); cv.width = cv.height = 0;
+  const w = await getOcr(); ocrLog = m => { if (m.status === 'recognizing text') onP(m.progress || 0); };
+  const r = await w.recognize(blob, {}, { blocks: true, text: false }); ocrLog = null;
+  const words = []; let ln = 0;
+  for (const b of r.data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) { ln++; for (const x of l.words || []) words.push({ t: x.text, c: x.confidence, x0: x.bbox.x0, x1: x.bbox.x1, y0: x.bbox.y0, y1: x.bbox.y1, ln }); }
+  return { ocr: true, words };
+}
+const canvasOf = (w, h) => { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); return cv; };
+const MAX_PAGES = 12;
+async function filePages(file, onP) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const isPdf = buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46;
+  if (isPdf) {
+    const pdfjs = await getPdfjs(); let doc, task;
+    try { task = pdfjs.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, enableXfa: false, cMapUrl: ocrUrl('cmaps/'), cMapPacked: true, wasmUrl: ocrUrl('wasm/'), standardFontDataUrl: ocrUrl('standard_fonts/') }); doc = await task.promise; }
+    catch (e) { throw new Error(/password/i.test(e && e.name || '') ? 'Das PDF ist mit einem Passwort geschützt.' : 'Die Datei ist kein lesbares PDF.'); }
+    const N = Math.min(doc.numPages, MAX_PAGES), pages = [];
+    for (let i = 1; i <= N; i++) {
+      const page = await doc.getPage(i), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent(), words = [];
+      for (const it of tc.items) {
+        if (!it.str || !it.str.trim()) continue;
+        const t = pdfjs.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || it.height || 10, cw = (it.width || fs * it.str.length * 0.5) / Math.max(1, it.str.length);
+        for (const m of it.str.matchAll(/\S+/g)) words.push({ t: m[0], c: 99, x0: t[4] + m.index * cw, x1: t[4] + (m.index + m[0].length) * cw, y0: t[5] - fs * 0.8, y1: t[5] + fs * 0.2 });
+      }
+      if (words.reduce((s, w) => s + w.t.length, 0) >= 40) { pages.push({ ocr: false, words }); onP((i) / N, i, N, false); }
+      else {
+        // eingescannte Seite: als Bild mit ca. 300 dpi zeichnen und Text erkennen
+        const scale = Math.min(300 / 72, 3300 / Math.max(vp.width, vp.height)), v2 = page.getViewport({ scale }), cv = canvasOf(v2.width, v2.height), ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+        await page.render({ canvasContext: ctx, canvas: cv, viewport: v2 }).promise;
+        pages.push(await ocrCanvas(cv, p => onP((i - 1 + p) / N, i, N, true)));
+      }
+      page.cleanup();
+    }
+    const more = doc.numPages > N; await task.destroy(); return { pages, more };
+  }
+  if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name)) throw new Error('Bitte ein PDF oder ein Foto (JPG, PNG) wählen.');
+  let bmp; try { bmp = await createImageBitmap(new Blob([buf], { type: file.type || 'image/jpeg' }), { imageOrientation: 'from-image' }); } catch { throw new Error('Das Bild kann nicht gelesen werden (Format wird vom Browser nicht unterstützt).'); }
+  const long = Math.max(bmp.width, bmp.height), s = long < 1800 ? 2 : Math.min(1, 3300 / long), cv = canvasOf(bmp.width * s, bmp.height * s), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close && bmp.close();
+  return { pages: [await ocrCanvas(cv, p => onP(p, 1, 1, true))], more: false };
+}
+
+// ---------- Ablauf: Dateien lesen mit Fortschrittsanzeige ----------
+async function readRiderFiles(files) {
+  let open = true, out = [];
+  const dlgP = modal({ title: 'Dateien werden gelesen …', noFooter: true, body: html`<p id="ri-file" class="strong"></p><p id="ri-msg" class="muted small">Wird vorbereitet …</p><progress id="ri-bar" class="ri-bar" max="100" value="0"></progress><p class="hint">Alles wird auf diesem Gerät gelesen – die Dateien verlassen das Gerät nicht. Beim ersten Mal werden die Erkennungsdaten geladen (bis ca. 15 MB), danach geht es auch offline. Eingescannte Seiten dauern je nach Gerät 5–30 Sekunden.</p>` });
+  dlgP.then(() => { open = false; });
+  const set = (id, t) => { const e = $('#' + id); if (e) e.textContent = t; };
+  try {
+    for (let k = 0; k < files.length && open; k++) {
+      const f = files[k]; set('ri-file', `${files.length > 1 ? `Datei ${k + 1} von ${files.length}: ` : ''}${f.name}`);
+      try {
+        const { pages, more } = await filePages(f, (p, i, N, ocr) => { if (!open) return; const b = $('#ri-bar'); if (b) b.value = Math.round(((k + p) / files.length) * 100); set('ri-msg', `${ocr ? 'Texterkennung' : 'Text lesen'} – Seite ${i} von ${N}`); });
+        if (!open) break;
+        const res = RI.parse(pages, f.name);
+        if (!res.chars) res.error = 'Kein Text gefunden. Ist das Foto scharf und gerade aufgenommen?';
+        if (more) res.warn = `Nur die ersten ${MAX_PAGES} Seiten wurden gelesen.`;
+        out.push({ file: f, res });
+      } catch (e) { console.error(e); out.push({ file: f, res: null, error: msgOf(e) }); if (/Web-App|Internetverbindung/.test(msgOf(e))) break; }
+    }
+  } finally { await ocrDone(); }
+  if (!open) return null;
+  return out;
+}
+
+// ---------- Prüfen & übernehmen ----------
+const actLike = (list, name) => { let best = null, sc = 0; for (const a of list) { const s = RI.nameScore(name, a.name); if (s > sc) { sc = s; best = a; } } return sc >= 0.8 ? best : null; };
+const riSummary = r => [r.inputs.length && `${r.inputs.length} Kanäle`, r.monitors.length && `${r.monitors.length} Monitorwege`, r.contact || r.phone ? 'Kontakt' : '', ...['stage', 'power', 'backline', 'hosp', 'notes'].filter(k => r[k]).map(k => ({ stage: 'Bühne', power: 'Strom', backline: 'Backline', hosp: 'Catering', notes: 'Hinweise' }[k]))].filter(Boolean).join(' · ') || 'nichts Verwertbares gefunden';
+const riPreview = r => html`<details class="ri-prev"><summary>Vorschau</summary>
+  ${r.inputs.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th class="num">Ch</th><th>Quelle</th><th>Mikro / DI</th><th>Stativ</th><th>48 V</th><th>Bemerkung</th></tr></thead><tbody>${r.inputs.map((i, n) => html`<tr><td class="num">${n + 1}</td><td>${i.src}</td><td>${i.mic}</td><td>${i.stand}</td><td>${i.p48 ? '✓' : ''}</td><td>${i.note}</td></tr>`)}</tbody></table></div>` : ''}
+  ${r.monitors.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th class="num">Weg</th><th>Für</th><th>Art</th><th>Bemerkung</th></tr></thead><tbody>${r.monitors.map((m, n) => html`<tr><td class="num">${n + 1}</td><td>${m.who}</td><td>${m.type}</td><td>${m.note}</td></tr>`)}</tbody></table></div>` : ''}
+  ${[['stage', 'Bühne'], ['power', 'Strom'], ['backline', 'Backline'], ['hosp', 'Catering'], ['notes', 'Hinweise']].filter(([k]) => r[k]).map(([k, l]) => html`<p class="small pre"><strong>${l}:</strong> ${r[k]}</p>`)}
+  ${r.contact || r.phone || r.email ? html`<p class="small"><strong>Kontakt:</strong> ${[r.contact, r.phone, r.email].filter(Boolean).join(' · ')}</p>` : ''}</details>`;
+function applyRider(t, r, o) {
+  const rd = t.rider;
+  if (o.inputs && r.inputs.length) rd.inputs = r.inputs.map(x => inputSan(x));
+  if (o.mon && r.monitors.length) rd.monitors = r.monitors.map(x => monSan(x));
+  if (o.txt) for (const k of ['stage', 'power', 'backline', 'hosp', 'notes']) if (r[k] && !(rd[k] || '').includes(r[k])) rd[k] = rd[k] ? rd[k] + '\n' + r[k] : r[k];
+  t.rider = riderSan(rd);
+  if (o.contact) { if (r.contact && !t.contact) t.contact = r.contact; if (r.phone && !t.phone) t.phone = r.phone; if (r.email && 'email' in t && !t.email) t.email = r.email; if (r.members && !t.members) t.members = r.members; }
+}
+function saveToBands(a) {
+  state.catalog.bands = bandsList();
+  let b = bandsList().find(x => x.id === a.bandId) || actLike(bandsList(), a.name);
+  const data = { name: a.name, contact: a.contact, phone: a.phone, members: a.members, rider: JSON.parse(JSON.stringify(a.rider)) };
+  if (b) Object.assign(b, bandSan({ ...b, ...data, name: b.name, id: b.id })); else { b = bandSan(data); state.catalog.bands.push(b); }
+  a.bandId = b.id;
+}
+async function reviewProgram(o, it) {
+  const p = it.res.program, d = x => x.date ? new Date(x.date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' ' : '';
+  const r = await modal({ title: 'Programm erkannt – bitte prüfen', wide: true, submit: 'Übernehmen', body: html`<p class="small muted">${it.file.name}${p.title ? ' · ' + p.title : ''}${p.from ? ' · ' + fmtD(p.from) + (p.to && p.to !== p.from ? ' – ' + fmtD(p.to) : '') : ''}</p>
+    <p class="small">Alle Punkte kommen in den <strong>Ablaufplan</strong>. Angehakte Auftritte werden zusätzlich als <strong>Act</strong> angelegt – dort lassen sich danach die Rider einlesen.</p>
+    <div class="table-wrap"><table class="calc"><thead><tr><th>Ablauf</th><th>Act</th><th>Wann</th><th>Programmpunkt</th></tr></thead><tbody>${p.items.map((x, i) => html`<tr><td><input type="checkbox" name="p_${i}" checked aria-label="in den Ablaufplan"></td><td><input type="checkbox" name="a_${i}" ${x.isAct ? 'checked' : ''} aria-label="als Act anlegen"></td><td class="nowrap">${d(x)}${x.start}${x.end ? '–' + x.end : ''}</td><td><strong>${x.title}</strong>${x.desc ? html`<br><span class="small muted">${x.desc}</span>` : ''}</td></tr>`)}</tbody></table></div>
+    ${p.from && (o.start !== p.from || (o.end || o.start) !== p.to) ? html`<label class="check"><input type="checkbox" name="dates" ${o.start ? '' : 'checked'}> Zeitraum der Veranstaltung auf ${fmtD(p.from)}${p.to !== p.from ? ' – ' + fmtD(p.to) : ''} setzen</label>` : ''}` });
+  if (!r) return 0;
+  let nr = 0, na = 0;
+  p.items.forEach((x, i) => {
+    const title = x.title + (x.desc ? ' – ' + x.desc : '');
+    if (r['p_' + i] && !o.runsheet.some(y => y.date === x.date && y.time === x.start && RI.nameScore(y.title, x.title) >= 0.8)) { o.runsheet.push(runSan({ date: x.date, time: x.start, title: title.slice(0, 200), note: x.end ? 'bis ' + x.end : '' })); nr++; }
+    if (r['a_' + i]) { const a = actLike(o.acts, x.title); if (a) Object.assign(a, actSan({ ...a, date: x.date || a.date, start: x.start, end: x.end || a.end })); else { o.acts.push(actSan({ name: x.title, date: x.date, start: x.start, end: x.end })); na++; } }
+  });
+  if (r.dates) { o.start = p.from; o.end = p.to; }
+  return nr + na;
+}
+async function reviewRiders(ctx, items) {
+  const o = ctx.order ? ord(ctx.order) : null, band = ctx.band ? bandsList().find(b => b.id === ctx.band) : null;
+  const targets = o ? o.acts : bandsList();
+  const pre = it => { if (ctx.actid) return 'a:' + ctx.actid; if (band) return 'b:' + band.id; const r = it.res; let best = null, sc = 0;
+    for (const t of targets) { const s = Math.max(RI.nameScore(r.name, t.name), RI.nameScore(RI.fileTitle(it.file.name), t.name)); if (s > sc) { sc = s; best = t; } }
+    return best && sc >= 0.8 ? (o ? 'a:' : 'b:') + best.id : 'new'; };
+  const body = html`${items.map((it, i) => { const r = it.res, tgt = pre(it); return html`<fieldset class="ri-item"><legend>${it.file.name}</legend>
+    <p class="small">${r.ocr ? 'Texterkennung (Scan/Foto) · ' : ''}${riSummary(r)}${r.warn ? ' · ' + r.warn : ''}</p>
+    ${r.ocr ? html`<p class="hint">Aus einem Scan gelesen – bitte nach dem Übernehmen kurz gegenlesen.</p>` : ''}
+    <div class="fields"><div><label for="ri-t${i}">Übernehmen in</label><select id="ri-t${i}" name="t_${i}" ${band ? 'disabled' : ''}>
+      ${band ? html`<option value="b:${band.id}" selected>${band.name}</option>` : html`<option value="new" ${tgt === 'new' ? 'selected' : ''}>Neuer Act</option>${targets.map(t => html`<option value="${(o ? 'a:' : 'b:') + t.id}" ${tgt === (o ? 'a:' : 'b:') + t.id ? 'selected' : ''}>${t.name}${t.date ? ' (' + fmtD(t.date) + ')' : ''}</option>`)}<option value="skip">Nicht übernehmen</option>`}</select></div>
+      <div><label for="ri-n${i}">Name (bei neuem Act)</label><input id="ri-n${i}" name="n_${i}" value="${r.name}" maxlength="120"></div></div>
+    <div class="ri-checks">${[['in', `Kanalliste (${r.inputs.length})`, r.inputs.length], ['mon', `Monitorwege (${r.monitors.length})`, r.monitors.length], ['txt', 'Bühne, Strom, Backline, Catering, Hinweise', ['stage', 'power', 'backline', 'hosp', 'notes'].some(k => r[k])], ['ct', 'Kontakt', r.contact || r.phone || r.email]].map(([k, l, on]) => html`<label class="check"><input type="checkbox" name="${k}_${i}" ${on ? 'checked' : 'disabled'}> ${l}</label>`)}
+      ${o ? html`<label class="check"><input type="checkbox" name="db_${i}" checked> auch in der Banddatenbank speichern</label>` : ''}</div>
+    ${riPreview(r)}</fieldset>`; })}
+    <p class="hint">Vorhandene Kanallisten und Monitorwege werden ersetzt, Texte werden ergänzt. Alles lässt sich danach wie gewohnt bearbeiten.</p>`;
+  const v = await modal({ title: items.length > 1 ? `${items.length} Rider erkannt – bitte prüfen` : 'Rider erkannt – bitte prüfen', wide: true, submit: 'Übernehmen', body });
+  if (!v) return 0;
+  let n = 0;
+  items.forEach((it, i) => {
+    const t = band ? 'b:' + band.id : v['t_' + i]; if (!t || t === 'skip') return;
+    const opt = { inputs: !!v['in_' + i], mon: !!v['mon_' + i], txt: !!v['txt_' + i], contact: !!v['ct_' + i] }, name = S(v['n_' + i] || it.res.name, 120).trim() || 'Act';
+    if (o) {
+      let a = t.startsWith('a:') && o.acts.find(x => x.id === t.slice(2));
+      if (!a) { a = actSan({ name }); o.acts.push(a); }
+      applyRider(a, it.res, opt); if (a.status === 'Rider angefragt' && a.rider.inputs.length) a.status = 'Rider erhalten';
+      Object.assign(a, actSan(a)); if (v['db_' + i]) saveToBands(a); ui.actOpen = a.id;
+    } else {
+      state.catalog.bands = bandsList();
+      let b = t.startsWith('b:') && bandsList().find(x => x.id === t.slice(2));
+      if (!b) { b = bandSan({ name }); state.catalog.bands.push(b); }
+      applyRider(b, it.res, opt); Object.assign(b, bandSan(b)); ctx.last = b.id;
+    }
+    n++;
+  });
+  return n;
+}
+CHANGES['rider-files'] = async el => {
+  const files = [...(el.files || [])].slice(0, 10), ctx = { order: el.dataset.order || '', actid: el.dataset.actid || '', band: el.dataset.band || '', newband: !!el.dataset.newband }; el.value = '';
+  if (!files.length || isWorker()) return;
+  if (files.some(f => f.size > 40 * 1024 * 1024)) { toast('Die Datei ist zu groß (höchstens 40 MB).', 'error'); return; }
+  const list = await readRiderFiles(files); if (!list) return;
+  const bad = list.filter(x => !x.res || x.res.error), progs = list.filter(x => x.res && !x.res.error && x.res.kind === 'program'), riders = list.filter(x => x.res && !x.res.error && x.res.kind === 'rider');
+  let done = 0; const o = ctx.order && ord(ctx.order);
+  if (progs.length && !o) toast('Ein Veranstaltungsprogramm bitte in der Veranstaltung unter „Ablauf & Acts“ einlesen.', 'info');
+  if (o) for (const p of progs) done += await reviewProgram(o, p);
+  if (riders.length) done += await reviewRiders(ctx, riders);
+  if (done) { persist(); if (ctx.newband && ctx.last && riders.length === 1) go('#/bands/' + ctx.last); else rerender(); toast('Übernommen – bitte kurz gegenlesen.'); }
+  if (bad.length) toast(bad.map(x => `${x.file.name}: ${x.error || x.res.error}`).join(' · '), 'error');
 };
 
 // ---- 99_boot.js ----
