@@ -21,7 +21,7 @@ Hersteller: Stephan Zander, Königspfad 13, 52353 Düren · Website und Updates:
 
 ## Sicherheitslücke melden
 
-Bitte melden Sie vermutete Sicherheitslücken **vertraulich** an: **support@stagepilot.de**
+Bitte melden Sie vermutete Sicherheitslücken **vertraulich** an: **st.zander@gmx.de**
 
 Hilfreich sind:
 - die betroffene Version (in der App unter „Info & Sicherheit“)
@@ -45,7 +45,7 @@ Wir verzichten auf rechtliche Schritte gegen Personen, die in gutem Glauben und 
 Veröffentlicht unter https://stebe242.github.io/stagepilot-app/.well-known/security.txt:
 
 ```
-Contact: mailto:support@stagepilot.de
+Contact: mailto:st.zander@gmx.de
 Expires: 2027-12-04T00:00:00Z
 Preferred-Languages: de, en
 Policy: https://stebe242.github.io/stagepilot-app/SECURITY.md
