@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-yW0n8DXmcVlOHJOlkanE9kyH9ivUJVOVCB/g3vcwrVg='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4wsXqtkWwlol4jl4G5JdqTOdJ/aXU2/eCyz3Sem8+K8='; style-src 'sha256-2uYOUHYU0M56sQDijQCw1qi7uBSLd1tyyipEGLiMzaY='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -806,6 +806,10 @@ button.link{background:none;border:0;padding:4px 0;color:inherit;text-decoration
 .sum-tbl{width:100%}.sum-tbl td,.sum-tbl th{padding:6px 4px}.sum-tbl .sub th{text-align:left;padding-top:14px;font-size:.95em}.sum-tbl .tot td{font-weight:700;border-top:1px solid var(--line,#ccc)}.sum-tbl .grand td{font-weight:800;font-size:1.1em;border-top:2px solid currentColor}
 tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var(--ok,#1d7a46)}
 .bank-rev{max-height:60vh;overflow:auto}.bank-rev select{min-width:230px;max-width:340px}
+/* Mietpark: Hinweis „… noch ohne Inventarnummer“ über der Liste – eigene Zeile mit Abstand, Knopf bricht sauber um */
+.inv-open { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 0 0 1rem; padding: .6rem .9rem; border: 1px dashed var(--line, rgba(127,127,127,.35)); border-radius: 12px; }
+.inv-open .muted { flex: 1 1 14rem; }
+.inv-open .btn { flex: 0 0 auto; }
 </style>
 </head>
 <body class="gated">
@@ -829,7 +833,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.20', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.21', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -4235,7 +4239,7 @@ function buildDemo() {
   G('podest', 'Bühnenpodest 2×1 m', 'Bühne', 24, 32, 0, 22, 450); G('drum', 'Drumset komplett mit Hardware', 'Backline', 1, 60, 0, 120, 2800); G('bassamp', 'Bass-Amp', 'Backline', 1, 30, 600, 45, 1200);
   G('case', 'Transportcase Kabel', 'Transport', 6, 12, 0, 0, 180);
   // Inventar: Funkmikros und Moving Heads einzeln mit Nummer
-  const units = (g, n, status = {}) => { g.units = Array.from({ length: n }, (_, i) => unitSan({ inv: nextInv(), serial: 'SN-' + (73100 + Math.floor(rnd() * 900)), status: status[i] || 'Lager', bought: addDays(T, -400 - i * 7), price: g.value, log: [{ at: ts(addDays(T, -400)), text: 'Angelegt' }] })); syncGearQty(g); };
+  const units = (g, n, status = {}) => { g.units = []; for (let i = 0; i < n; i++) g.units.push(unitSan({ inv: nextInv(), serial: 'SN-' + (73100 + Math.floor(rnd() * 900)), status: status[i] || 'Lager', bought: addDays(T, -400 - i * 7), price: g.value, log: [{ at: ts(addDays(T, -400)), text: 'Angelegt' }] })); syncGearQty(g); };
   units(gid.funk, 8, { 7: 'Reparatur' }); units(gid.mh, 12);
   // Sets
   // Stromanschluss und Kaution je Stück (Beispiele)
@@ -6378,6 +6382,7 @@ function unitSan(u) {
 }
 CAT_EXT.push(c => ({
   gearCats: [...new Set(arr(c.gearCats).map(catName).filter(x => x && x !== 'Sonstiges' && x !== '__new'))].slice(0, 100),
+  invFill: c.invFill !== false,
   invPrefix: (S(c.invPrefix, 10).trim() || 'SP-').replace(/[^\w.\-/]/g, ''), invSeq: Math.max(0, Math.round(num(c.invSeq, 1e9))),
   count: c.count && typeof c.count === 'object' && TS(c.count.started) ? { started: TS(c.count.started), ist: Object.fromEntries(Object.entries(c.count.ist && typeof c.count.ist === 'object' ? c.count.ist : {}).filter(([k]) => ID(k)).slice(0, 5000).map(([k, v]) => [k, Math.round(num(v, 100000))])), seen: arr(c.count.seen).filter(x => ID(x)).slice(0, 50000) } : null,
   counts: arr(c.counts).filter(x => x && typeof x === 'object').slice(-20).map(x => ({ date: TS(x.date), by: S(x.by, 100), rows: arr(x.rows).filter(Array.isArray).slice(0, 5000).map(r => [S(r[0], 200), Math.round(num(r[1], 1e6)), Math.round(num(r[2], 1e6))]) }))
@@ -6385,8 +6390,16 @@ CAT_EXT.push(c => ({
 const allUnits = () => gearList().flatMap(g => (g.units || []).map(u => ({ g, u })));
 const findUnit = code => { const c = String(code || '').trim().toLowerCase(); if (!c) return null; return allUnits().find(({ u }) => u.inv.toLowerCase() === c) || allUnits().find(({ u }) => u.serial && u.serial.toLowerCase() === c) || null; };
 const unitLog = (u, text) => { u.log.push({ at: nowISO(), text: text + (cloud && cloud.name ? ` (${cloud.name})` : '') }); if (u.log.length > 100) u.log.splice(0, u.log.length - 100); };
-const nextInv = () => { const c = state.catalog, used = new Set(allUnits().map(({ u }) => u.inv.toLowerCase())); let n;
-  do { c.invSeq = (c.invSeq || 0) + 1; n = (c.invPrefix || 'SP-') + String(c.invSeq).padStart(4, '0'); } while (used.has(n.toLowerCase())); return n; };
+// Nächste Inventarnummer. Standard: Lücken auffüllen – gelöschte Nummern werden wieder vergeben (kleinste freie ab 0001).
+// Ohne „Lücken auffüllen“: fortlaufend ab „Nächste Nummer“, vergebene werden übersprungen.
+const invFmt = n => (state.catalog.invPrefix || 'SP-') + String(n).padStart(4, '0');
+function peekInv(seq) {
+  const c = state.catalog, used = new Set(allUnits().map(({ u }) => u.inv.toLowerCase())), fill = c.invFill !== false && !seq;
+  let i = fill ? 1 : (c.invSeq || 0) + 1; while (used.has(invFmt(i).toLowerCase())) i++; return i;
+}
+const nextInvPeek = () => invFmt(peekInv());
+// seq = true: fortlaufend nach der höchsten Nummer (Import einer bestehenden Inventarliste – Lücken sind dort ausgemusterte Altgeräte)
+const nextInv = (seq = false) => { const c = state.catalog, i = peekInv(seq); c.invSeq = c.invFill === false || seq ? i : Math.max(c.invSeq || 0, i); return invFmt(i); };
 // Inventarnummer in Packlisten mitführen (umbenennen) bzw. aus offenen Packlisten entfernen (gelöscht)
 function invRefs(oldInv, newInv) {
   for (const o of state.orders) if (o.pack && (newInv || o.status !== 'Erledigt')) for (const r of o.pack.rows) if ((r.units || []).includes(oldInv)) r.units = newInv ? r.units.map(x => x === oldInv ? newInv : x) : r.units.filter(x => x !== oldInv);
@@ -6412,7 +6425,9 @@ function invTopTpl() {
 }
 const invToolsTpl = list => { const ids = list.flatMap(g => (g.units || []).map(u => u.id)), may = !cloudOn() || isOffice();
   return html`${may ? html`<button class="btn small" data-act="inv-import">${icon('file')} Inventarliste übernehmen</button><input type="file" id="inv-import-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-change="inv-import-file">` : ''}${ids.length ? html`<button class="btn small" data-act="inv-labels" data-ids="${ids.join(',')}">${icon('printer')} ${ids.length} Etiketten</button>` : ''}`; };
-const invPrefixTpl = () => html`<details class="adv mt"><summary>Nummernkreis der Inventarnummern</summary><div class="inline-form"><label for="inv-pre">Präfix</label><input id="inv-pre" maxlength="10" value="${state.catalog.invPrefix}" data-change="inv-prefix"><label for="inv-next">Nächste Nummer</label><input id="inv-next" inputmode="numeric" size="6" value="${(state.catalog.invSeq || 0) + 1}" data-change="inv-next"><span class="small muted">→ ${(state.catalog.invPrefix || 'SP-') + String((state.catalog.invSeq || 0) + 1).padStart(4, '0')} (bereits vergebene Nummern werden übersprungen)</span></div>${allUnits().length ? html`<p class="mt"><button class="btn small ghost" data-act="units-clear-all">${icon('trash')} Alle Inventarnummern löschen (${allUnits().length})</button></p>` : ''}</details>`;
+const invPrefixTpl = () => html`<details class="adv mt"><summary>Nummernkreis der Inventarnummern</summary><div class="inline-form"><label for="inv-pre">Präfix</label><input id="inv-pre" maxlength="10" value="${state.catalog.invPrefix}" data-change="inv-prefix">${state.catalog.invFill !== false ? '' : html`<label for="inv-next">Nächste Nummer</label><input id="inv-next" inputmode="numeric" size="6" value="${(state.catalog.invSeq || 0) + 1}" data-change="inv-next">`}<span class="small muted">Nächste vergebene Nummer: <strong>${invFmt(peekInv())}</strong></span></div>
+    <label class="check plain mt"><input type="checkbox" data-change="inv-fill" ${state.catalog.invFill !== false ? 'checked' : ''}><span>Lücken auffüllen – gelöschte Nummern werden automatisch wieder vergeben</span></label>${allUnits().length ? html`<p class="mt"><button class="btn small ghost" data-act="units-clear-all">${icon('trash')} Alle Inventarnummern löschen (${allUnits().length})</button></p>` : ''}</details>`;
+CHANGES['inv-fill'] = el => { state.catalog.invFill = el.checked; persist(); rerender(); };
 CHANGES['inv-next'] = el => { const n = Math.round(num(el.value, 999999)); if (n < 1) { toast('Bitte eine Zahl ab 1 eingeben.', 'error'); return rerender(); } state.catalog.invSeq = n - 1; persist(); rerender(); };
 INPUTS['inv-q'] = el => { ui.invQ = el.value; const pos = el.selectionStart; rerender(); const n = $('#iq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
 CHANGES['inv-s'] = el => { ui.invS = el.value.replace(/ \(\d+\)$/, ''); rerender(); };
@@ -6461,13 +6476,13 @@ const unitById = id => allUnits().find(x => x.u.id === id);
 CHANGES['unit-status'] = el => { const f = unitById(el.dataset.id); if (!f) return; const s = E(el.value, UNIT_STATUS, f.u.status); if (s === f.u.status) return; unitLog(f.u, `Status: ${f.u.status} → ${s}`); f.u.status = s; syncGearQty(f.g); persist(); rerender(); };
 ACTIONS['unit-edit'] = async d => {
   const f = unitById(d.id); if (!f) return; const u = f.u;
-  const r = await modal({ title: u.inv + ' bearbeiten', body: html`<div class="fields"><div><label for="ue-i">Inventar-Nr.</label><input id="ue-i" name="inv" required maxlength="40" value="${u.inv}"></div><div><label for="ue-s">Seriennummer</label><input id="ue-s" name="serial" maxlength="100" value="${u.serial}"></div>
+  const r = await modal({ title: u.inv + ' bearbeiten', body: html`<div class="fields"><div><label for="ue-i">Inventar-Nr.</label><input id="ue-i" name="inv" maxlength="40" value="${u.inv}" placeholder="leer = nächste freie Nummer"></div><div><label for="ue-s">Seriennummer</label><input id="ue-s" name="serial" maxlength="100" value="${u.serial}"></div>
     <div><label for="ue-st">Status</label><select id="ue-st" name="status">${UNIT_STATUS.map(s => html`<option ${s === u.status ? 'selected' : ''}>${s}</option>`)}</select></div>
     <div><label for="ue-b">Kaufdatum</label><input id="ue-b" name="bought" type="date" value="${u.bought}"></div><div><label for="ue-p">Kaufpreis netto</label><input id="ue-p" name="price" inputmode="decimal" value="${u.price ? fmtN(u.price) : ''}"></div>
     <div class="full"><label for="ue-n">Notiz (Zustand, Zubehör, Reparatur …)</label><textarea id="ue-n" name="note" rows="2" maxlength="500">${u.note}</textarea></div>
     <div class="full"><label for="ue-l">Neuer Eintrag in der Historie (optional)</label><input id="ue-l" name="log" maxlength="300" placeholder="z. B. Kabel getauscht, Gitter gerichtet"></div></div>
     <p class="hint">Eine geänderte Inventarnummer wird in allen Packlisten mitgeändert. Gedruckte Etiketten danach neu drucken.</p>`,
-    validate: dd => { const n = S(dd.inv, 40).trim(); if (!n) throw new Error('Bitte eine Inventarnummer eingeben.'); const ex = findUnit(n);
+    validate: dd => { const n = S(dd.inv, 40).trim() || nextInvPeek(); const ex = findUnit(n);
       if (ex && ex.u !== u && ex.u.inv.toLowerCase() === n.toLowerCase()) throw new Error(`Die Nummer ${ex.u.inv} hat bereits „${ex.g.name}“.`); return { ...dd, inv: n }; } });
   if (!r) return;
   if (r.inv !== u.inv) { unitLog(u, `Inventarnummer: ${u.inv} → ${r.inv}`); invRefs(u.inv, r.inv); audit('Inventarnummer geändert', `${u.inv} → ${r.inv}`); u.inv = r.inv; }
@@ -6606,7 +6621,7 @@ ACTIONS['unit-del'] = async d => {
 // Alle Inventarnummern eines Geräts entfernen: zurück zur reinen Stückzahl
 ACTIONS['units-clear'] = async d => {
   if (cloudOn() && !isOffice()) return; const g = gearById(d.id); if (!g || !(g.units || []).length) return; const n = g.units.length, qty = g.units.filter(u => UNIT_USABLE.has(u.status)).length;
-  if (!await confirmDlg({ title: 'Inventarnummern entfernen?', confirm: 'Nummern entfernen', message: `${g.name}: Die ${n} Inventarnummern (${invRange(g.units)}) samt Historie werden entfernt. Das Gerät bleibt mit ${qty} Stück im Bestand. Die Nummern werden nicht neu vergeben – den Nummernkreis können Sie unten im Bestand zurücksetzen.` })) return;
+  if (!await confirmDlg({ title: 'Inventarnummern entfernen?', confirm: 'Nummern entfernen', message: `${g.name}: Die ${n} Inventarnummern (${invRange(g.units)}) samt Historie werden entfernt. Das Gerät bleibt mit ${qty} Stück im Bestand. Die Nummern werden nicht neu vergeben – sind danach frei und werden wieder vergeben (Lücken auffüllen, unten im Bestand).` })) return;
   for (const u of g.units) invRefs(u.inv, ''); g.units = []; g.qty = qty;
   audit('Inventarnummern entfernt', `${n}× ${g.name}`); persist(); rerender(); toast(`${n} Inventarnummern entfernt.`);
 };
@@ -8658,7 +8673,7 @@ CHANGES['inv-import-file'] = async el => {
     g.units = g.units || []; touched.add(g);
     const hit = x.inv ? findUnit(x.inv) : null, data = { serial: x.serial, status: x.status, bought: x.bought, price: x.price, note: x.note };
     if (hit && hit.u.inv.toLowerCase() === x.inv.toLowerCase()) { const u = hit.u; for (const [k, v] of Object.entries(data)) if (v) u[k] = v; Object.assign(u, unitSan(u)); unitLog(u, 'Aus Inventarliste aktualisiert'); if (hit.g !== g) { hit.g.units = hit.g.units.filter(z => z !== u); g.units.push(u); touched.add(hit.g); } upd++; }
-    else { const u = unitSan({ ...data, inv: x.inv || nextInv() }); unitLog(u, 'Aus Inventarliste übernommen'); g.units.push(u); add++; }
+    else { const u = unitSan({ ...data, inv: x.inv || nextInv(true) }); unitLog(u, 'Aus Inventarliste übernommen'); g.units.push(u); add++; }
   }
   // Nummernkreis hinter die höchste übernommene Nummer des aktuellen Präfixes setzen (keine doppelten Nummern)
   const esc = (cat.invPrefix || 'SP-').replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&'), re = new RegExp('^' + esc + '(\\d+)$', 'i');
