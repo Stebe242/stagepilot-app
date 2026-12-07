@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6HkiYkqatfAoN4wXsOFVfN++LFQnkIv+9rqw7Ql4N2Q='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-w96zU6F9N3OTm9GFAB7yTPYw+aX4Bw7VbYbaYHIqsZo='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -829,7 +829,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.17', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.18', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6355,7 +6355,12 @@ CAT_EXT.push(c => ({
 const allUnits = () => gearList().flatMap(g => (g.units || []).map(u => ({ g, u })));
 const findUnit = code => { const c = String(code || '').trim().toLowerCase(); if (!c) return null; return allUnits().find(({ u }) => u.inv.toLowerCase() === c) || allUnits().find(({ u }) => u.serial && u.serial.toLowerCase() === c) || null; };
 const unitLog = (u, text) => { u.log.push({ at: nowISO(), text: text + (cloud && cloud.name ? ` (${cloud.name})` : '') }); if (u.log.length > 100) u.log.splice(0, u.log.length - 100); };
-const nextInv = () => { const c = state.catalog; c.invSeq = (c.invSeq || 0) + 1; return (c.invPrefix || 'SP-') + String(c.invSeq).padStart(4, '0'); };
+const nextInv = () => { const c = state.catalog, used = new Set(allUnits().map(({ u }) => u.inv.toLowerCase())); let n;
+  do { c.invSeq = (c.invSeq || 0) + 1; n = (c.invPrefix || 'SP-') + String(c.invSeq).padStart(4, '0'); } while (used.has(n.toLowerCase())); return n; };
+// Inventarnummer in Packlisten mitführen (umbenennen) bzw. aus offenen Packlisten entfernen (gelöscht)
+function invRefs(oldInv, newInv) {
+  for (const o of state.orders) if (o.pack && (newInv || o.status !== 'Erledigt')) for (const r of o.pack.rows) if ((r.units || []).includes(oldInv)) r.units = newInv ? r.units.map(x => x === oldInv ? newInv : x) : r.units.filter(x => x !== oldInv);
+}
 // Stück unterwegs (ohne Einzelstücke): verladen, aber noch nicht zurück
 const gearOut = g => (g.units && g.units.length) ? g.units.filter(u => u.status === 'Unterwegs').length
   : state.orders.reduce((a, o) => a + (o.pack ? o.pack.rows.filter(r => r.gearId === g.id).reduce((b, r) => b + Math.max(0, Math.min(r.out, r.qty) - r.back), 0) : 0), 0);
@@ -6377,7 +6382,8 @@ function invTopTpl() {
 }
 const invToolsTpl = list => { const ids = list.flatMap(g => (g.units || []).map(u => u.id)), may = !cloudOn() || isOffice();
   return html`${may ? html`<button class="btn small" data-act="inv-import">${icon('file')} Inventarliste übernehmen</button><input type="file" id="inv-import-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-change="inv-import-file">` : ''}${ids.length ? html`<button class="btn small" data-act="inv-labels" data-ids="${ids.join(',')}">${icon('printer')} ${ids.length} Etiketten</button>` : ''}`; };
-const invPrefixTpl = () => html`<details class="adv mt"><summary>Nummernkreis der Inventarnummern</summary><div class="inline-form"><label for="inv-pre">Präfix</label><input id="inv-pre" maxlength="10" value="${state.catalog.invPrefix}" data-change="inv-prefix"><span class="small muted">Nächste Nummer: ${(state.catalog.invPrefix || 'SP-') + String((state.catalog.invSeq || 0) + 1).padStart(4, '0')}</span></div></details>`;
+const invPrefixTpl = () => html`<details class="adv mt"><summary>Nummernkreis der Inventarnummern</summary><div class="inline-form"><label for="inv-pre">Präfix</label><input id="inv-pre" maxlength="10" value="${state.catalog.invPrefix}" data-change="inv-prefix"><label for="inv-next">Nächste Nummer</label><input id="inv-next" inputmode="numeric" size="6" value="${(state.catalog.invSeq || 0) + 1}" data-change="inv-next"><span class="small muted">→ ${(state.catalog.invPrefix || 'SP-') + String((state.catalog.invSeq || 0) + 1).padStart(4, '0')} (bereits vergebene Nummern werden übersprungen)</span></div></details>`;
+CHANGES['inv-next'] = el => { const n = Math.round(num(el.value, 999999)); if (n < 1) { toast('Bitte eine Zahl ab 1 eingeben.', 'error'); return rerender(); } state.catalog.invSeq = n - 1; persist(); rerender(); };
 INPUTS['inv-q'] = el => { ui.invQ = el.value; const pos = el.selectionStart; rerender(); const n = $('#iq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
 CHANGES['inv-s'] = el => { ui.invS = el.value.replace(/ \(\d+\)$/, ''); rerender(); };
 CHANGES['inv-prefix'] = el => { state.catalog.invPrefix = (el.value.trim() || 'SP-').replace(/[^\w.\-/]/g, '').slice(0, 10); persist(); rerender(); };
@@ -6393,7 +6399,8 @@ GEAR_VIEWS.item = id => {
       ${units.map(u => html`<tr><td><a href="#/gear/unit/${u.id}"><strong>${u.inv}</strong></a></td><td class="small">${u.serial || '–'}</td>
         <td><select data-change="unit-status" data-id="${u.id}" aria-label="Status ${u.inv}">${UNIT_STATUS.map(s => html`<option ${s === u.status ? 'selected' : ''}>${s}</option>`)}</select></td>
         <td class="small">${u.bought ? fmtD(u.bought) : '–'}</td><td class="num">${u.price ? eur(u.price) : '–'}</td><td class="small muted">${u.note}</td>
-        <td><button class="icon-btn" data-act="unit-edit" data-id="${u.id}" aria-label="${u.inv} bearbeiten">${icon('edit')}</button></td></tr>`)}</tbody></table></div>` : ''}
+        <td class="nowrap"><button class="icon-btn" data-act="unit-edit" data-id="${u.id}" aria-label="${u.inv} bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="unit-del" data-id="${u.id}" aria-label="${u.inv} löschen">${icon('trash')}</button></td></tr>`)}</tbody></table></div>
+    <p class="small mt"><button class="btn small ghost" data-act="units-clear" data-id="${g.id}">${icon('trash')} Alle Inventarnummern dieses Geräts entfernen</button> <span class="muted">– das Gerät bleibt mit seiner Stückzahl im Bestand.</span></p>` : ''}
     <p class="mt"><a href="#/gear">← Zurück zum Bestand</a></p></section>`;
 };
 const INV_SKIP = ['Kabel', 'Transport', 'Bühne'];
@@ -6424,12 +6431,16 @@ const unitById = id => allUnits().find(x => x.u.id === id);
 CHANGES['unit-status'] = el => { const f = unitById(el.dataset.id); if (!f) return; const s = E(el.value, UNIT_STATUS, f.u.status); if (s === f.u.status) return; unitLog(f.u, `Status: ${f.u.status} → ${s}`); f.u.status = s; syncGearQty(f.g); persist(); rerender(); };
 ACTIONS['unit-edit'] = async d => {
   const f = unitById(d.id); if (!f) return; const u = f.u;
-  const r = await modal({ title: u.inv + ' bearbeiten', body: html`<div class="fields"><div><label for="ue-s">Seriennummer</label><input id="ue-s" name="serial" maxlength="100" value="${u.serial}"></div>
+  const r = await modal({ title: u.inv + ' bearbeiten', body: html`<div class="fields"><div><label for="ue-i">Inventar-Nr.</label><input id="ue-i" name="inv" required maxlength="40" value="${u.inv}"></div><div><label for="ue-s">Seriennummer</label><input id="ue-s" name="serial" maxlength="100" value="${u.serial}"></div>
     <div><label for="ue-st">Status</label><select id="ue-st" name="status">${UNIT_STATUS.map(s => html`<option ${s === u.status ? 'selected' : ''}>${s}</option>`)}</select></div>
     <div><label for="ue-b">Kaufdatum</label><input id="ue-b" name="bought" type="date" value="${u.bought}"></div><div><label for="ue-p">Kaufpreis netto</label><input id="ue-p" name="price" inputmode="decimal" value="${u.price ? fmtN(u.price) : ''}"></div>
     <div class="full"><label for="ue-n">Notiz (Zustand, Zubehör, Reparatur …)</label><textarea id="ue-n" name="note" rows="2" maxlength="500">${u.note}</textarea></div>
-    <div class="full"><label for="ue-l">Neuer Eintrag in der Historie (optional)</label><input id="ue-l" name="log" maxlength="300" placeholder="z. B. Kabel getauscht, Gitter gerichtet"></div></div>` });
+    <div class="full"><label for="ue-l">Neuer Eintrag in der Historie (optional)</label><input id="ue-l" name="log" maxlength="300" placeholder="z. B. Kabel getauscht, Gitter gerichtet"></div></div>
+    <p class="hint">Eine geänderte Inventarnummer wird in allen Packlisten mitgeändert. Gedruckte Etiketten danach neu drucken.</p>`,
+    validate: dd => { const n = S(dd.inv, 40).trim(); if (!n) throw new Error('Bitte eine Inventarnummer eingeben.'); const ex = findUnit(n);
+      if (ex && ex.u !== u && ex.u.inv.toLowerCase() === n.toLowerCase()) throw new Error(`Die Nummer ${ex.u.inv} hat bereits „${ex.g.name}“.`); return { ...dd, inv: n }; } });
   if (!r) return;
+  if (r.inv !== u.inv) { unitLog(u, `Inventarnummer: ${u.inv} → ${r.inv}`); invRefs(u.inv, r.inv); audit('Inventarnummer geändert', `${u.inv} → ${r.inv}`); u.inv = r.inv; }
   if (r.status !== u.status) unitLog(u, `Status: ${u.status} → ${r.status}`);
   if (String(r.log || '').trim()) unitLog(u, S(r.log, 300).trim());
   Object.assign(u, unitSan({ ...u, serial: r.serial, status: r.status, bought: r.bought, price: parseDec(r.price), note: r.note }));
@@ -6438,7 +6449,7 @@ ACTIONS['unit-edit'] = async d => {
 GEAR_VIEWS.unit = id => {
   const f = unitById(id); if (!f) return empty('Einzelstück nicht gefunden.');
   const { g, u } = f, inOrders = state.orders.filter(o => o.pack && o.pack.rows.some(r => (r.units || []).includes(u.inv)));
-  return html`<section class="card unit-card"><div class="card-head"><div><span class="eyebrow">${g.cat}</span><h2>${u.inv} · ${g.name}</h2></div><div class="actions">${unitBadge(u.status)}<button class="btn" data-act="unit-edit" data-id="${u.id}">${icon('edit')} Bearbeiten</button><button class="btn" data-act="inv-labels" data-ids="${u.id}">${icon('printer')} Etikett</button></div></div>
+  return html`<section class="card unit-card"><div class="card-head"><div><span class="eyebrow">${g.cat}</span><h2>${u.inv} · ${g.name}</h2></div><div class="actions">${unitBadge(u.status)}<button class="btn" data-act="unit-edit" data-id="${u.id}">${icon('edit')} Bearbeiten</button><button class="btn" data-act="inv-labels" data-ids="${u.id}">${icon('printer')} Etikett</button><button class="btn ghost" data-act="unit-del" data-id="${u.id}" data-back="1">${icon('trash')} Löschen</button></div></div>
     <div class="unit-grid"><img class="qr" src="${qrPng(u.inv, 5)}" alt="QR-Code ${u.inv}" width="150" height="150">
     <dl class="kvlist"><dt>Seriennummer</dt><dd>${u.serial || '–'}</dd><dt>Lagerort</dt><dd>${g.store || '–'}</dd><dt>Gekauft</dt><dd>${u.bought ? fmtD(u.bought) : '–'}${u.price ? ' · ' + eur(u.price) : ''}</dd>
       <dt>Prüfung</dt><dd>${g.checkDue ? `${g.checkType || 'Prüfung'} fällig ${fmtD(g.checkDue)}` : '–'}</dd><dt>Notiz</dt><dd>${u.note || '–'}</dd>
@@ -6552,6 +6563,22 @@ ACTIONS['count-print'] = d => {
   printDoc(html`<div class="p-doc"><h1>Inventurprotokoll</h1><p>${state.settings.company}<br>Abgeschlossen am ${fmtDT(x.date)}${x.by ? ' von ' + x.by : ''}</p>
     <table class="p-table"><thead><tr><th>Gerät</th><th class="num">Soll</th><th class="num">Gezählt</th><th class="num">Differenz</th></tr></thead><tbody>${x.rows.map(r => html`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[2] - r[1] ? (r[2] - r[1] > 0 ? '+' : '') + (r[2] - r[1]) : ''}</td></tr>`)}</tbody></table>
     <p>${x.rows.filter(r => r[1] !== r[2]).length} Abweichung(en) bei ${x.rows.length} gezählten Geräten.</p><div class="sign"><p>____________________________<br>Unterschrift</p></div></div>`);
+};
+
+// Einzelstück löschen (verkauft, verschrottet, falsch angelegt) – der Bestand sinkt um ein Stück
+ACTIONS['unit-del'] = async d => {
+  if (cloudOn() && !isOffice()) return; const f = unitById(d.id); if (!f) return; const { g, u } = f;
+  const open = state.orders.filter(o => o.status !== 'Erledigt' && o.pack && o.pack.rows.some(r => (r.units || []).includes(u.inv)));
+  if (!await confirmDlg({ title: `${u.inv} löschen?`, confirm: 'Löschen', message: `Das Einzelstück ${u.inv} (${g.name}) wird mit seiner Historie entfernt, der Bestand sinkt um 1.${open.length ? ` Es steht in ${open.length} offenen Packliste(n) (${open.map(o => o.number).join(', ')}) und wird dort ausgetragen.` : ''} Ist das Gerät nur kaputt, verloren oder ausgemustert, besser den Status ändern – dann bleibt die Historie erhalten.` })) return;
+  invRefs(u.inv, ''); g.units = g.units.filter(x => x !== u); if (g.units.length) syncGearQty(g); else g.qty = Math.max(0, g.qty - 1);
+  audit('Einzelstück gelöscht', `${u.inv} · ${g.name}`); persist(); if (d.back) go('#/gear/item/' + g.id); else rerender(); toast(`${u.inv} gelöscht.`);
+};
+// Alle Inventarnummern eines Geräts entfernen: zurück zur reinen Stückzahl
+ACTIONS['units-clear'] = async d => {
+  if (cloudOn() && !isOffice()) return; const g = gearById(d.id); if (!g || !(g.units || []).length) return; const n = g.units.length, qty = g.units.filter(u => UNIT_USABLE.has(u.status)).length;
+  if (!await confirmDlg({ title: 'Inventarnummern entfernen?', confirm: 'Nummern entfernen', message: `${g.name}: Die ${n} Inventarnummern (${invRange(g.units)}) samt Historie werden entfernt. Das Gerät bleibt mit ${qty} Stück im Bestand. Die Nummern werden nicht neu vergeben – den Nummernkreis können Sie unten im Bestand zurücksetzen.` })) return;
+  for (const u of g.units) invRefs(u.inv, ''); g.units = []; g.qty = qty;
+  audit('Inventarnummern entfernt', `${n}× ${g.name}`); persist(); rerender(); toast(`${n} Inventarnummern entfernt.`);
 };
 
 // ---- 24_license.js ----
