@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-sf8Jhrzo1ILVie5F3+CxoXJq4HYB1ET6V6CueqyiFRo='; style-src 'sha256-fpLmcZ36Ksa4B21R4G9o7PYxQZwDfDQt9qJboqodrkA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RyDxUgNtSIPiK3cOJc8FydHHnBdgG4c9b1HWzTbwLU4='; style-src 'sha256-fpLmcZ36Ksa4B21R4G9o7PYxQZwDfDQt9qJboqodrkA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -871,7 +871,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.29', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.30', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -4000,7 +4000,7 @@ async function signUpOrIn(email, pw) {
   } catch (e) {
     if (e.code !== 'user_already_exists' && e.code !== 'email_exists') throw e;
     try { setSession(await authCall('token?grant_type=password', { email, password: s.secret })); }
-    catch { throw new Error('Für diese E-Mail-Adresse gibt es bereits ein Konto, z. B. aus HandwerkerPilot. Bitte verwenden Sie dasselbe Passwort wie dort – dann bekommt Ihr Konto zusätzlich einen Betrieb in StagePilot.'); }
+    catch { throw new Error('Für diese E-Mail-Adresse gibt es schon ein Konto, aber das Passwort passt nicht. Wenn Sie bereits eine andere unserer Apps nutzen, melden Sie sich hier mit denselben Zugangsdaten an (gleiche E-Mail-Adresse, gleiches Passwort) – Ihr Konto bekommt dann zusätzlich einen Betrieb in dieser App.'); }
   }
   return s;
 }
@@ -4092,7 +4092,7 @@ ACTIONS['cloud-register'] = async () => {
   toast('Konto angelegt. Ihre Daten bleiben auf diesem Gerät.');
 };
 async function addAppCompany(email, pw) {
-  const r = await modal({ title: `Betrieb in ${APP.name} anlegen`, submit: 'Betrieb anlegen', body: html`<div class="alert info"><p>Ihr Konto <strong>${email}</strong> ist angemeldet, hat aber noch keinen Betrieb in ${APP.name} – zum Beispiel, weil Sie es bisher für HandwerkerPilot nutzen. Legen Sie jetzt Ihren ${APP.name}-Betrieb an. E-Mail und Passwort bleiben gleich; die Daten beider Apps bleiben getrennt.</p></div>
+  const r = await modal({ title: `Betrieb in ${APP.name} anlegen`, submit: 'Betrieb anlegen', body: html`<div class="alert info"><p>Ihr Konto <strong>${email}</strong> ist angemeldet, hat aber noch keinen Betrieb in ${APP.name} – zum Beispiel, weil Sie es bisher für eine andere unserer Apps nutzen. Legen Sie jetzt Ihren ${APP.name}-Betrieb an. E-Mail und Passwort bleiben gleich; die Daten beider Apps bleiben getrennt.</p></div>
     <div class="fields"><div class="full"><label for="ac-co">Name des Betriebs *</label><input id="ac-co" name="company" required maxlength="120" autocomplete="organization"></div>
     <div class="full"><label for="ac-na">Ihr Name *</label><input id="ac-na" name="name" required maxlength="100" autocomplete="name"></div></div>`,
     validate: async d => { if (!S(d.company).trim() || !S(d.name).trim()) throw new Error('Bitte Betrieb und Namen angeben.'); try { return { code: await cloudRegister({ email, pw, company: d.company, name: d.name }) }; } catch (e) { failCloud(e); } } });
