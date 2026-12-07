@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-JxgR/oAxHdPYsXVsHBbIPYpImCXYgP+Ac3weir3vfdg='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Rac/LGKoN7zDHqlDNX/tMNfFQVXu5MkfAPWJkJpI5kE='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -879,7 +879,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.32', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.33', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -2453,11 +2453,12 @@ function hideGate() { document.body.classList.remove('gated'); $('#gate').hidden
 // Benutzername fürs Passwort-Ausfüllen (Safari/Schlüsselbund schlagen gespeicherte Passwörter nur mit Benutzerfeld direkt vor)
 const lockUser = () => { let em = ''; try { em = (typeof cloud !== 'undefined' && cloud && cloud.email) || ''; } catch { em = ''; }
   return em ? html`<label for="ul-em">Konto</label><input id="ul-em" name="username" type="email" autocomplete="username" value="${em}" readonly>`
-    : html`<input name="username" type="text" autocomplete="username" value="${APP.name}" readonly hidden aria-hidden="true" tabindex="-1">`; };
+    : ''; };
 function showLock() {
   showGate(html`<h1>${icon('lock')} Gesperrt</h1><p class="muted">Ihre Daten sind verschlüsselt. Bitte ${bioOn() ? `mit ${BIO_NAME()} oder Passwort` : 'Passwort eingeben'}.</p>
   ${bioOn() ? html`<button type="button" class="btn primary big bio-btn" data-act="bio-unlock">${icon('lock')} Mit ${BIO_NAME()} entsperren</button><p class="gate-or">oder mit Passwort</p>` : ''}
   <form data-form="unlock" class="stack">${lockUser()}<label for="ul-pw">Passwort</label><input id="ul-pw" name="pw" type="password" autocomplete="current-password" required maxlength="200"><p class="form-error" id="ul-err" role="alert" hidden></p><button class="btn ${bioOn() ? '' : 'primary'} big" type="submit">Entsperren</button></form>
+  ${!bioOn() && window.PublicKeyCredential && !TOUCH() ? html`<p class="small muted">Tipp: Statt das Passwort einzutippen, können Sie unter Einstellungen → Sicherheit „Entsperren mit ${BIO_NAME()}“ einrichten.</p>` : ''}
   <details class="adv"><summary>Passwort vergessen?</summary>
   <p class="hint"><strong>Im Team als Chef:</strong> Mit Ihrem Wiederherstellungsschlüssel legen Sie ein neues Passwort fest. Die Betriebsdaten werden danach neu geladen.</p><button class="btn small" data-act="pw-recover-chef">Mit Wiederherstellungsschlüssel zurücksetzen …</button>
   <p class="hint mt"><strong>Im Team als Büro oder Mitarbeiter:</strong> Bitten Sie den Chef um einen Link zum Zurücksetzen (Einstellungen → Team → „Passwort zurücksetzen“) und öffnen Sie ihn auf diesem Gerät.</p>
