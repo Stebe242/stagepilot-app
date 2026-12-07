@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-DmQBVUUQ/2jCEd9PRr+8EpQmtM71s5mwr5P1se+iA3Q='; style-src 'sha256-vqPWTo5IoBrAD2h/6676v7vlz18hnnzURJZx5PsK1aw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-o6MCbh+1iFevMIUbnGWCG1htfIFI0eoD9VeUwE/ZYX8='; style-src 'sha256-vqPWTo5IoBrAD2h/6676v7vlz18hnnzURJZx5PsK1aw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -912,7 +912,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.43', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.44', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -9896,7 +9896,8 @@ function pushCard() {
     ${!pushOk() ? html`<p class="muted small">${ios && !inst ? 'Auf iPhone und iPad gibt es Mitteilungen nur, wenn die App auf dem Home-Bildschirm installiert ist: in Safari „Teilen“ → „Zum Home-Bildschirm“, dann die App von dort öffnen (ab iOS 16.4).' : 'Dieser Browser unterstützt keine Mitteilungen.'}</p>`
     : denied ? html`<p class="warn-text small">Mitteilungen sind für diese App blockiert. Bitte in den Einstellungen des Geräts bzw. Browsers erlauben und die Seite neu laden.</p>`
     : pushSt.row ? html`<div class="radio-group">${PUSH_PREFS().map(([k, l]) => html`<label class="check plain"><input type="checkbox" data-change="push-pref" data-k="${k}" ${p[k] !== false ? 'checked' : ''}><span>${l}</span></label>`)}</div>
-      <div class="row-actions mt"><button class="btn small" data-act="push-test">Testmeldung</button><button class="btn small ghost" data-act="push-off">Auf diesem Gerät ausschalten</button></div>`
+      <div class="row-actions mt"><button class="btn small" data-act="push-test">Testmeldung</button><button class="btn small" data-act="push-local">Anzeige prüfen</button><button class="btn small ghost" data-act="push-off">Auf diesem Gerät ausschalten</button></div>
+      <p class="hint">Kommt nichts an? „Anzeige prüfen“ zeigt sofort eine Mitteilung direkt auf diesem Gerät, ganz ohne Server. Erscheint auch die nicht, blockiert das Gerät die Anzeige: am Mac unter Systemeinstellungen → Mitteilungen → ${APP.name} (bzw. Safari/Chrome) „Mitteilungen erlauben“ einschalten und als Stil „Banner“ oder „Hinweise“ wählen; außerdem „Nicht stören“/Fokus prüfen. Am iPhone entsprechend unter Einstellungen → Mitteilungen.</p>`
     : html`<p class="small">${APP_ID === 'stagepilot' ? 'Sofort Bescheid bekommen, wenn Sie für einen Einsatz angefragt oder eingeteilt werden – und eine Erinnerung vor dem Einsatz.' : 'Sofort Bescheid bekommen, wenn Sie einem Auftrag zugeteilt werden – und eine Erinnerung am Vortag.'}</p>
       <button class="btn primary" data-act="push-on" ${pushSt.busy ? 'disabled' : ''}>${icon('bell')} Auf diesem Gerät einschalten</button>`}
     <p class="hint">Datenschutz: Die Meldungen enthalten keine Kunden, Orte oder Auftragsinhalte. Zugestellt werden sie über den Mitteilungsdienst von Apple bzw. Google; für Erinnerungen speichert der Server nur die Uhrzeit.</p></section>`;
@@ -9926,7 +9927,12 @@ CHANGES['push-pref'] = async el => {
   await api(`push_subs?id=eq.${pushSt.row.id}`, { method: 'PATCH', body: { prefs } }); pushSt.row.prefs = prefs;
   if (el.dataset.k === 'remind') { localStorage.removeItem(PUSH_REM_KEY); pushTick(); }
 };
-ACTIONS['push-test'] = async () => { await rpc('push_test', { p_company: cloud.cid }); toast('Testmeldung verschickt – sie sollte in wenigen Sekunden erscheinen.'); };
+ACTIONS['push-test'] = async () => { pushSt.testAt = Date.now(); await rpc('push_test', { p_company: cloud.cid }); toast('Testmeldung verschickt – sie sollte in wenigen Sekunden erscheinen.'); };
+ACTIONS['push-local'] = async () => {
+  if (Notification.permission !== 'granted') throw new Error('Mitteilungen sind für diese App nicht erlaubt.');
+  await (await pushReg()).showNotification(APP.name, { body: 'Anzeige-Test: Wenn Sie das lesen, zeigt dieses Gerät Mitteilungen an.', tag: 'local-test', icon: './icon-192.png' });
+  toast('Mitteilung direkt auf dem Gerät ausgelöst. Nichts zu sehen? Dann blockiert das Gerät die Anzeige – siehe Hinweis unten.');
+};
 
 // ---------- Erinnerungen: nur Zeitpunkte zum Server ----------
 function pushRemList() {
@@ -9954,7 +9960,7 @@ async function pushTick() {
   } catch { /* nächster Abgleich versucht es erneut */ } finally { pushRemBusy = false; }
 }
 // Tippen auf eine Meldung: der Service Worker schickt das Ziel (z. B. #/asks)
-if (typeof navigator !== 'undefined' && navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const g = e.data && e.data.go; if (typeof g === 'string' && /^#\/[\w/-]*$/.test(g) && state) location.hash = g; });
+if (typeof navigator !== 'undefined' && navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.pushed && state) { toast(`Mitteilung empfangen${pushSt.testAt && Date.now() - pushSt.testAt < 120000 ? ' – der Versand funktioniert. Falls kein Banner erschienen ist, blockiert das Gerät die Anzeige (siehe Hinweis bei „Benachrichtigungen“).' : ''}`); return; } const g = e.data && e.data.go; if (typeof g === 'string' && /^#\/[\w/-]*$/.test(g) && state) location.hash = g; });
 
 // ---- 42_timeview.js ----
 // ===================== Zeiterfassung: Monats- und Jahresansicht =====================
