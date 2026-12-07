@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Rac/LGKoN7zDHqlDNX/tMNfFQVXu5MkfAPWJkJpI5kE='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-uqXNg5mMdnvyLFAW3awV/H38j05dVXKoEWIzW/5Q1Wg='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -879,7 +879,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.33', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.34', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1279,7 +1279,7 @@ function modal({ title, body, submit = 'Speichern', cancel = 'Abbrechen', danger
     dlg.querySelectorAll('[data-dlg-cancel]').forEach(b => b.addEventListener('click', () => closeDlg(null)));
     dlg.showModal();
     const first = form.querySelector('.dlg-body input:not([type=hidden]):not([type=checkbox]):not([readonly]),.dlg-body select,.dlg-body textarea') || form.querySelector('button[type=submit]') || form.querySelector('button');
-    if (first && !TOUCH()) first.focus(); else if (first) form.querySelector('.dlg-body').scrollTop = 0;
+    if (first && !TOUCH() && autoFocusOk(first)) first.focus(); else if (first) form.querySelector('.dlg-body').scrollTop = 0;
   });
 }
 async function confirmDlg({ title, message, confirm = 'Löschen', danger = true, requireText = '', extra = '' }) {
@@ -1446,6 +1446,10 @@ function csv(rows) {
 // ===================== Mobile Navigation =====================
 // Touch-Geräte: kein automatischer Fokus (iOS verschiebt sonst die Seite)
 const TOUCH = () => matchMedia('(hover: none)').matches;
+// Safari am Mac zeigt gespeicherte Passwörter nur, wenn man selbst ins Feld klickt – ist es schon fokussiert, kommt kein Vorschlag.
+// Anmelde-/Passwortfelder dort deshalb nicht automatisch fokussieren.
+const SAFARI_MAC = /Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox|FxiOS|CriOS/.test(navigator.userAgent);
+const autoFocusOk = el => !(SAFARI_MAC && el && /^(username|current-password|email)$/.test(el.autocomplete || ''));
 // iOS (v. a. als installierte App im Vollbild) lässt die Seite nach Tastatur/Fokus manchmal verschoben stehen.
 // Hier wird die Ansicht nach Menü, Dialog oder Eingabe wieder an die richtige Stelle gesetzt.
 const shellScroll = () => getComputedStyle(document.documentElement).overflowY === 'hidden';
@@ -2447,7 +2451,7 @@ ACTIONS['lock'] = () => lock();
 function showGate(tpl, wide) {
   document.body.classList.add('gated'); const g = $('#gate'); g.hidden = false;
   render(g, html`<div class="gate-card ${wide ? 'wide' : ''}">${tpl}</div>`);
-  const f = g.querySelector('input:not([type=checkbox]):not([readonly]):not([hidden])'); if (f) f.focus();
+  const f = g.querySelector('input:not([type=checkbox]):not([readonly]):not([hidden])'); if (f && autoFocusOk(f)) f.focus();
 }
 function hideGate() { document.body.classList.remove('gated'); $('#gate').hidden = true; render('#gate', raw('')); }
 // Benutzername fürs Passwort-Ausfüllen (Safari/Schlüsselbund schlagen gespeicherte Passwörter nur mit Benutzerfeld direkt vor)
