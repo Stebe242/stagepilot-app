@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gY965oNXrVoj1RwPHEgOsRgG2Y0rFKbxz4Tq8AHfL+s='; style-src 'sha256-0jUwa5ChKRPM6sdrGHvImgza3f70ErKG1/9ypEJdYck='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CbQkLkwO7kUahYqPk16pwzNYlAZl9PUPxeZfH2xfRSs='; style-src 'sha256-wgMEpS4lqRMYqSCwhrOvVqgCrDzIEQN71WmWOOZpe98='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -392,6 +392,8 @@ body.printing{background:#fff;color:#111}
 #print figure{margin:0;break-inside:avoid}
 #print figure img{width:100%;height:auto;max-height:62mm;object-fit:contain;border:1px solid #ccc}
 #print figcaption{font-size:8.5pt}
+#print .p-rimgs figure{margin:8px 0}
+#print .p-rimgs figure img{width:auto;max-width:100%;max-height:120mm}
 #print .sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px;break-inside:avoid}
 #print .sign div{border-top:1px solid #333;padding-top:4px;font-size:9pt}
 #print .p-foot{margin-top:24px;font-size:8pt;color:#555}
@@ -616,6 +618,8 @@ html.ios-app{height:auto;min-height:min(100lvh,calc(100% + env(safe-area-inset-t
 #print.pdf-measure figure{margin:0;break-inside:avoid}
 #print.pdf-measure figure img{width:100%;height:auto;max-height:62mm;object-fit:contain;border:1px solid #ccc}
 #print.pdf-measure figcaption{font-size:8.5pt}
+#print.pdf-measure .p-rimgs figure{margin:8px 0}
+#print.pdf-measure .p-rimgs figure img{width:auto;max-width:100%;max-height:120mm}
 #print.pdf-measure .sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px;break-inside:avoid}
 #print.pdf-measure .sign div{border-top:1px solid #333;padding-top:4px;font-size:9pt}
 #print.pdf-measure .p-foot{margin-top:24px;font-size:8pt;color:#555}
@@ -766,6 +770,10 @@ table.rig input.qty{width:72px;min-width:72px}table.rig td:nth-child(2) select{m
 .ri-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
 .ri-item legend{font-weight:600;padding:0 6px;word-break:break-all}
 .ri-checks{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}
+.ri-imgs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.ri-imgs figure{margin:0;width:140px}
+.ri-imgs img{width:140px;height:100px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;display:block}
+.act-imgs{margin-bottom:8px}
 .ri-prev summary{cursor:pointer;color:var(--muted);font-size:.9em;margin:4px 0}
 .ri-prev .table-wrap{margin:6px 0}
 .pre{white-space:pre-line}
@@ -813,6 +821,11 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 
 /* Checkliste: „wer/wann“ unter dem Punkt – nicht mit durchstreichen (inline-block unterbricht die Vererbung von text-decoration) */
 .check .cl-by{display:inline-block;width:100%;text-decoration:none;margin-top:2px}
+
+/* Eckdaten: Datum + Uhrzeit nebeneinander (Anlieferung, Abbau) */
+.dt-pair{display:flex;gap:.4rem}.dt-pair input[type=date]{flex:1.25 1 0;min-width:0}.dt-pair input[type=time]{flex:1 1 0;min-width:0}
+.act-imgs{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.act-imgs .photo img{object-fit:contain;background:#fff}
 </style>
 </head>
 <body class="gated">
@@ -836,7 +849,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.23', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.24', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -852,7 +865,7 @@ const LEGACY_KEY = 'stagepilot_v11_local';
 const STATUS = ['Angebot', 'Aktiv', 'Pausiert', 'Erledigt'];
 const PRIO = ['Niedrig', 'Normal', 'Hoch', 'Dringend'];
 const TYPES = ['Hochzeit', 'Geburtstag / Privatfeier', 'Firmenfeier', 'Club / Party', 'Konzert', 'Festival', 'Stadtfest / Open Air', 'Theater / Kultur', 'Konferenz / Tagung', 'Messe', 'Vermietung (ohne Personal)', 'Sonstiges'];
-const CATS = ['Vorher', 'Während', 'Nachher', 'Mängel'];
+const CATS = ['Vorher', 'Während', 'Nachher', 'Mängel', 'Rider'];
 const AUTOLOCK = [0, 5, 10, 15, 30, 60];
 const TEMPLATES = {
   ton: { title: 'Aufbau Ton', items: ['Stromanschluss geprüft (Spannung, FI, Absicherung)', 'Lautsprecher aufgebaut und gesichert (Stative, Ketten, Safeties)', 'Kabelwege verlegt und abgedeckt (Kabelbrücken)', 'Multicore / Stagebox angeschlossen', 'Line-Check aller Eingänge', 'Monitorwege eingepegelt', 'Einmessung / Systemcheck', 'Funkfrequenzen geprüft und angemeldet', 'Ersatzkabel und Batterien bereit'] },
@@ -1028,7 +1041,7 @@ function sanitizeState(o) {
   for (const x of st.orders) if (!x.number) x.number = nextNumberFor(st);
   const oids = new Set(st.orders.map(x => x.id));
   st.tasks = arr(o.tasks).filter(t => t && typeof t === 'object').slice(0, 50000).map(t => ({ id: uniq(t.id), text: S(t.text).trim(), done: t.done === true, priority: E(t.priority, PRIO, 'Normal'), due: D(t.due), orderId: oids.has(t.orderId) ? t.orderId : '', createdAt: TS(t.createdAt) })).filter(t => t.text);
-  st.photos = arr(o.photos).filter(p => p && typeof p === 'object' && oids.has(p.orderId)).map(p => ({ id: uniq(p.id), orderId: p.orderId, category: E(p.category, CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: TS(p.date), size: N(p.size) }));
+  st.photos = arr(o.photos).filter(p => p && typeof p === 'object' && oids.has(p.orderId)).map(p => ({ id: uniq(p.id), orderId: p.orderId, category: E(p.category, CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: TS(p.date), size: N(p.size), ...(ID(p.actId) ? { actId: p.actId } : {}) }));
   sanTopExtras(o, st);
   st.audit = arr(o.audit).filter(a => a && typeof a === 'object').slice(-LIMITS.audit).map(a => ({ ts: TS(a.ts), action: S(a.action, 80), detail: S(a.detail, 200) }));
   return st;
@@ -6725,7 +6738,7 @@ const monSan = r => ({ id: ID(r.id) || uid(), who: S(r.who, 60), type: E(r.type,
 const riderSan = r => { const x = r && typeof r === 'object' ? r : {}; return { inputs: arr(x.inputs).filter(i => i && typeof i === 'object').slice(0, 96).map(inputSan), monitors: arr(x.monitors).filter(i => i && typeof i === 'object').slice(0, 32).map(monSan), backline: S(x.backline, 2000), power: S(x.power, 500), stage: S(x.stage, 2000), hosp: S(x.hosp, 2000), notes: S(x.notes, 4000) }; };
 const actSan = a => ({ id: ID(a.id) || uid(), bandId: ID(a.bandId) || '', name: S(a.name, 120).trim() || 'Act', date: D(a.date), start: TM(a.start), end: TM(a.end), check: TM(a.check), contact: S(a.contact, 100), phone: S(a.phone, 50), members: Math.round(num(a.members, 100)), status: E(a.status, ACT_STATUS, 'Rider angefragt'), rider: riderSan(a.rider) });
 const runSan = r => ({ id: ID(r.id) || uid(), date: D(r.date), time: TM(r.time), title: S(r.title, 200), who: S(r.who, 100), song: S(r.song, 200), note: S(r.note, 300), done: r.done === true });
-const eventSan = e => { const x = e && typeof e === 'object' ? e : {}; return { venue: S(x.venue, 200), contact: S(x.contact, 100), phone: S(x.phone, 50), guests: Math.round(num(x.guests, 100000)), getIn: TM(x.getIn), doors: TM(x.doors), showStart: TM(x.showStart), curfew: TM(x.curfew), getOut: TM(x.getOut), load: S(x.load, 500), power: S(x.power, 500), notes: S(x.notes, 3000) }; };
+const eventSan = e => { const x = e && typeof e === 'object' ? e : {}; return { venue: S(x.venue, 200), contact: S(x.contact, 100), phone: S(x.phone, 50), guests: Math.round(num(x.guests, 100000)), getIn: TM(x.getIn), getInDate: D(x.getInDate) || '', getOutDate: D(x.getOutDate) || '', doors: TM(x.doors), showStart: TM(x.showStart), curfew: TM(x.curfew), getOut: TM(x.getOut), load: S(x.load, 500), power: S(x.power, 500), notes: S(x.notes, 3000) }; };
 const djSan = d => { const x = d && typeof d === 'object' ? d : {}; return { style: S(x.style, 500), must: S(x.must, 4000), never: S(x.never, 4000), wishes: S(x.wishes, 200), limit: S(x.limit, 300), talk: D(x.talk) || '', host: S(x.host, 200), notes: S(x.notes, 3000) }; };
 ORDER_EXT.push(x => ({ event: x.event ? eventSan(x.event) : null, runsheet: arr(x.runsheet).filter(r => r && typeof r === 'object').slice(0, 300).map(runSan), acts: arr(x.acts).filter(a => a && typeof a === 'object').slice(0, 50).map(actSan), dj: x.dj ? djSan(x.dj) : null }));
 const bandSan = b => ({ id: ID(b.id) || uid(), name: S(b.name, 120).trim() || 'Band', genre: S(b.genre, 100), contact: S(b.contact, 100), phone: S(b.phone, 50), email: S(b.email, 200), members: Math.round(num(b.members, 100)), notes: S(b.notes, 3000), rider: riderSan(b.rider) });
@@ -6807,11 +6820,19 @@ ACTIONS['rider-pack'] = async d => {
 // ---------- Reiter „Ablauf & Acts“ ----------
 OTAB_COUNT.ablauf = o => (o.runsheet || []).length + (o.acts || []).length;
 const evF = [['venue', 'Location / Raum', 'text'], ['contact', 'Ansprechpartner vor Ort', 'text'], ['phone', 'Telefon vor Ort', 'tel'], ['guests', 'Gäste', 'number'], ['getIn', 'Anlieferung / Get-in', 'time'], ['doors', 'Einlass', 'time'], ['showStart', 'Beginn', 'time'], ['curfew', 'Ende / Curfew', 'time'], ['getOut', 'Abbau bis', 'time']];
+// Anlieferung und Abbau können an anderen Tagen sein als die Veranstaltung (leer = erster bzw. letzter Veranstaltungstag)
+const EV_DATE = { getIn: 'getInDate', getOut: 'getOutDate' };
+const evDay = (o, k) => { const ev = o.event || {}; return k === 'getIn' ? ev.getInDate || o.start || '' : ev.getOutDate || o.end || o.start || ''; };
+// „Get-in 18:00“ bzw. „Get-in Fr 12.06. 18:00“, wenn der Tag vom Veranstaltungsbeginn abweicht
+const evWhen = (o, k) => { const ev = o.event || {}, t = ev[k], d = evDay(o, k); if (!t && !ev[EV_DATE[k]]) return ''; const other = d && d !== o.start;
+  return [other ? new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '', t].filter(Boolean).join(' '); };
 OTAB_VIEW.ablauf = o => {
   const w = !can('edit'), ev = o.event || eventSan({}), run = runSorted(o), isWed = /Hochzeit|Geburtstag|Firmen|Club/.test(o.type), dj = o.dj || djSan({});
   const ra = r => raw(`data-order="${o.id}" data-list="runsheet" data-id="${r.id}"`), days = runDays(o);
   return html`<section class="card"><div class="card-head"><h2>Eckdaten</h2>${w ? '' : html`<button class="btn small" data-act="run-print" data-order="${o.id}">${icon('printer')} Ablaufplan drucken</button>`}</div>
-    <div class="fields three">${evF.map(([k, l, t]) => html`<div><label for="ev-${k}">${l}</label><input id="ev-${k}" type="${t}" value="${ev[k] || ''}" data-change="ev-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}></div>`)}</div>
+    <div class="fields three">${evF.map(([k, l, t]) => { const dk = EV_DATE[k];
+      return html`<div><label for="ev-${k}">${l}</label>${dk ? html`<div class="dt-pair"><input type="date" value="${ev[dk] || evDay(o, k)}" data-change="ev-field" data-order="${o.id}" data-k="${dk}" aria-label="${l}: Datum" ${w ? 'disabled' : ''}><input id="ev-${k}" type="time" value="${ev[k] || ''}" data-change="ev-field" data-order="${o.id}" data-k="${k}" aria-label="${l}: Uhrzeit" ${w ? 'disabled' : ''}></div>`
+        : html`<input id="ev-${k}" type="${t}" value="${ev[k] || ''}" data-change="ev-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>`}</div>`; })}</div>
     <div class="fields">${[['load', 'Zufahrt, Ladezone, Parken'], ['power', 'Stromanschlüsse vor Ort'], ['notes', 'Hinweise (Lärmschutz, Hausregeln, Aufzug …)']].map(([k, l]) => html`<div><label for="ev-${k}">${l}</label><textarea id="ev-${k}" rows="2" data-change="ev-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>${ev[k]}</textarea></div>`)}</div></section>
   <section class="card"><div class="card-head"><h2>Ablaufplan</h2>${w ? '' : html`<div class="actions"><button class="btn small" data-act="row-add" data-order="${o.id}" data-list="runsheet">${icon('plus')} Programmpunkt</button><label class="btn small file-btn">${icon('file')} Programm einlesen<input type="file" accept="application/pdf,.pdf,image/*" multiple data-change="rider-files" data-order="${o.id}"></label>${run.length ? '' : html`<button class="btn small" data-act="run-tpl" data-order="${o.id}">Vorlage „${runTplFor(o.type)}“</button>`}</div>`}</div>
     ${run.length ? html`<div class="table-wrap"><table class="calc run"><thead><tr><th>✓</th>${days ? html`<th>Tag</th>` : ''}<th>Zeit</th><th>Programmpunkt</th><th>Musik / Song</th><th>Wer</th><th>Hinweis</th>${w ? '' : html`<th></th>`}</tr></thead><tbody>
@@ -6824,7 +6845,8 @@ OTAB_VIEW.ablauf = o => {
       <div class="fields three">${[['name', 'Name', 'text'], ['date', 'Tag', 'date'], ['check', 'Soundcheck', 'time'], ['start', 'Auftritt von', 'time'], ['end', 'bis', 'time'], ['contact', 'Kontakt (Tour/Technik)', 'text'], ['phone', 'Telefon', 'tel']].map(([k, l, t]) => html`<div><label>${l}<input type="${t}" value="${a[k]}" data-change="act-field" data-order="${o.id}" data-actid="${a.id}" data-k="${k}" ${w ? 'disabled' : ''}></label></div>`)}
         <div><label>Status<select data-change="act-field" data-order="${o.id}" data-actid="${a.id}" data-k="status" ${w ? 'disabled' : ''}>${ACT_STATUS.map(s => html`<option ${s === a.status ? 'selected' : ''}>${s}</option>`)}</select></label></div></div>
       ${riderTpl({ order: o.id, act: a.id }, a.rider)}
-      ${w ? '' : html`<div class="row-actions mt"><label class="btn small file-btn">${icon('file')} Rider einlesen (PDF/Foto)<input type="file" accept="application/pdf,.pdf,image/*" data-change="rider-files" data-order="${o.id}" data-actid="${a.id}"></label><button class="btn small" data-act="act-save-band" data-order="${o.id}" data-actid="${a.id}">In Banddatenbank speichern</button><button class="btn small danger-ghost" data-act="act-del" data-order="${o.id}" data-actid="${a.id}">${icon('trash')} Act entfernen</button></div>`}</details>`)
+      ${actImgsTpl(o, a, w)}
+      ${w ? '' : html`<div class="row-actions mt"><label class="btn small file-btn">${icon('file')} Rider einlesen (PDF/Foto)<input type="file" accept="application/pdf,.pdf,image/*" data-change="rider-files" data-order="${o.id}" data-actid="${a.id}"></label><label class="btn small file-btn">${icon('camera')} Bild anhängen<input type="file" accept="image/*" multiple data-change="act-imgs" data-order="${o.id}" data-actid="${a.id}"></label><button class="btn small" data-act="act-save-band" data-order="${o.id}" data-actid="${a.id}">In Banddatenbank speichern</button><button class="btn small danger-ghost" data-act="act-del" data-order="${o.id}" data-actid="${a.id}">${icon('trash')} Act entfernen</button></div>`}</details>`)
     : empty('Noch keine Acts.', w ? '' : 'Band, DJ oder Redner hinzufügen – aus der Banddatenbank oder neu. Die Kanalliste ist der Technical Rider für Ihre Techniker.')}</section>
   ${(isWed || o.dj) && featOn('djtools') ? html`<section class="card"><div class="card-head"><h2>DJ & Musikwünsche</h2>${w ? '' : html`<button class="btn small" data-act="dj-form" data-order="${o.id}">${icon('printer')} Musik-Fragebogen</button>`}</div>
     <div class="fields">${[['style', 'Musikrichtung / Stimmung', 2], ['must', 'Unbedingt spielen (je Zeile ein Titel)', 4], ['never', 'Bitte nicht spielen', 3], ['notes', 'Besondere Momente & Überraschungen', 3]].map(([k, l, n]) => html`<div><label>${l}<textarea rows="${n}" data-change="dj-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>${dj[k]}</textarea></label></div>`)}</div>
@@ -6846,7 +6868,7 @@ ACTIONS['act-add'] = async d => {
   a.rider.inputs.forEach(i => { i.id = uid(); }); a.rider.monitors.forEach(i => { i.id = uid(); });
   o.acts.push(a); ui.actOpen = a.id; persist(); rerender();
 };
-ACTIONS['act-del'] = async d => { const o = ord(d.order), a = o && o.acts.find(x => x.id === d.actid); if (!a || !await confirmDlg({ title: `„${a.name}“ entfernen?`, message: 'Act und Kanalliste werden aus diesem Auftrag entfernt. Die Banddatenbank bleibt unverändert.' })) return; o.acts = o.acts.filter(x => x !== a); persist(); rerender(); };
+ACTIONS['act-del'] = async d => { const o = ord(d.order), a = o && o.acts.find(x => x.id === d.actid); if (!a || !await confirmDlg({ title: `„${a.name}“ entfernen?`, message: `Act und Kanalliste${actImgs(o, a).length ? ' samt angehängten Bildern' : ''} werden aus diesem Auftrag entfernt. Die Banddatenbank bleibt unverändert.` })) return; const ids = actImgs(o, a).map(p => p.id); o.acts = o.acts.filter(x => x !== a); if (ids.length) { state.photos = state.photos.filter(p => !ids.includes(p.id)); await deletePhotoData(ids); } persist(); rerender(); };
 ACTIONS['act-save-band'] = d => {
   const o = ord(d.order), a = o && o.acts.find(x => x.id === d.actid); if (!a) return; state.catalog.bands = bandsList();
   let b = bandsList().find(x => x.id === a.bandId) || bandsList().find(x => x.name.toLowerCase() === a.name.toLowerCase());
@@ -6856,7 +6878,7 @@ ACTIONS['act-save-band'] = d => {
 };
 
 // ---------- Drucke ----------
-const evLine = o => { const ev = o.event || eventSan({}); return [ev.venue, o.address, ev.getIn && 'Get-in ' + ev.getIn, ev.doors && 'Einlass ' + ev.doors, ev.showStart && 'Beginn ' + ev.showStart, ev.curfew && 'Ende ' + ev.curfew].filter(Boolean).join(' · '); };
+const evLine = o => { const ev = o.event || eventSan({}); return [ev.venue, o.address, evWhen(o, 'getIn') && 'Get-in ' + evWhen(o, 'getIn'), ev.doors && 'Einlass ' + ev.doors, ev.showStart && 'Beginn ' + ev.showStart, ev.curfew && 'Ende ' + ev.curfew, evWhen(o, 'getOut') && 'Abbau bis ' + evWhen(o, 'getOut')].filter(Boolean).join(' · '); };
 // Ablauf nach Tagen gruppiert (Zeilen ohne Tag zählen zum Veranstaltungsbeginn)
 const runGroups = o => { const m = new Map(); for (const r of runSorted(o)) { const k = runDay(o, r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])); };
 const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -6867,13 +6889,43 @@ ACTIONS['run-print'] = d => {
     ${o.acts.length ? html`<h2>Acts</h2><table class="p-table"><thead><tr><th>Act</th><th>Tag</th><th>Soundcheck</th><th>Auftritt</th><th>Kontakt</th></tr></thead><tbody>${actsSorted(o).map(a => html`<tr><td><strong>${a.name}</strong></td><td>${a.date || o.start ? fmtD(a.date || o.start) : ''}</td><td>${a.check}</td><td>${a.start}${a.end ? '–' + a.end : ''}</td><td>${a.contact} ${a.phone}</td></tr>`)}</tbody></table>` : ''}
     ${ev.load || ev.power || ev.notes ? html`<h2>Vor Ort</h2><p>${[ev.load && 'Zufahrt: ' + ev.load, ev.power && 'Strom: ' + ev.power, ev.notes].filter(Boolean).join(' · ')}</p>` : ''}</div>`);
 };
-const riderPrintTpl = (a, title) => html`<h2>${title || a.name}</h2><p class="small">${[a.date && fmtD(a.date), a.check && 'Soundcheck ' + a.check, a.start && 'Auftritt ' + a.start + (a.end ? '–' + a.end : ''), a.contact && 'Kontakt ' + a.contact + ' ' + (a.phone || '')].filter(Boolean).join(' · ')}</p>
+const riderPrintTpl = (a, title, o) => html`<h2>${title || a.name}</h2><p class="small">${[a.date && fmtD(a.date), a.check && 'Soundcheck ' + a.check, a.start && 'Auftritt ' + a.start + (a.end ? '–' + a.end : ''), a.contact && 'Kontakt ' + a.contact + ' ' + (a.phone || '')].filter(Boolean).join(' · ')}</p>
   <table class="p-table"><thead><tr><th>Ch</th><th>Quelle</th><th>Mikro / DI</th><th>Stativ</th><th>48V</th><th>Bemerkung</th></tr></thead><tbody>${a.rider.inputs.map((i, n) => html`<tr><td>${n + 1}</td><td>${i.src}</td><td>${i.mic}</td><td>${i.stand}</td><td>${i.p48 ? '●' : ''}</td><td>${i.note}</td></tr>`)}</tbody></table>
   ${a.rider.monitors.length ? html`<table class="p-table"><thead><tr><th>Weg</th><th>Für</th><th>Art</th><th>Bemerkung</th></tr></thead><tbody>${a.rider.monitors.map((m, n) => html`<tr><td>${n + 1}</td><td>${m.who}</td><td>${m.type}</td><td>${m.note}</td></tr>`)}</tbody></table>` : ''}
-  ${['backline', 'power', 'stage', 'hosp', 'notes'].filter(k => a.rider[k]).map(k => html`<p class="pre"><strong>${{ backline: 'Backline', power: 'Strom', stage: 'Bühne', hosp: 'Catering', notes: 'Hinweise' }[k]}:</strong> ${a.rider[k]}</p>`)}`;
+  ${['backline', 'power', 'stage', 'hosp', 'notes'].filter(k => a.rider[k]).map(k => html`<p class="pre"><strong>${{ backline: 'Backline', power: 'Strom', stage: 'Bühne', hosp: 'Catering', notes: 'Hinweise' }[k]}:</strong> ${a.rider[k]}</p>`)}
+  ${o && actImgs(o, a).length ? html`<div class="p-rimgs">${actImgs(o, a).map(p => html`<figure><img data-photo="${p.id}" alt="${p.note || 'Bild'}"><figcaption>${p.note}</figcaption></figure>`)}</div>` : ''}`;
+// ---------- Bilder am Act (Bühnenplan, Fotos aus dem Rider) ----------
+// Gespeichert wie Fotos des Auftrags (Kategorie „Rider“, verschlüsselt, mit dem Team abgeglichen) mit Verweis auf den Act.
+const actImgs = (o, a) => state.photos.filter(p => p.orderId === o.id && p.actId === a.id);
+const actImgsTpl = (o, a, w) => { const ps = actImgs(o, a); return ps.length ? html`<h3>Bilder (${ps.length})</h3><div class="gallery act-imgs">${ps.map(photoCard)}</div>` : ''; };
+async function addActImages(o, a, list) {
+  requestPersistentStorage(); let n = 0;
+  for (const it of list) {
+    const blob = it.file ? await compressImage(it.file) : it.blob; // Rider-Bilder sind schon verkleinertes JPEG
+    const bytes = new Uint8Array(await blob.arrayBuffer()), id = uid();
+    await idbPut('photo:' + id, await seal(bytes));
+    state.photos.push({ id, orderId: o.id, actId: a.id, category: 'Rider', note: S(it.note || a.name, 300), name: S(it.name || '', 120), date: nowISO(), size: bytes.length }); n++;
+  }
+  if (n) o.updatedAt = nowISO();
+  return n;
+}
+CHANGES['act-imgs'] = async el => {
+  const o = ord(el.dataset.order), a = o && o.acts.find(x => x.id === el.dataset.actid), files = [...(el.files || [])].slice(0, 20); el.value = '';
+  if (!a || !files.length || !can('edit')) return;
+  const ok = [], fails = [];
+  for (const f of files) {
+    if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)) { fails.push(`${f.name}: keine Bilddatei`); continue; }
+    if (f.size > LIMITS.photoIn) { fails.push(`${f.name}: größer als 40 MB`); continue; }
+    ok.push({ file: f, note: a.name, name: f.name });
+  }
+  let n = 0;
+  try { n = await addActImages(o, a, ok); } catch (e) { fails.push(msgOf(e)); }
+  if (n) { audit('Bilder am Act', `${o.number} · ${a.name}: ${n}`); ui.actOpen = a.id; await persist(); rerender(); toast(`${n} Bild${n === 1 ? '' : 'er'} beim Act „${a.name}“ angehängt.`); }
+  if (fails.length) toast(fails.slice(0, 3).join(' · '), 'error');
+};
 ACTIONS['rider-print'] = d => {
   const o = ord(d.order); if (!o) return; const needs = riderNeeds(o);
-  printDoc(html`<div class="p-doc"><h1>Kanallisten ${o.title}</h1><p>${o.start ? fmtD(o.start) + ' · ' : ''}${evLine(o)}</p>${o.acts.map((a, i) => html`${i ? raw('<div class="p-break"></div>') : ''}${riderPrintTpl(a)}`)}
+  printDoc(html`<div class="p-doc"><h1>Kanallisten ${o.title}</h1><p>${o.start ? fmtD(o.start) + ' · ' : ''}${evLine(o)}</p>${o.acts.map((a, i) => html`${i ? raw('<div class="p-break"></div>') : ''}${riderPrintTpl(a, '', o)}`)}
     ${needs.length ? html`<h2>Bedarf gesamt</h2><p>${needs.map(([k, n]) => `${n}× ${k}`).join(' · ')}</p>` : ''}</div>`);
 };
 ACTIONS['dj-form'] = d => {
@@ -7496,7 +7548,101 @@ async function ocrCanvas(cv, onP) {
   return { ocr: true, words };
 }
 const canvasOf = (w, h) => { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); return cv; };
-const MAX_PAGES = 12;
+const MAX_PAGES = 12, MAX_IMGS = 8;
+// ---------- Bilder aus dem Rider (Bühnenplan, Fotos, Skizzen) ----------
+// Aus der Zeichenliste der Seite werden die Flächen aller eingebetteten Bilder bestimmt (aktuelle Transformationsmatrix × Einheitsquadrat).
+// Kleine Bilder (Logos, Symbole) und seitenfüllende Scans fallen weg; sich überlappende Bilder werden zusammengefasst.
+// Seiten mit dem Wort „Stageplot/Bühnenplan“ ohne Bild, aber mit Zeichnung, werden als ganze Seite übernommen (gezeichnete Bühnenpläne).
+const STAGE_RX = /stage\s*-?\s*(plot|plan|layout|setup)|b[üu]hnen\s*-?\s*(plan|aufbau|skizze|belegung)|floor\s*plan/i;
+function imageBoxes(pdfjs, ops, vp) {
+  const O = pdfjs.OPS, mul = pdfjs.Util.transform, st = []; let m = [1, 0, 0, 1, 0, 0], paths = 0; const boxes = [];
+  for (let i = 0; i < ops.fnArray.length; i++) {
+    const fn = ops.fnArray[i], a = ops.argsArray[i];
+    if (fn === O.save) st.push(m);
+    else if (fn === O.restore) m = st.pop() || [1, 0, 0, 1, 0, 0];
+    else if (fn === O.transform) m = mul(m, a);
+    else if (fn === O.paintFormXObjectBegin) { st.push(m); if (a && a[0] && a[0].length === 6) m = mul(m, [...a[0]]); }
+    else if (fn === O.paintFormXObjectEnd) m = st.pop() || [1, 0, 0, 1, 0, 0];
+    else if (fn === O.constructPath) paths++;
+    else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject || fn === O.paintImageXObjectRepeat) {
+      const t = mul(vp.transform, m), pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]);
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      boxes.push([Math.max(0, Math.min(...xs)), Math.max(0, Math.min(...ys)), Math.min(vp.width, Math.max(...xs)), Math.min(vp.height, Math.max(...ys))]);
+    }
+  }
+  return { boxes: mergeBoxes(boxes, vp.width, vp.height, 0.85), paths };
+}
+// Kleine Flächen (Logos, Symbole) und seitenfüllende (Scan-Hintergrund) fallen weg; überlappende werden zusammengefasst.
+function mergeBoxes(boxes, W, H, maxShare) {
+  // Logos und Kopfbanner (sehr flach) fallen weg
+  const area = W * H, min = Math.max(W, H) * 0.12, big = boxes.filter(([x0, y0, x1, y1]) => { const w = x1 - x0, h = y1 - y0; return w >= min && h >= min && w <= h * 4 && h <= w * 4 && w * h >= area * 0.03 && w * h <= area * maxShare; });
+  const out = [], g = Math.max(W, H) * 0.01;
+  for (const b of big) { let c = [...b], hit; do { hit = false; for (let k = out.length - 1; k >= 0; k--) { const x = out[k]; if (c[0] <= x[2] + g && x[0] <= c[2] + g && c[1] <= x[3] + g && x[1] <= c[3] + g) { c = [Math.min(c[0], x[0]), Math.min(c[1], x[1]), Math.max(c[2], x[2]), Math.max(c[3], x[3])]; out.splice(k, 1); hit = true; } } } while (hit); out.push(c); }
+  return out;
+}
+// verkleinerte Kopie einer gezeichneten Seite (vor der Texterkennung, die das Bild schwarz/weiß macht)
+function canvasCopy(src, edge = 1600) { const sc = Math.min(1, edge / Math.max(src.width, src.height)), cv = canvasOf(src.width * sc, src.height * sc); cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height); return cv; }
+const grayOf = cv => { const d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, cv.width, cv.height).data, n = cv.width * cv.height, g = new Uint8Array(n), sat = new Uint8Array(n); for (let i = 0, j = 0; i < n; i++, j += 4) { g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8; sat[i] = Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]); } return { g, sat }; };
+// beschriebener Bereich der Seite (weiße Ränder weg)
+function trimBox(cv) {
+  const W = cv.width, H = cv.height, { g } = grayOf(cv); let x0 = W, y0 = H, x1 = -1, y1 = -1; const bx = Math.round(W * 0.02), by = Math.round(H * 0.02);
+  for (let y = by; y < H - by; y++) for (let x = bx; x < W - bx; x++) if (g[y * W + x] < 200) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null; const p = Math.round(Math.max(W, H) * 0.015);
+  return [Math.max(0, x0 - p), Math.max(0, y0 - p), Math.min(W, x1 + p), Math.min(H, y1 + p)];
+}
+// Fotos/Grafiken auf eingescannten Seiten: Zellen mit viel Fläche, Graustufen oder Farbe (Text ist dünn und schwarz auf weiß)
+function photoBoxes(cv) {
+  const W = cv.width, H = cv.height, { g, sat } = grayOf(cv), c = Math.max(8, Math.round(Math.max(W, H) / 64)), CW = Math.ceil(W / c), CH = Math.ceil(H / c), pic = new Uint8Array(CW * CH);
+  for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+    let n = 0, ink = 0, mid = 0, col = 0;
+    for (let y = cy * c; y < Math.min(H, cy * c + c); y++) for (let x = cx * c; x < Math.min(W, cx * c + c); x++) { const i = y * W + x, v = g[i]; n++; if (v < 200) ink++; if (v > 50 && v < 200) mid++; if (sat[i] > 60 && v < 235) col++; }
+    pic[cy * CW + cx] = ink / n > 0.5 || mid / n > 0.3 || col / n > 0.3 ? 1 : 0;
+  }
+  // Lücken von einer Zelle schließen, dann zusammenhängende Flächen suchen
+  const dil = new Uint8Array(CW * CH); for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (pic[y * CW + x]) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < CW && Y < CH) dil[Y * CW + X] = 1; }
+  const seen = new Uint8Array(CW * CH), boxes = [];
+  for (let i = 0; i < CW * CH; i++) {
+    if (!dil[i] || seen[i]) continue;
+    let x0 = CW, y0 = CH, x1 = 0, y1 = 0, core = 0; const q = [i]; seen[i] = 1;
+    while (q.length) { const k = q.pop(), x = k % CW, y = (k - x) / CW; if (pic[k]) core++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue; const j = Y * CW + X; if (dil[j] && !seen[j]) { seen[j] = 1; q.push(j); } } }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (bw >= 6 && bh >= 6 && core >= bw * bh * 0.55) boxes.push([x0 * c, y0 * c, Math.min(W, (x1 + 1) * c), Math.min(H, (y1 + 1) * c)]);
+  }
+  return mergeBoxes(boxes, W, H, 0.9);
+}
+// kleiner Fingerabdruck (8×8 Graustufen), um gleiche Bilder auf mehreren Seiten nur einmal zu übernehmen
+function imgSig(cv) { const c = canvasOf(8, 8), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data, g = []; for (let i = 0; i < d.length; i += 4) g.push((d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8); return g; }
+const sigSame = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length < 6;
+async function addCrop(src, box, imgs, page, kind) {
+  if (imgs.length >= MAX_IMGS || !box) return;
+  const [x0, y0, x1, y1] = box, w = x1 - x0, h = y1 - y0; if (w < 8 || h < 8) return;
+  const sc = Math.min(1, LIMITS.edge / Math.max(w, h)), cv = canvasOf(w * sc, h * sc), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(src, x0, y0, w, h, 0, 0, cv.width, cv.height);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', LIMITS.quality)), sig = imgSig(cv); cv.width = cv.height = 0;
+  if (blob && !imgs.some(x => sigSame(x.sig, sig))) imgs.push({ blob, sig, page, kind });
+}
+// Bühnenplan-Seite: Stichwort in der Überschrift (erste Wörter der Seite) – „laut Bühnenplan“ im Fließtext zählt nicht
+const isStagePage = words => STAGE_RX.test(words.slice(0, 30).map(w => w.t).join(' '));
+// Seite mit Text: eingebettete Bilder ausschneiden; Bühnenplan-Seiten (Stichwort + Zeichnung/Bild) ganz übernehmen
+async function pageImages(pdfjs, page, vp, words, pageNo, imgs) {
+  if (imgs.length >= MAX_IMGS) return;
+  let ops; try { ops = await page.getOperatorList(); } catch { return; }
+  const { boxes, paths } = imageBoxes(pdfjs, ops, vp), stage = isStagePage(words) && (boxes.length || paths >= 30);
+  if (!boxes.length && !stage) return;
+  const scale = Math.min(2.5, 2400 / Math.max(vp.width, vp.height)), v2 = page.getViewport({ scale }), cv = canvasOf(v2.width, v2.height), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  try { await page.render({ canvasContext: ctx, canvas: cv, viewport: v2 }).promise; } catch (e) { console.warn(e); cv.width = cv.height = 0; return; }
+  if (stage) await addCrop(cv, trimBox(cv), imgs, pageNo, 'Bühnenplan');
+  else for (const b of boxes) await addCrop(cv, b.map(v => v * scale), imgs, pageNo, 'Bild');
+  cv.width = cv.height = 0;
+}
+// eingescannte Seite / Foto: Bühnenplan ganz, sonst nur erkannte Bildflächen
+async function scanImages(copy, words, pageNo, imgs, photo) {
+  if (isStagePage(words)) await addCrop(copy, photo ? [0, 0, copy.width, copy.height] : trimBox(copy), imgs, pageNo, 'Bühnenplan');
+  else if (photo) await addCrop(copy, [0, 0, copy.width, copy.height], imgs, pageNo, 'Foto');
+  else for (const b of photoBoxes(copy)) await addCrop(copy, b, imgs, pageNo, 'Bild');
+  copy.width = copy.height = 0;
+}
 async function filePages(file, onP) {
   const buf = new Uint8Array(await file.arrayBuffer());
   const isPdf = buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46;
@@ -7504,7 +7650,7 @@ async function filePages(file, onP) {
     const pdfjs = await getPdfjs(); let doc, task;
     try { task = pdfjs.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, enableXfa: false, cMapUrl: ocrUrl('cmaps/'), cMapPacked: true, wasmUrl: ocrUrl('wasm/'), standardFontDataUrl: ocrUrl('standard_fonts/') }); doc = await task.promise; }
     catch (e) { throw new Error(/password/i.test(e && e.name || '') ? 'Das PDF ist mit einem Passwort geschützt.' : 'Die Datei ist kein lesbares PDF.'); }
-    const N = Math.min(doc.numPages, MAX_PAGES), pages = [];
+    const N = Math.min(doc.numPages, MAX_PAGES), pages = [], images = [];
     for (let i = 1; i <= N; i++) {
       const page = await doc.getPage(i), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent(), words = [];
       for (const it of tc.items) {
@@ -7512,23 +7658,27 @@ async function filePages(file, onP) {
         const t = pdfjs.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || it.height || 10, cw = (it.width || fs * it.str.length * 0.5) / Math.max(1, it.str.length);
         for (const m of it.str.matchAll(/\S+/g)) words.push({ t: m[0], c: 99, x0: t[4] + m.index * cw, x1: t[4] + (m.index + m[0].length) * cw, y0: t[5] - fs * 0.8, y1: t[5] + fs * 0.2 });
       }
+      try { await pageImages(pdfjs, page, vp, words, i, images); } catch (e) { console.warn('Bilder', e); }
       if (words.reduce((s, w) => s + w.t.length, 0) >= 40) { pages.push({ ocr: false, words }); onP((i) / N, i, N, false); }
       else {
         // eingescannte Seite: als Bild mit ca. 300 dpi zeichnen und Text erkennen
         const scale = Math.min(300 / 72, 3300 / Math.max(vp.width, vp.height)), v2 = page.getViewport({ scale }), cv = canvasOf(v2.width, v2.height), ctx = cv.getContext('2d');
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
         await page.render({ canvasContext: ctx, canvas: cv, viewport: v2 }).promise;
-        pages.push(await ocrCanvas(cv, p => onP((i - 1 + p) / N, i, N, true)));
+        const copy = canvasCopy(cv), pg = await ocrCanvas(cv, p => onP((i - 1 + p) / N, i, N, true)); pages.push(pg);
+        try { await scanImages(copy, pg.words, i, images, false); } catch (e) { console.warn('Bilder', e); }
       }
       page.cleanup();
     }
-    const more = doc.numPages > N; await task.destroy(); return { pages, more };
+    const more = doc.numPages > N; await task.destroy(); return { pages, more, images };
   }
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name)) throw new Error('Bitte ein PDF oder ein Foto (JPG, PNG) wählen.');
   let bmp; try { bmp = await createImageBitmap(new Blob([buf], { type: file.type || 'image/jpeg' }), { imageOrientation: 'from-image' }); } catch { throw new Error('Das Bild kann nicht gelesen werden (Format wird vom Browser nicht unterstützt).'); }
   const long = Math.max(bmp.width, bmp.height), s = long < 1800 ? 2 : Math.min(1, 3300 / long), cv = canvasOf(bmp.width * s, bmp.height * s), ctx = cv.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close && bmp.close();
-  return { pages: [await ocrCanvas(cv, p => onP(p, 1, 1, true))], more: false };
+  const copy = canvasCopy(cv), pg = await ocrCanvas(cv, p => onP(p, 1, 1, true)), images = [];
+  try { await scanImages(copy, pg.words, 1, images, true); } catch (e) { console.warn('Bilder', e); }
+  return { pages: [pg], more: false, images };
 }
 
 // ---------- Ablauf: Dateien lesen mit Fortschrittsanzeige ----------
@@ -7541,11 +7691,12 @@ async function readRiderFiles(files) {
     for (let k = 0; k < files.length && open; k++) {
       const f = files[k]; set('ri-file', `${files.length > 1 ? `Datei ${k + 1} von ${files.length}: ` : ''}${f.name}`);
       try {
-        const { pages, more } = await filePages(f, (p, i, N, ocr) => { if (!open) return; const b = $('#ri-bar'); if (b) b.value = Math.round(((k + p) / files.length) * 100); set('ri-msg', `${ocr ? 'Texterkennung' : 'Text lesen'} – Seite ${i} von ${N}`); });
+        const { pages, more, images } = await filePages(f, (p, i, N, ocr) => { if (!open) return; const b = $('#ri-bar'); if (b) b.value = Math.round(((k + p) / files.length) * 100); set('ri-msg', `${ocr ? 'Texterkennung' : 'Text lesen'} – Seite ${i} von ${N}`); });
         if (!open) break;
         const res = RI.parse(pages, f.name);
         if (!res.chars) res.error = 'Kein Text gefunden. Ist das Foto scharf und gerade aufgenommen?';
         if (more) res.warn = `Nur die ersten ${MAX_PAGES} Seiten wurden gelesen.`;
+        res.images = images || [];
         out.push({ file: f, res });
       } catch (e) { console.error(e); out.push({ file: f, res: null, error: msgOf(e) }); if (/Web-App|Internetverbindung/.test(msgOf(e))) break; }
     }
@@ -7599,6 +7750,7 @@ async function reviewRiders(ctx, items) {
   const pre = it => { if (ctx.actid) return 'a:' + ctx.actid; if (band) return 'b:' + band.id; const r = it.res; let best = null, sc = 0;
     for (const t of targets) { const s = Math.max(RI.nameScore(r.name, t.name), RI.nameScore(RI.fileTitle(it.file.name), t.name)); if (s > sc) { sc = s; best = t; } }
     return best && sc >= 0.8 ? (o ? 'a:' : 'b:') + best.id : 'new'; };
+  items.forEach(it => { it.res.images = it.res.images || []; it.res.images.forEach(m => { m.url = URL.createObjectURL(m.blob); }); });
   const body = html`${items.map((it, i) => { const r = it.res, tgt = pre(it); return html`<fieldset class="ri-item"><legend>${it.file.name}</legend>
     <p class="small">${r.ocr ? 'Texterkennung (Scan/Foto) · ' : ''}${riSummary(r)}${r.warn ? ' · ' + r.warn : ''}</p>
     ${r.ocr ? html`<p class="hint">Aus einem Scan gelesen – bitte nach dem Übernehmen kurz gegenlesen.</p>` : ''}
@@ -7606,20 +7758,25 @@ async function reviewRiders(ctx, items) {
       ${band ? html`<option value="b:${band.id}" selected>${band.name}</option>` : html`<option value="new" ${tgt === 'new' ? 'selected' : ''}>Neuer Act</option>${targets.map(t => html`<option value="${(o ? 'a:' : 'b:') + t.id}" ${tgt === (o ? 'a:' : 'b:') + t.id ? 'selected' : ''}>${t.name}${t.date ? ' (' + fmtD(t.date) + ')' : ''}</option>`)}<option value="skip">Nicht übernehmen</option>`}</select></div>
       <div><label for="ri-n${i}">Name (bei neuem Act)</label><input id="ri-n${i}" name="n_${i}" value="${r.name}" maxlength="120"></div></div>
     <div class="ri-checks">${[['in', `Kanalliste (${r.inputs.length})`, r.inputs.length], ['mon', `Monitorwege (${r.monitors.length})`, r.monitors.length], ['txt', 'Bühne, Strom, Backline, Catering, Hinweise', ['stage', 'power', 'backline', 'hosp', 'notes'].some(k => r[k])], ['ct', 'Kontakt', r.contact || r.phone || r.email]].map(([k, l, on]) => html`<label class="check"><input type="checkbox" name="${k}_${i}" ${on ? 'checked' : 'disabled'}> ${l}</label>`)}
+      ${o && r.images.length ? html`<label class="check"><input type="checkbox" name="img_${i}" checked> ${r.images.length === 1 ? '1 Bild' : r.images.length + ' Bilder'} aus dem Rider beim Act anhängen</label>` : ''}
       ${o ? html`<label class="check"><input type="checkbox" name="db_${i}" checked> auch in der Banddatenbank speichern</label>` : ''}</div>
+    ${o && r.images.length ? html`<div class="ri-imgs">${r.images.map(m => html`<figure><img src="${m.url}" alt="${m.kind} aus dem Rider, Seite ${m.page}"><figcaption class="small muted">${m.kind} · S. ${m.page}</figcaption></figure>`)}</div>` : ''}
     ${riPreview(r)}</fieldset>`; })}
     <p class="hint">Vorhandene Kanallisten und Monitorwege werden ersetzt, Texte werden ergänzt. Alles lässt sich danach wie gewohnt bearbeiten.</p>`;
   const v = await modal({ title: items.length > 1 ? `${items.length} Rider erkannt – bitte prüfen` : 'Rider erkannt – bitte prüfen', wide: true, submit: 'Übernehmen', body });
+  items.forEach(it => (it.res.images || []).forEach(m => { URL.revokeObjectURL(m.url); m.url = ''; }));
   if (!v) return 0;
   let n = 0;
-  items.forEach((it, i) => {
-    const t = band ? 'b:' + band.id : v['t_' + i]; if (!t || t === 'skip') return;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const t = band ? 'b:' + band.id : v['t_' + i]; if (!t || t === 'skip') continue;
     const opt = { inputs: !!v['in_' + i], mon: !!v['mon_' + i], txt: !!v['txt_' + i], contact: !!v['ct_' + i] }, name = S(v['n_' + i] || it.res.name, 120).trim() || 'Act';
     if (o) {
       let a = t.startsWith('a:') && o.acts.find(x => x.id === t.slice(2));
       if (!a) { a = actSan({ name, date: o.start || '' }); o.acts.push(a); }
       applyRider(a, it.res, opt); if (a.status === 'Rider angefragt' && a.rider.inputs.length) a.status = 'Rider erhalten';
       Object.assign(a, actSan(a)); if (v['db_' + i]) saveToBands(a); ui.actOpen = a.id;
+      if (v['img_' + i]) { const k = await addActImages(o, a, it.res.images.map(m => ({ blob: m.blob, note: `${m.kind} aus dem Rider (${it.file.name}, S. ${m.page})`, name: it.file.name }))); if (k) audit('Rider-Bilder angehängt', `${o.number} · ${a.name}: ${k}`); }
     } else {
       state.catalog.bands = bandsList();
       let b = t.startsWith('b:') && bandsList().find(x => x.id === t.slice(2));
@@ -7627,7 +7784,7 @@ async function reviewRiders(ctx, items) {
       applyRider(b, it.res, opt); Object.assign(b, bandSan(b)); ctx.last = b.id;
     }
     n++;
-  });
+  }
   return n;
 }
 CHANGES['rider-files'] = async el => {
@@ -7711,7 +7868,7 @@ ACTIONS['crew-slot-add'] = d => { const o = ord(d.order); if (!o || isWorker()) 
 ACTIONS['crew-tpl'] = d => {
   const o = ord(d.order); if (!o || isWorker()) return; const c = crewOf(o), ev = o.event || {}, s = o.start || todayISO(), e = o.end || s;
   const show = ev.showStart || '', end = ev.curfew || '';
-  c.slots.push(slotSan({ label: 'Aufbau', date: s, start: ev.getIn || '08:00', end: show || '16:00', need: 4 }), slotSan({ label: 'Veranstaltung', date: s, start: show || '18:00', end: end || '', need: 2 }), slotSan({ label: 'Abbau', date: e, start: end || '23:00', end: ev.getOut || '', need: 4 }));
+  c.slots.push(slotSan({ label: 'Aufbau', date: ev.getInDate || s, start: ev.getIn || '08:00', end: show || '16:00', need: 4 }), slotSan({ label: 'Veranstaltung', date: s, start: show || '18:00', end: end || '', need: 2 }), slotSan({ label: 'Abbau', date: ev.getOutDate || e, start: end || '23:00', end: ev.getOut || '', need: 4 }));
   persist(); rerender(); toast('Drei Termine angelegt – Zeiten bitte anpassen.');
 };
 CHANGES['crew-slot'] = el => { const o = ord(el.dataset.order); if (!o || !o.crew || isWorker()) return; const s = o.crew.slots.find(x => x.id === el.dataset.id); if (!s) return; s[el.dataset.k] = el.value; Object.assign(s, slotSan(s)); persist(); if (['date', 'start', 'end', 'label', 'need'].includes(el.dataset.k)) rerender(); };
