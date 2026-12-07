@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-rfGDN4k0xIhsR6qLJ2/Gblhpu8/IBjjnAswc1NMPaKQ='; style-src 'sha256-2uYOUHYU0M56sQDijQCw1qi7uBSLd1tyyipEGLiMzaY='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gY965oNXrVoj1RwPHEgOsRgG2Y0rFKbxz4Tq8AHfL+s='; style-src 'sha256-0jUwa5ChKRPM6sdrGHvImgza3f70ErKG1/9ypEJdYck='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -810,6 +810,9 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 .inv-open { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 0 0 1rem; padding: .6rem .9rem; border: 1px dashed var(--line, rgba(127,127,127,.35)); border-radius: 12px; }
 .inv-open .muted { flex: 1 1 14rem; }
 .inv-open .btn { flex: 0 0 auto; }
+
+/* Checkliste: „wer/wann“ unter dem Punkt – nicht mit durchstreichen (inline-block unterbricht die Vererbung von text-decoration) */
+.check .cl-by{display:inline-block;width:100%;text-decoration:none;margin-top:2px}
 </style>
 </head>
 <body class="gated">
@@ -833,7 +836,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.22', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.23', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1538,7 +1541,7 @@ function checklistTpl(o) {
     <form data-form="cl-apply" data-order="${o.id}" class="inline-form"><label class="sr-only" for="tpl-${o.id}">Vorlage</label><select id="tpl-${o.id}" name="tpl">${Object.entries(TEMPLATES).filter(([k]) => tplMine(k) || k === TYPE_TEMPLATE[o.type]).map(([k, t]) => html`<option value="${k}" ${k === TYPE_TEMPLATE[o.type] ? 'selected' : ''}>${t.title} (${t.items.length} Punkte)</option>`)}${state.catalog.templates.map(t => html`<option value="c:${t.id}">${t.title} (eigene Vorlage)</option>`)}<option value="leer">Leere Checkliste</option></select><button class="btn primary" type="submit">Checkliste anlegen</button></form>`;
   const d = cl.items.filter(i => i.done).length, n = cl.items.length, p = pct(d, n);
   return html`<div class="card-head"><h2>Checkliste: ${cl.title}</h2><span class="badge ${n && d === n ? 'ok' : ''}">${d} / ${n}${n && d === n ? ' ✓' : ''}</span></div>${progress(p)}
-  <ul class="checklist">${cl.items.map(i => html`<li><label class="check"><input type="checkbox" data-change="cl-toggle" data-order="${o.id}" data-id="${i.id}" ${i.done ? 'checked' : ''}><span>${i.text}${clMark(i) ? html`<br><span class="small muted">✓ ${clMark(i)}</span>` : ''}</span></label><button class="icon-btn" data-act="cl-del" data-order="${o.id}" data-id="${i.id}" aria-label="Punkt „${i.text}“ entfernen" title="Entfernen">${icon('trash')}</button></li>`)}</ul>
+  <ul class="checklist">${cl.items.map(i => html`<li><label class="check"><input type="checkbox" data-change="cl-toggle" data-order="${o.id}" data-id="${i.id}" ${i.done ? 'checked' : ''}><span>${i.text}${clMark(i) ? html`<span class="small muted cl-by">✓ ${clMark(i)}</span>` : ''}</span></label><button class="icon-btn" data-act="cl-del" data-order="${o.id}" data-id="${i.id}" aria-label="Punkt „${i.text}“ entfernen" title="Entfernen">${icon('trash')}</button></li>`)}</ul>
   ${n ? '' : html`<p class="muted small">Noch keine Punkte.</p>`}
   <form data-form="cl-add" data-order="${o.id}" class="inline-form"><label class="sr-only" for="cla-${o.id}">Neuer Checklistenpunkt</label><input id="cla-${o.id}" name="text" required maxlength="200" placeholder="Eigenen Punkt hinzufügen, z. B. Materialreste entsorgt"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
   <div class="row-actions"><button class="btn ghost small" data-act="cl-reset" data-order="${o.id}">Häkchen zurücksetzen</button><button class="btn ghost small" data-act="cl-save-tpl" data-order="${o.id}">Als Vorlage speichern</button><button class="btn ghost small" data-act="cl-remove" data-order="${o.id}">Checkliste entfernen</button></div>`;
