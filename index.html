@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4wsXqtkWwlol4jl4G5JdqTOdJ/aXU2/eCyz3Sem8+K8='; style-src 'sha256-2uYOUHYU0M56sQDijQCw1qi7uBSLd1tyyipEGLiMzaY='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-rfGDN4k0xIhsR6qLJ2/Gblhpu8/IBjjnAswc1NMPaKQ='; style-src 'sha256-2uYOUHYU0M56sQDijQCw1qi7uBSLd1tyyipEGLiMzaY='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -833,7 +833,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.21', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.22', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6503,8 +6503,8 @@ GEAR_VIEWS.unit = id => {
     <p class="mt"><a href="#/gear/item/${g.id}">← Alle Stücke von ${g.name}</a> · <a href="#/gear">Bestand</a></p></section>`;
 };
 // Etiketten: 3 Spalten, je QR + Nummer + Gerät
-ACTIONS['inv-labels'] = d => {
-  const ids = new Set(String(d.ids || '').split(',')), list = allUnits().filter(x => ids.has(x.u.id)); if (!list.length) return;
+// A4-Bogen mit 3 Spalten (Auswahl des Druckwegs: 37_labels.js)
+function labelsA4(list) {
   const rows = []; for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3));
   printDoc(html`<div class="p-labels-doc"><h1>Inventar-Etiketten</h1><p class="small">${list.length} Etiketten${state.settings.company ? ' · ' + state.settings.company : ''} · zum Ausschneiden oder auf Etikettenbogen drucken</p>
     <table class="p-labels"><tbody>${rows.map(r => html`<tr>${r.map(({ g, u }) => html`<td><img src="${qrPng(u.inv, 4)}" alt="" width="96" height="96"><div><strong>${u.inv}</strong><br><span>${g.name}</span>${state.settings.company ? html`<br><span class="small">${state.settings.company}</span>` : ''}</div></td>`)}${r.length < 3 ? raw('<td></td>'.repeat(3 - r.length)) : ''}</tr>`)}</tbody></table></div>`);
@@ -8976,6 +8976,99 @@ ${refs.filter(r => r.number).slice(0, 1).map(r => `<ram:InvoiceReferencedDocumen
 </rsm:CrossIndustryInvoice>
 `.replace(/\n{2,}/g, '\n');
 }
+
+// ---- 37_labels.js ----
+// ===================== Etiketten für Etikettendrucker (DYMO, Brother, Zebra …) =====================
+// Eine PDF-Seite je Etikett in genau der Etikettengröße. QR-Code als Vektor (scharf auf Thermodruckern), Schrift Helvetica.
+// Drucken: PDF öffnen → Etikettendrucker wählen → Papierformat = Etikettengröße, Skalierung 100 % / „Tatsächliche Größe“.
+// Direkt an den Drucker schicken kann eine Web-App aus Sicherheitsgründen nicht – der Druckdialog bleibt immer dazwischen.
+const LABEL_PRESETS = [[30, 32, '30 × 32 mm'], [25, 25, '25 × 25 mm (DYMO 11353 / S0929120 quadratisch)'], [32, 57, '32 × 57 mm (DYMO 11354 / S0722540) hochkant'], [57, 32, '57 × 32 mm (DYMO 11354 / S0722540) quer'],
+  [54, 25, '54 × 25 mm (DYMO 11352 / S0722520)'], [89, 36, '89 × 36 mm (DYMO 99012 Adressetikett)'], [62, 29, '62 × 29 mm (Brother DK-11209)']];
+const labelCfg = () => { const c = state.catalog.labels || {}; return { fmt: c.fmt === 'roll' ? 'roll' : 'a4', w: num(c.w, 200) || 30, h: num(c.h, 200) || 32, company: c.company === true }; };
+CAT_EXT.push(c => { const l = c.labels && typeof c.labels === 'object' ? c.labels : {}; return { labels: { fmt: l.fmt === 'roll' ? 'roll' : 'a4', w: Math.min(200, Math.max(10, num(l.w, 200) || 30)), h: Math.min(200, Math.max(10, num(l.h, 200) || 32)), company: l.company === true } }; });
+
+// Text auf Breite kürzen (Helvetica ≈ Arial: im Browser gemessen)
+let labelCtx = null;
+function labelFit(text, pt, maxPt, bold) {
+  labelCtx = labelCtx || document.createElement('canvas').getContext('2d');
+  labelCtx.font = `${bold ? 'bold ' : ''}${pt}px Arial, Helvetica, sans-serif`;
+  let t = String(text || '');
+  if (labelCtx.measureText(t).width <= maxPt) return t;
+  while (t.length > 1 && labelCtx.measureText(t + '…').width > maxPt) t = t.slice(0, -1);
+  return t.trimEnd() + '…';
+}
+// Zeilenumbruch auf höchstens n Zeilen
+function labelWrap(text, pt, maxPt, n, bold) {
+  const words = String(text || '').split(/\s+/).filter(Boolean), out = []; let cur = '';
+  labelCtx = labelCtx || document.createElement('canvas').getContext('2d'); labelCtx.font = `${bold ? 'bold ' : ''}${pt}px Arial, Helvetica, sans-serif`;
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (labelCtx.measureText(t).width <= maxPt || !cur) cur = t; else { out.push(cur); cur = w; } }
+  if (cur) out.push(cur);
+  if (out.length > n) { out.length = n; out[n - 1] = labelFit(out[n - 1] + ' …', pt, maxPt, bold); }
+  return out.map(l => labelFit(l, pt, maxPt, bold));
+}
+// Inhalt eines Etiketts (PDF-Befehle). Koordinaten in pt, Ursprung unten links.
+function labelPage(item, W, H, withCompany) {
+  const mm = PDF_MM, m = 1.5 * mm, out = [], fsN = Math.max(5, Math.min(9, Math.min(W, H) / mm * 0.28)), fsS = Math.max(4, fsN * 0.72), co = withCompany && state.settings.company;
+  const qr = QR.encode(item.code), n = qr.length + 2; // 1 Modul Ruhezone je Seite zusätzlich zum Rand
+  const txt = (s, x, y, size, bold) => out.push(`BT 0 0 0 rg ${bold ? '/F2' : '/F1'} ${pdfNum(size)} Tf ${pdfNum(x)} ${pdfNum(y)} Td (${pdfText(s)}) Tj ET`);
+  const drawQr = (x0, yTop, size) => { const s = size / n; let d = '';
+    qr.forEach((row, y) => row.forEach((v, x) => { if (v) d += `${pdfNum(x0 + (x + 1) * s)} ${pdfNum(yTop - (y + 2) * s)} ${pdfNum(s + 0.02)} ${pdfNum(s + 0.02)} re `; }));
+    out.push('0 0 0 rg ' + d + 'f'); };
+  if (W > H * 1.3) { // quer: QR links, Text rechts
+    const q = H - 2 * m; drawQr(m, H - m, q);
+    const x = m + q + 1 * mm, tw = W - x - m; let y = H - m - fsN;
+    txt(labelFit(item.code, fsN * 1.15, tw, true), x, y, fsN * 1.15, true); y -= fsS * 1.5;
+    for (const l of labelWrap(item.name, fsS, tw, co ? 2 : 3)) { txt(l, x, y, fsS); y -= fsS * 1.2; }
+    if (co) txt(labelFit(co, fsS * 0.9, tw), x, m + 0.5 * mm, fsS * 0.9);
+  } else { // hochkant/quadratisch: QR oben, Text darunter
+    const lines = co && H > W * 1.15 ? 3 : 2, textH = fsN * 1.1 + (lines - 1) * fsS * 1.15 + 0.5 * mm;
+    const q = Math.min(W - 2 * m, H - 2 * m - textH); drawQr((W - q) / 2, H - m, q);
+    const tw = W - 2 * m, cx = s => { labelCtx.font = `${s.b ? 'bold ' : ''}${s.pt}px Arial`; return (W - labelCtx.measureText(s.t).width) / 2; };
+    let y = H - m - q - fsN * 0.95;
+    const a = { t: labelFit(item.code, fsN, tw, true), pt: fsN, b: true }; txt(a.t, cx(a), y, fsN, true); y -= fsS * 1.15;
+    const bName = { t: labelFit(item.name, fsS, tw), pt: fsS }; txt(bName.t, cx(bName), y, fsS); y -= fsS * 1.15;
+    if (lines === 3) { const c = { t: labelFit(co, fsS, tw), pt: fsS }; txt(c.t, cx(c), y, fsS); }
+  }
+  return out.join('\n');
+}
+async function labelPdf(items, wMm, hMm, withCompany) {
+  const W = wMm * PDF_MM, H = hMm * PDF_MM, objs = [], add = p => { objs.push(p); return objs.length; };
+  const cat = add(null), pages = add(null), f1 = add(['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']), f2 = add(['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>']);
+  const kids = [];
+  for (const it of items) {
+    const { bytes, filter } = await pdfDeflate(labelPage(it, W, H, withCompany));
+    const c = add([`<< ${filter}/Length ${bytes.length} >>\nstream\n`, bytes, '\nendstream']);
+    kids.push(add([`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${pdfNum(W)} ${pdfNum(H)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`]));
+  }
+  objs[cat - 1] = [`<< /Type /Catalog /Pages ${pages} 0 R /ViewerPreferences << /PrintScaling /None /PickTrayByPDFSize true >> >>`];
+  objs[pages - 1] = [`<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`];
+  const enc = s => Uint8Array.from(s, ch => ch.charCodeAt(0) & 255), chunks = [enc('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')]; let len = chunks[0].length; const offs = [];
+  objs.forEach((parts, i) => { offs.push(len); for (const part of [`${i + 1} 0 obj\n`, ...parts, '\nendobj\n']) { const b = typeof part === 'string' ? enc(part) : part; chunks.push(b); len += b.length; } });
+  chunks.push(enc(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R >>\nstartxref\n${len}\n%%EOF\n`));
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+// Druckweg wählen: A4-Bogen (wie bisher) oder Etikettendrucker
+ACTIONS['inv-labels'] = async d => {
+  const ids = new Set(String(d.ids || '').split(',')), list = allUnits().filter(x => ids.has(x.u.id)); if (!list.length) return;
+  const c = labelCfg(), pre = LABEL_PRESETS.find(p => p[0] === c.w && p[1] === c.h);
+  const r = await modal({ title: `${list.length} Etikett${list.length === 1 ? '' : 'en'} drucken`, submit: 'Etiketten erstellen', body: html`
+    <div class="radio-group"><label class="check plain"><input type="radio" name="fmt" value="roll" ${c.fmt === 'roll' ? 'checked' : ''}><span><strong>Etikettendrucker</strong> (DYMO, Brother, Zebra …) – ein Etikett je Seite in Etikettengröße</span></label>
+    <label class="check plain"><input type="radio" name="fmt" value="a4" ${c.fmt === 'a4' ? 'checked' : ''}><span><strong>A4-Bogen</strong> – 3 Spalten zum Ausschneiden oder auf Etikettenbogen</span></label></div>
+    <div class="fields mt"><div class="full"><label for="lb-p">Etikettengröße (Breite × Höhe)</label><select id="lb-p" name="preset">${LABEL_PRESETS.map(p => html`<option value="${p[0]}x${p[1]}" ${pre === p ? 'selected' : ''}>${p[2]}</option>`)}<option value="" ${pre ? '' : 'selected'}>Eigene Größe (unten eintragen)</option></select></div>
+      <div><label for="lb-w">Breite (mm)</label><input id="lb-w" name="w" inputmode="decimal" value="${fmtN(c.w)}"></div><div><label for="lb-h">Höhe (mm)</label><input id="lb-h" name="h" inputmode="decimal" value="${fmtN(c.h)}"></div>
+      <div class="full"><label class="check plain"><input type="checkbox" name="company" ${c.company ? 'checked' : ''}><span>Firmenname mitdrucken (wenn Platz ist)</span></label></div></div>
+    <p class="hint">Breite = Seite, die quer aus dem Drucker kommt. Bei einer Größe aus der Liste gilt die Liste, sonst Ihre Eingabe.</p>`,
+    validate: x => { let [w, h] = x.preset ? x.preset.split('x').map(Number) : [parseDec(x.w), parseDec(x.h)]; if (x.fmt === 'roll' && (!(w >= 10 && w <= 200) || !(h >= 10 && h <= 200))) throw new Error('Bitte Breite und Höhe zwischen 10 und 200 mm angeben.'); return { ...x, w, h }; } });
+  if (!r) return;
+  state.catalog.labels = { fmt: r.fmt === 'roll' ? 'roll' : 'a4', w: r.w || c.w, h: r.h || c.h, company: !!r.company }; persist();
+  if (r.fmt !== 'roll') return labelsA4(list);
+  const blob = await labelPdf(list.map(({ g, u }) => ({ code: u.inv, name: g.name })), r.w, r.h, !!r.company), name = `Etiketten_${fmtN(r.w)}x${fmtN(r.h)}mm.pdf`;
+  await modal({ title: 'Etiketten sind fertig', submit: 'PDF öffnen', body: html`<p><strong>${list.length} Etikett${list.length === 1 ? '' : 'en'}</strong> · ${fmtN(r.w)} × ${fmtN(r.h)} mm · ${name}</p>
+    <ol class="small"><li>PDF öffnen und drucken (Strg+P bzw. ⌘P).</li><li>Drucker: Ihren Etikettendrucker wählen (z. B. „DYMO LabelWriter“).</li><li>Papierformat bzw. Etikett: <strong>${fmtN(r.w)} × ${fmtN(r.h)} mm</strong> (beim DYMO in den Druckereinstellungen das passende Etikett wählen).</li><li>Skalierung: <strong>100 % / Tatsächliche Größe</strong>, Ränder: keine.</li></ol>
+    <p class="hint">Tipp: Erst ein Etikett testen. Steht es quer, Breite und Höhe tauschen.</p>`,
+    validate: async () => { const u = URL.createObjectURL(blob), w = window.open(u, '_blank'); if (!w) await deliverPdf({ blob, name, title: name }, TOUCH()); setTimeout(() => URL.revokeObjectURL(u), 120000); return true; } });
+  audit('Etiketten erstellt', `${list.length} × ${fmtN(r.w)}×${fmtN(r.h)} mm`);
+};
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
