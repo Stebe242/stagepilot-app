@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4LaHP9kYKGXg4gIrIF3ynNtLIZ7taKDfBgSOvyaPgmQ='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-j4qbxnZIQ8s9/h0+BqX++9tEiG0pMot/9YmWrgiELNI='; style-src 'sha256-AOtW/EjdpYxD17Kw4H0223OYx7dDcRsMlsQKThUi8kc='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -856,6 +856,9 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 .geo-opt{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer}
 .geo-opt:hover,.geo-opt:focus{background:var(--panel2);outline:none}
 .inline-input{display:flex;gap:6px;align-items:center}.inline-input input{flex:1;min-width:0}
+
+/* Reiter je Auftrag (40_scope.js) */
+.otab-cfg{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:8px 10px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.otab-cfg:hover{color:var(--text)}
 </style>
 </head>
 <body class="gated">
@@ -879,7 +882,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.36', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.37', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1597,7 +1600,9 @@ const telHref = p => 'tel:' + String(p).replace(/[^\d+]/g, '');
 const mailOk = m => /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(m);
 const hayOrder = o => [o.number, o.title, custName(o), o.address, o.type, o.status].join(' ').toLowerCase();
 const hayCust = c => [c.name, c.contact, c.street, c.zip, c.city, c.phone, c.email].join(' ').toLowerCase();
-function backupDue() { const d = state.settings.backupDays; if (!d) return false; if (!state.orders.length && !state.customers.length) return false; return daysSince(state.settings.lastBackupAt) >= d; }
+// Im Team-Abgleich liegen die Daten zusätzlich verschlüsselt auf dem Server – dann keine Backup-Erinnerung, solange der Abgleich klappt
+const serverCopyOk = () => { try { return syncOn() && !!cloud && !!cloud.lastOk && daysSince(cloud.lastOk) < 3; } catch { return false; } };
+function backupDue() { const d = state.settings.backupDays; if (!d || serverCopyOk()) return false; if (!state.orders.length && !state.customers.length) return false; return daysSince(state.settings.lastBackupAt) >= d; }
 function orderOptions(sel, withEmpty) {
   const list = [...state.orders].sort((a, b) => RANK[a.status] - RANK[b.status] || String(b.number).localeCompare(String(a.number)));
   return html`${withEmpty ? html`<option value="">${withEmpty}</option>` : ''}${list.map(o => html`<option value="${o.id}" ${o.id === sel ? 'selected' : ''}>${o.number} · ${o.title} (${custName(o)})${o.status === 'Erledigt' ? ' – erledigt' : ''}</option>`)}`;
@@ -1811,7 +1816,8 @@ ROUTES.exports = () => {
 ROUTES.backup = () => {
   const s = state.settings, age = daysSince(s.lastBackupAt);
   return html`${pageHead('Datensicherung', 'Sichern Sie Ihre Betriebsdaten regelmäßig auf einem zweiten Speicherort.')}
-  ${!s.lastBackupAt ? html`<div class="alert warn"><p><strong>Noch kein Backup vorhanden.</strong> Wenn dieses Gerät verloren geht oder der Browser-Speicher gelöscht wird, sind die Daten ohne Backup verloren.</p></div>` : html`<div class="alert ${backupDue() ? 'warn' : 'ok'}"><p>Letztes Backup: <strong>${fmtDT(s.lastBackupAt)}</strong> (${age === 0 ? 'heute' : age === 1 ? 'gestern' : `vor ${age} Tagen`})</p></div>`}
+  ${!s.lastBackupAt ? (serverCopyOk() ? '' : html`<div class="alert warn"><p><strong>Noch kein Backup vorhanden.</strong> Wenn dieses Gerät verloren geht oder der Browser-Speicher gelöscht wird, sind die Daten ohne Backup verloren.</p></div>`) : html`<div class="alert ${backupDue() ? 'warn' : 'ok'}"><p>Letztes Backup: <strong>${fmtDT(s.lastBackupAt)}</strong> (${age === 0 ? 'heute' : age === 1 ? 'gestern' : `vor ${age} Tagen`})</p></div>`}
+  ${serverCopyOk() ? html`<div class="alert ok"><p><strong>Ihre Daten liegen zusätzlich verschlüsselt auf dem Server</strong> (Team-Abgleich, zuletzt ${fmtDT(cloud.lastOk)}). Geht dieses Gerät verloren, melden Sie sich einfach auf einem neuen an – deshalb erinnert die App hier nicht ans Backup. Eine Sicherungsdatei schützt zusätzlich, falls etwas versehentlich gelöscht wird (das Löschen wird auch auf dem Server übernommen) – z. B. einmal im Monat.</p></div>` : ''}
   <div id="snapshot-box"></div>
   <div class="grid2">
     <section class="card"><h2>Backup erstellen</h2><p class="muted">Erstellt eine Sicherungsdatei mit allen Kunden, Aufträgen, Aufgaben, Checklisten und Fotos. Die Datei wird mit einem Passwort verschlüsselt (AES-256-GCM) und ist durch eine Prüfsumme vor unbemerkter Veränderung geschützt.</p>
@@ -1973,7 +1979,8 @@ async function orderForm(o, preset = {}) {
     <div class="full"><label for="f-cust">Kunde *</label><select id="f-cust" name="customerId" data-change="of-cust"><option value="">– Kunde auswählen –</option>${custs.map(c => html`<option value="${c.id}" ${c.id === base.customerId ? 'selected' : ''}>${c.name}${c.city ? ' (' + c.city + ')' : ''}</option>`)}<option value="__new" ${!custs.length ? 'selected' : ''}>＋ Neuen Kunden anlegen …</option></select></div>
     <div class="full" id="f-newcust-wrap" ${custs.length ? raw('hidden') : ''}><label for="f-newcust">Name des neuen Kunden *</label><input id="f-newcust" name="newCustomer" maxlength="200"><p class="hint">Weitere Kontaktdaten können Sie später beim Kunden ergänzen.</p></div>
     <div class="full"><label for="f-title">Auftragsbezeichnung *</label><input id="f-title" name="title" required maxlength="200" value="${base.title}" placeholder="z. B. Hochzeit Müller, Schloss Burgau"></div>
-    <div><label for="f-type">Art der Veranstaltung</label><select id="f-type" name="type">${TYPES.filter(t => typeMine(t) || t === base.type).map(t => html`<option ${t === base.type ? 'selected' : ''}>${t}</option>`)}</select></div>
+    <div><label for="f-type">Art der Veranstaltung</label><select id="f-type" name="type" data-change="of-type">${TYPES.filter(t => typeMine(t) || t === base.type).map(t => html`<option ${t === base.type ? 'selected' : ''}>${t}</option>`)}</select></div>
+    ${scopeField(base)}
     <div><label for="f-prio">Priorität</label><select id="f-prio" name="priority">${PRIO.map(t => html`<option ${t === base.priority ? 'selected' : ''}>${t}</option>`)}</select></div>
     <div><label for="f-start">Start</label><input id="f-start" name="start" type="date" value="${base.start}"></div>
     <div><label for="f-end">Geplantes Ende</label><input id="f-end" name="end" type="date" value="${base.end}"></div>
@@ -2000,7 +2007,7 @@ async function orderForm(o, preset = {}) {
     const existing = state.customers.find(c => c.name.toLowerCase() === name.toLowerCase());
     if (existing) cid = existing.id; else { const c = newCustomer({ name }); state.customers.push(c); cid = c.id; audit('Kunde angelegt'); }
   }
-  const data = { customerId: cid, title: S(r.title).trim(), type: E(r.type, TYPES, 'Sonstiges'), priority: E(r.priority, PRIO, 'Normal'), status: E(r.status, STATUS, 'Aktiv'), address: S(r.address, 300).trim(), start: D(r.start), end: D(r.end), description: S(r.description, LIMITS.long), value: N(r.value), km: kmOf(r.km), updatedAt: nowISO() };
+  const data = { customerId: cid, title: S(r.title).trim(), type: E(r.type, TYPES, 'Sonstiges'), priority: E(r.priority, PRIO, 'Normal'), status: E(r.status, STATUS, 'Aktiv'), address: S(r.address, 300).trim(), start: D(r.start), end: D(r.end), description: S(r.description, LIMITS.long), value: N(r.value), km: kmOf(r.km), ...scopeData(r, o), updatedAt: nowISO() };
   if (isNew) {
     const no = { id: uid(), number: nextNumber(), checklist: null, createdAt: nowISO(), ...data };
     Object.assign(no, sanOrderExtras(no)); state.orders.push(no); audit('Auftrag angelegt', no.number); persist(); toast(`Auftrag ${no.number} angelegt.`); go('#/order/' + no.id);
@@ -2798,15 +2805,16 @@ ROUTES.order = arg => {
   const [id, tab = ''] = String(arg).split('/');
   const o = ord(id);
   if (!o) return html`${pageHead('Auftrag nicht gefunden')}${empty('Dieser Auftrag existiert nicht (mehr).', '', html`<a class="btn" href="#/orders">Zu den Aufträgen</a>`)}`;
-  const c = cust(o.customerId), T = OTABS.some(t => t[0] === tab) && tabAllowed(tab) ? tab : '';
+  const c = cust(o.customerId);
   const counts = { aufmass: o.rooms.length, angebot: o.offer ? 1 : 0, material: o.materials.length, zeiten: state.time.filter(t => t.orderId === o.id).length, tagebuch: o.diary.length, abnahme: o.defects.filter(d => !d.done).length, fotos: state.photos.filter(p => p.orderId === o.id).length, rechnung: o.invoices.filter(i => i.status === 'Gestellt' && i.kind !== 'Stornorechnung').length };
   for (const [k, f] of Object.entries(OTAB_COUNT)) counts[k] = f(o);
+  const T = OTABS.some(t => t[0] === tab) && tabAllowed(tab) && orderTabOn(o, tab, counts[tab]) ? tab : '';
   const body = { '': orderOverview, aufmass: aufmassTpl, angebot: angebotTpl, material: materialTpl, zeiten: zeitenTpl, tagebuch: tagebuchTpl, abnahme: abnahmeTpl, rechnung: rechnungTpl, fotos: oo => html`<section class="card">${photosTpl(oo)}</section>`, ...OTAB_VIEW }[T](o);
   return html`<a class="back" href="#/orders">${icon('back')} Aufträge</a>
   <div class="topline"><div><div class="eyebrow">${o.number} · ${o.type}</div><h1>${o.title}</h1><p class="sub">${c ? html`<a href="#/customer/${c.id}">${c.name}</a>` : o.cName || 'Kein Kunde'} · ${badge(o.status)} ${prioBadge(o.priority)}${o.acceptance ? html` <span class="badge ok">übergeben ${fmtD(o.acceptance.date)}</span>` : ''}</p></div>
   <div class="actions"><label class="sr-only" for="ost">Status ändern</label><select id="ost" data-change="order-status" data-id="${o.id}">${STATUS.map(s => html`<option ${s === o.status ? 'selected' : ''}>${s}</option>`)}</select>
   ${isWorker() ? '' : html`<button class="btn" data-act="order-edit" data-id="${o.id}">${icon('edit')} Bearbeiten</button><button class="btn" data-act="appt-send" data-order="${o.id}" title="${o.confirmedAt ? 'Termin gesendet am ' + fmtDT(o.confirmedAt) : 'Termin an Kunden senden'}">${icon('calendar')} Termin senden${o.confirmedAt ? ' ✓' : ''}</button>`}<button class="btn" data-act="order-print" data-id="${o.id}">${icon('printer')} Auftragsbericht</button>${isWorker() ? '' : html`<button class="btn ghost" data-act="order-del" data-id="${o.id}" aria-label="Auftrag löschen" title="Auftrag löschen">${icon('trash')}</button>`}</div></div>
-  <nav class="otabs" aria-label="Bereiche des Auftrags">${OTABS.filter(t => tabAllowed(t[0])).map(([k, l]) => html`<a href="#/order/${o.id}${k ? '/' + k : ''}" class="${k === T ? 'active' : ''}" ${k === T ? raw('aria-current="page"') : ''}>${l}${counts[k] ? html` <span class="count">${counts[k]}</span>` : ''}</a>`)}</nav>
+  <nav class="otabs" aria-label="Bereiche des Auftrags">${OTABS.filter(t => tabAllowed(t[0]) && orderTabOn(o, t[0], counts[t[0]])).map(([k, l]) => html`<a href="#/order/${o.id}${k ? '/' + k : ''}" class="${k === T ? 'active' : ''}" ${k === T ? raw('aria-current="page"') : ''}>${l}${counts[k] ? html` <span class="count">${counts[k]}</span>` : ''}</a>`)}${isWorker() ? '' : html`<button class="otab-cfg" data-act="order-tabs" data-id="${o.id}" title="Welche Reiter braucht dieser Auftrag?" aria-label="Reiter anpassen">${icon('sliders')}${scopeOf(o) ? html` <span class="small">${scopeName(scopeOf(o))}</span>` : ''}</button>`}</nav>
   <div id="save-alert"></div><div class="otab-body" data-tab="${T}">${body}</div>`;
 };
 function orderOverview(o) {
@@ -3640,7 +3648,7 @@ function cloudForget() { cloud = null; cdkKey = null; clearTimeout(syncTimer); s
 
 // ---------- Abbildung: lokaler Zustand <-> Server-Datensätze ----------
 const DEVICE_SETTINGS = ['autoLockMin', 'backupDays', 'lastBackupAt'];
-const CORE = ['id', 'number', 'title', 'type', 'status', 'priority', 'address', 'km', 'start', 'end', 'description', 'checklist', 'plannedHours', 'rooms', 'diary', 'defects', 'timesheets', 'apptTime', 'remindedFor', 'confirmedAt', 'event', 'runsheet', 'acts', 'dj', 'pack', 'rig', 'patch', 'createdAt', 'updatedAt'];
+const CORE = ['id', 'number', 'title', 'type', 'status', 'priority', 'address', 'km', 'scope', 'tabs', 'start', 'end', 'description', 'checklist', 'plannedHours', 'rooms', 'diary', 'defects', 'timesheets', 'apptTime', 'remindedFor', 'confirmedAt', 'event', 'runsheet', 'acts', 'dj', 'pack', 'rig', 'patch', 'createdAt', 'updatedAt'];
 const OFFICE = ['customerId', 'value', 'offer', 'materials', 'bought', 'acceptance', 'invoices', 'crew', 'packRates'];
 const KORD = { settings: 0, catalog: 1, customer: 2, order: 3, office: 4, task: 5, time: 6, photo: 7, ask: 8, avail: 9, ledger: 10, gearpub: 11 };
 // Für Mitarbeiter nur lesbar (je nach Recht): nie hochladen, nie als „hier gelöscht“ werten
@@ -9680,6 +9688,50 @@ ACTIONS['geo-km'] = async d => {
     if (!h) { if (note) note.textContent = 'Adresse nicht gefunden – bitte genauer eingeben (Straße, PLZ, Ort).'; return; } ll = h.ll; }
   await geoFill(el, ll);
 };
+
+// ---- 40_scope.js ----
+// ===================== Umfang je Auftrag: welche Reiter man braucht =====================
+// Gleiche Datei in HandwerkerPilot und StagePilot. Vorlagen (z. B. „Nur Vermietung“) blenden nicht benötigte Reiter aus;
+// „Eigene Auswahl“ per Häkchen. Reiter mit vorhandenen Einträgen bleiben immer sichtbar – es geht nichts verloren.
+const SCOPES = APP_ID === 'stagepilot' ? [
+  ['', 'Komplette Veranstaltung', 'alle Reiter'],
+  ['dryhire', 'Nur Vermietung (Dry Hire)', 'Abholung durch den Kunden: Packliste, Angebot, Rechnung, Übergabe', ['pack', 'angebot', 'online', 'abnahme', 'rechnung']],
+  ['delivery', 'Vermietung mit Lieferung / Aufbau', 'zusätzlich Personal, Zeiten und Fotos', ['pack', 'crew', 'angebot', 'online', 'zeiten', 'abnahme', 'rechnung', 'fotos']],
+  ['custom', 'Eigene Auswahl', 'Reiter selbst ankreuzen']
+] : [
+  ['', 'Großer Auftrag', 'alle Reiter'],
+  ['small', 'Kleinauftrag / Reparatur', 'Angebot, Material, Zeiten, Rechnung, Fotos', ['angebot', 'material', 'zeiten', 'rechnung', 'fotos']],
+  ['custom', 'Eigene Auswahl', 'Reiter selbst ankreuzen']
+];
+const SCOPE_KEYS = SCOPES.map(s => s[0]);
+const scopeOf = o => SCOPE_KEYS.includes(o && o.scope) ? o.scope : '';
+const scopeName = k => (SCOPES.find(s => s[0] === k) || SCOPES[0])[1];
+// Reiter (ohne Übersicht), die der Auftrag zeigen soll – null = alle
+const scopeTabs = o => { const k = scopeOf(o); if (!k) return null; if (k === 'custom') return o.tabs || []; return (SCOPES.find(s => s[0] === k) || [])[3] || null; };
+const orderTabOn = (o, k, n) => { if (!k) return true; const t = scopeTabs(o); return !t || t.includes(k) || !!n; };
+ORDER_EXT.push(x => { const keys = OTABS.map(t => t[0]).filter(Boolean); return { scope: SCOPE_KEYS.includes(x.scope) ? x.scope : '', tabs: arr(x.tabs).filter(k => keys.includes(k)) }; });
+// Auswahl im Auftragsformular
+const scopeField = base => html`<div><label for="f-scope">Umfang (welche Reiter)</label><select id="f-scope" name="scope">${SCOPES.map(([k, l]) => html`<option value="${k}" ${k === scopeOf(base) ? 'selected' : ''}>${l}</option>`)}</select></div>`;
+const scopeData = (r, o) => { const k = SCOPE_KEYS.includes(r.scope) ? r.scope : ''; return { scope: k, tabs: k === 'custom' ? ((o && o.tabs && o.tabs.length) ? o.tabs : OTABS.map(t => t[0]).filter(Boolean)) : [] }; };
+// Knopf neben den Reitern: Umfang ändern bzw. Reiter ankreuzen
+ACTIONS['order-tabs'] = async d => {
+  const o = ord(d.id); if (!o || isWorker()) return; const cur = scopeTabs(o);
+  const r = await modal({ title: 'Welche Reiter braucht dieser Auftrag?', submit: 'Speichern', body: html`<p class="small muted">Nicht benötigte Reiter werden ausgeblendet. Reiter mit Einträgen bleiben immer sichtbar.</p>
+    <div class="radio-group">${SCOPES.map(([k, l, t]) => html`<label class="check plain"><input type="radio" name="scope" value="${k}" data-change="scope-pick" ${k === scopeOf(o) ? 'checked' : ''}><span><strong>${l}</strong> – ${t}</span></label>`)}</div>
+    <fieldset class="plain-fs mt" id="scope-tabs"><legend class="label">Reiter</legend><div class="radio-group">${OTABS.filter(t => t[0] && tabAllowed(t[0])).map(([k, l]) => html`<label class="check plain"><input type="checkbox" name="t_${k}" ${!cur || cur.includes(k) ? 'checked' : ''}><span>${l}</span></label>`)}</div></fieldset>` });
+  if (!r) return; const keys = OTABS.map(t => t[0]).filter(k => k && r['t_' + k]);
+  let k = SCOPE_KEYS.includes(r.scope) ? r.scope : '';
+  // Häkchen weichen von der Vorlage ab → eigene Auswahl
+  const pre = k && k !== 'custom' ? SCOPES.find(s => s[0] === k)[3] : null, all = OTABS.map(t => t[0]).filter(x => x && tabAllowed(x));
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  if (!k && !same(keys, all)) k = 'custom'; else if (pre && !same(keys, pre.filter(x => tabAllowed(x)))) k = 'custom';
+  o.scope = k; o.tabs = k === 'custom' ? keys : []; o.updatedAt = nowISO();
+  audit('Reiter angepasst', `${o.number}: ${scopeName(k)}`); persist(); rerender(); toast(`Umfang: ${scopeName(k)}.`);
+};
+CHANGES['scope-pick'] = el => { const k = el.value, s = SCOPES.find(x => x[0] === k); if (k === 'custom') return;
+  el.form.querySelectorAll('#scope-tabs input[type=checkbox]').forEach(c => { c.checked = !s[3] || s[3].includes(c.name.slice(2)); }); };
+// Art „Vermietung (ohne Personal)“ gewählt → Umfang „Nur Vermietung“ vorschlagen (solange noch nichts gewählt ist)
+CHANGES['of-type'] = el => { const s = $('#f-scope'); if (s && !s.value && /^Vermietung/.test(el.value) && SCOPE_KEYS.includes('dryhire')) s.value = 'dryhire'; };
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
