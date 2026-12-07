@@ -1,5 +1,5 @@
 // StagePilot Service Worker – Offline-Betrieb. Speichert nur die App-Dateien, keine Nutzerdaten.
-const CACHE = 'stagepilot-1.0.6';
+const CACHE = 'stagepilot-1.0.7';
 const OCR_CACHE = 'stagepilot-ocr-1'; // Texterkennung: wird beim ersten Einlesen gespeichert und bleibt über Updates erhalten
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
@@ -12,7 +12,10 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   const u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('/version.json')) return;
+  // Nur die App selbst; andere Seiten unter derselben Adresse (z. B. gast.html) laufen am Service Worker vorbei.
+  const scope = new URL(self.registration.scope).pathname;
   if (r.mode === 'navigate') {
+    if (u.pathname !== scope && u.pathname !== scope + 'index.html') return;
     // Online: immer die neueste Version laden (und für offline merken). Offline: gespeicherte Version.
     e.respondWith(fetch(r.url, { cache: 'no-store', credentials: 'same-origin' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }

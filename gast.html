@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S9+T+Zju0SWxWsBZDh9ZgU+sMZqu20g2La/5o2kpNVY='; style-src 'sha256-lFOCwP3lG4srHmpBPPdtmv9QPWqixORAd7p7H2xKMAo='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>StagePilot</title>
+<style>:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--muted:#5d6676;--line:#dde1e8;--acc:#2f5bd3;--ok:#1d7a46;--err:#b42318;--warn:#9a6700;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+.top{display:flex;gap:14px;align-items:center;margin:8px 0 16px}
+.logo{max-width:96px;max-height:64px;object-fit:contain}
+.co{font-weight:600;color:var(--muted)}
+h1{font-size:1.5rem;margin:.1rem 0;line-height:1.25}
+h2{font-size:1.15rem;margin:0 0 .6rem}
+h3{font-size:1.05rem;margin:1rem 0 .5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.muted{color:var(--muted)}.small{font-size:.88rem}.pre{white-space:pre-wrap}.nowrap{white-space:nowrap}.r{text-align:right}
+.field{display:block;margin:0 0 12px}.field>span{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #c5cbd6;border-radius:10px;background:#fff;color:inherit;min-height:44px}
+input:focus,textarea:focus,select:focus,.btn:focus-visible,a:focus-visible{outline:3px solid #9db4f0;outline-offset:1px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid #c5cbd6;background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.big{width:100%;padding:18px;font-size:1.1rem;margin:6px 0}
+.btn:disabled{opacity:.55;cursor:wait}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-size:.9rem;padding:6px 0;cursor:pointer;text-decoration:underline;min-height:0}
+.note{padding:10px 12px;border-radius:10px;margin:10px 0 0;background:#eef4ff}.note.ok{background:#e7f6ec;color:var(--ok)}.note.err{background:#fdecea;color:var(--err)}.note.warn{background:#fff6e0;color:var(--warn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.items td,.items th{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}.items th{font-size:.85rem;color:var(--muted)}.items .r{text-align:right;white-space:nowrap}
+.sums{margin:10px 0 0 auto;max-width:360px}.sums td{padding:4px 6px}.sums .total td{font-weight:700;font-size:1.08rem;border-top:2px solid var(--ink)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.accept{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+canvas.sig{display:block;width:100%;height:170px;border:1px dashed #98a2b3;border-radius:10px;background:#fcfcfd;touch-action:none}
+.wishes{list-style:none;padding:0;margin:0}.wishes li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.w-main{flex:1;min-width:0;overflow-wrap:anywhere}
+.vote{font:inherit;font-weight:700;min-width:64px;min-height:44px;border-radius:22px;border:1px solid #f3b4c4;background:#fff;color:#c01f4f;cursor:pointer}.vote.on{background:#c01f4f;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.qrs{display:flex;gap:16px;flex-wrap:wrap}.qrs figure{margin:0;text-align:center;width:180px}svg.qr{width:100%;height:auto;display:block}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.foot{font-size:.8rem;color:var(--muted);margin:22px 0 40px}.foot a{color:inherit}
+body.embed{background:transparent}body.embed .top,body.embed .foot{display:none}
+body.show{background:#000;color:#fff;overflow:hidden}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.slide{max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .4s}.slide.in{opacity:1}
+.cap{position:absolute;left:24px;bottom:20px;font-size:1.6rem;text-shadow:0 1px 6px #000}
+.show-qr{position:absolute;right:20px;bottom:20px;width:170px;background:#fff;color:#000;border-radius:12px;padding:8px;text-align:center;font-size:.85rem;font-weight:600}
+.stage .hint{position:absolute;top:12px;left:0;right:0;text-align:center;opacity:.45;font-size:.85rem}
+@media print{body{background:#fff}.noprint,.foot,.card:not(:first-of-type){display:none!important}.card{border:0;box-shadow:none;padding:0}main{max-width:none}}
+</style>
+</head>
+<body>
+<main id="app"><section class="card"><p>Wird geladen …</p><noscript>Bitte JavaScript einschalten.</noscript></section></main>
+<script>// ===================== QR-Code-Erzeugung (ohne fremde Bibliothek) =====================
+// Byte-Modus, Fehlerkorrektur M, Versionen 1–25 (bis ca. 1000 Zeichen). Verfahren nach ISO/IEC 18004.
+// Gleiche Datei in HandwerkerPilot, StagePilot und der Gast-Seite (gast/). Ergebnis: SVG-Text (nur eigene, feste Inhalte).
+const QR = (() => {
+  const ECC_LEN = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28];
+  const BLOCKS = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21];
+  const rawModules = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC_LEN[v] * BLOCKS[v];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; };
+  function divisor(deg) { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1; for (let i = 0; i < deg; i++) { for (let j = 0; j < deg; j++) { r[j] = mul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+  function remainder(data, div) { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; }
+  const alignPos = (v, size) => { if (v === 1) return []; const n = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, r = [6]; for (let p = size - 7; r.length < n; p -= step) r.splice(1, 0, p); return r; };
+
+  function encode(text) {
+    const bytes = [...new TextEncoder().encode(String(text))];
+    let ver = 1; for (; ver <= 25; ver++) { const cc = ver < 10 ? 8 : 16; if (4 + cc + bytes.length * 8 <= dataCodewords(ver) * 8) break; }
+    if (ver > 25) throw new Error('Text zu lang für einen QR-Code.');
+    // Bitfolge
+    const bits = []; const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const cap = dataCodewords(ver) * 8; put(0, Math.min(4, cap - bits.length)); while (bits.length % 8) bits.push(0);
+    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+    for (let p = 0xEC; data.length < cap / 8; p ^= 0xEC ^ 0x11) data.push(p);
+    // Fehlerkorrektur und Verschachtelung
+    const nb = BLOCKS[ver], el = ECC_LEN[ver], raw = Math.floor(rawModules(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = divisor(el), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const d = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += d.length; const e = remainder(d, div); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+    const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) all.push(b[i]); });
+    // Raster
+    const size = ver * 4 + 17, mod = [...Array(size)].map(() => new Array(size).fill(false)), fn = [...Array(size)].map(() => new Array(size).fill(false));
+    const set = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const ap = alignPos(ver, size);
+    ap.forEach((a, i) => ap.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === ap.length - 1) || (i === ap.length - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+    const formatBits = mask => { const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i)); for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i)); set(8, size - 8, true); };
+    formatBits(0);
+    if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = (ver << 12) | r; for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bit); set(c, a, bit); } }
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v; if (!fn[y][x] && i < all.length * 8) { mod[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; } } }
+    // Maske mit der geringsten Strafpunktzahl wählen
+    const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const apply = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0; const line = get => { let run = 1, s = ''; for (let k = 0; k < size; k++) { const v = get(k); s += v ? '1' : '0'; if (k && v === get(k - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } p += 40 * ((s.match(/(?=1011101(0000|$))|(?=(0000|^)1011101)/g) || []).length); };
+      for (let y = 0; y < size; y++) { line(x => mod[y][x]); line(x => mod[x][y]); for (let x = 0; x < size; x++) { if (mod[y][x]) dark++; if (x < size - 1 && y < size - 1 && mod[y][x] === mod[y][x + 1] && mod[y][x] === mod[y + 1][x] && mod[y][x] === mod[y + 1][x + 1]) p += 3; } }
+      return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++) { apply(m); formatBits(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } apply(m); }
+    apply(best); formatBits(best);
+    return mod;
+  }
+  // SVG mit 4 Modulen Ruhezone; skaliert über CSS (Klasse „qr“)
+  function svg(text, label = 'QR-Code') {
+    const m = encode(text), n = m.length + 8; let d = '';
+    m.forEach((row, y) => row.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; }));
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    return `<svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${esc(label)}"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return { encode, svg };
+})();
+
+// ===================== Gast-Seite: Links für Kunden und Gäste (ohne Konto) =====================
+// Gleiche Datei in HandwerkerPilot und StagePilot. Wird von build-gast.js zu gast.html gebaut.
+// Link: gast.html#<Link-Nr. 22 Zeichen><Schlüssel 22 Zeichen>[.s]  – der Teil hinter # verlässt den Browser nie.
+// Inhalte und Einsendungen sind mit dem Schlüssel aus dem Link verschlüsselt (AES-GCM); der Server sieht nur Chiffrate.
+'use strict';
+const CFG = { url: "https://whvisvecfcaicujadtkn.supabase.co", key: "sb_publishable_UVpvczbAeJPcSj2SJ80UuQ_hajQIFJa", app: "StagePilot" };
+const enc = new TextEncoder(), dec = new TextDecoder();
+const $ = s => document.querySelector(s);
+const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const unb64u = s => unb64(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4));
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+const uuidOf = b => { const h = hex(b); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
+
+// ---------- DOM ----------
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(9)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+const svgNode = text => { const t = document.createElement('template'); t.innerHTML = QR.svg(text, 'QR-Code zu dieser Seite'); return t.content.firstChild; }; // eigener, fester SVG-Text
+function msg(box, text, kind = 'ok') { box.replaceChildren(h('p', { class: 'note ' + kind, role: kind === 'err' ? 'alert' : 'status', text })); }
+const fmtDate = d => d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+const fmtTs = d => new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+// ---------- Server ----------
+async function rpc(fn, args) {
+  let r;
+  try { r = await fetch(`${CFG.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); }
+  catch { throw new Error('Keine Verbindung. Bitte Internet prüfen und erneut versuchen.'); }
+  const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch { d = t; }
+  if (!r.ok) throw new Error(d && d.code === 'P0001' && d.message ? d.message : `Serverfehler (${r.status}). Bitte später erneut versuchen.`);
+  return d;
+}
+
+// ---------- Schlüssel & Verschlüsselung ----------
+let KEY = null, ID = '', SHOW = false, DATA = null, SHARE = null;
+async function seal(obj, aad) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(aad) }, KEY, enc.encode(JSON.stringify(obj))));
+  return { v: 1, iv: b64(iv), ct: b64(ct) };
+}
+async function unseal(c, aad) { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(c.iv), additionalData: enc.encode(aad) }, KEY, unb64(c.ct)))); }
+const post = async (kind, obj) => rpc('share_post', { p_id: ID, p_kind: kind, p_data: await seal(obj, `post|${ID}|${kind}`) });
+const linkUrl = (show = false) => location.href.split('#')[0] + '#' + location.hash.slice(1).replace(/\.s$/, '') + (show ? '.s' : '');
+
+// Merkt sich je Link, was dieser Browser schon gesendet hat (nur lokal)
+const memKey = () => 'gast:' + ID;
+const mem = () => { try { return JSON.parse(localStorage.getItem(memKey())) || {}; } catch { return {}; } };
+const remember = patch => { try { localStorage.setItem(memKey(), JSON.stringify({ ...mem(), ...patch })); } catch { /* privater Modus */ } };
+
+// ---------- Bilder & Dateien ----------
+async function shrink(file, max = 1600, q = 0.82) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * s), hh = Math.round(bmp.height * s);
+  const c = document.createElement('canvas'); c.width = w; c.height = hh; c.getContext('2d').drawImage(bmp, 0, 0, w, hh); bmp.close && bmp.close();
+  return { data: c.toDataURL('image/jpeg', q), w, h: hh };
+}
+const readUrl = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('Datei konnte nicht gelesen werden.')); r.readAsDataURL(file); });
+
+// ---------- Unterschrift ----------
+function signPad() {
+  const c = h('canvas', { class: 'sig', 'aria-label': 'Unterschriftenfeld: mit Finger oder Maus unterschreiben' }); let ink = false, last = null;
+  const fit = () => { const r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1; c.width = Math.max(1, r.width * k); c.height = Math.max(1, r.height * k); const g = c.getContext('2d'); g.scale(k, k); g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#111'; ink = false; };
+  const pt = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); last = pt(e); e.preventDefault(); });
+  c.addEventListener('pointermove', e => { if (!last) return; const p = pt(e), g = c.getContext('2d'); g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke(); last = p; ink = true; e.preventDefault(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => c.addEventListener(t, () => { last = null; }));
+  requestAnimationFrame(fit);
+  return { el: c, clear: fit, empty: () => !ink, png: () => c.toDataURL('image/png') };
+}
+
+// ---------- Bausteine ----------
+const card = (title, ...kids) => h('section', { class: 'card' }, title ? h('h2', { text: title }) : null, ...kids);
+const field = (label, input) => h('label', { class: 'field' }, h('span', { text: label }), input);
+const btn = (text, onclick, cls = '') => h('button', { type: 'button', class: 'btn ' + cls, onclick, text });
+
+function header() {
+  const co = DATA.co || {};
+  return h('header', { class: 'top' }, co.logo && /^data:image\/(png|jpeg|webp);base64,/.test(co.logo) ? h('img', { class: 'logo', src: co.logo, alt: '' }) : null,
+    h('div', {}, h('div', { class: 'co', text: co.name || '' }), h('h1', { text: DATA.title || '' }), DATA.date ? h('p', { class: 'muted', text: fmtDate(DATA.date) + (DATA.place ? ' · ' + DATA.place : '') }) : null));
+}
+function footer() {
+  const co = DATA.co || {};
+  return h('footer', { class: 'foot' },
+    h('p', {}, 'Verantwortlich: ', [co.name, co.owner, co.street, co.zipCity].filter(Boolean).join(', '), co.email ? ' · ' : '', co.email ? h('a', { href: 'mailto:' + co.email, text: co.email }) : null, co.phone ? ' · ' + co.phone : ''),
+    h('p', {}, 'Ihre Angaben werden Ende-zu-Ende-verschlüsselt übertragen und nur von ', co.name || 'dem Anbieter', ' gelesen. Technischer Dienst: ', CFG.app, ' (Server in der EU). Fotos und Dateien werden spätestens 30 Tage nach Ablauf dieses Links gelöscht.',
+      co.privacy && /^https:\/\//.test(co.privacy) ? [' ', h('a', { href: co.privacy, target: '_blank', rel: 'noopener noreferrer', text: 'Datenschutzerklärung' })] : ''));
+}
+
+// ---------- Angebot ----------
+function offerCard(of) {
+  const answered = SHARE.answered, out = h('div', { 'aria-live': 'polite' });
+  const items = h('table', { class: 'items' }, h('thead', {}, h('tr', {}, ['Pos.', 'Leistung', 'Menge', 'Einzelpreis', 'Gesamt'].map((t, i) => h('th', { class: i > 1 ? 'r' : '', text: t })))),
+    h('tbody', {}, of.items.map(i => h('tr', {}, h('td', { text: i.pos }), h('td', { class: 'pre', text: i.t }), h('td', { class: 'r', text: `${i.q} ${i.u}` }), h('td', { class: 'r', text: i.p }), h('td', { class: 'r', text: i.s })))));
+  const sums = h('table', { class: 'sums' }, of.sums.map(([k, v], n) => h('tr', { class: n === of.sums.length - 1 ? 'total' : '' }, h('td', { text: k }), h('td', { class: 'r', text: v }))));
+  const box = card(`Angebot ${of.number}`, h('p', { class: 'muted', text: `vom ${fmtDate(of.date)}${of.valid ? ' · gültig bis ' + fmtDate(of.valid) : ''}` }),
+    of.intro ? h('p', { class: 'pre', text: of.intro }) : null, h('div', { class: 'scroll' }, items), sums,
+    of.notes ? h('p', { class: 'small pre', text: of.notes }) : null, of.outro ? h('p', { class: 'pre', text: of.outro }) : null,
+    h('div', { class: 'row noprint' }, btn('Drucken / als PDF speichern', () => window.print())), out);
+  if (answered) { msg(out, answered.kind === 'accept' ? `Angenommen am ${fmtTs(answered.at)}. Vielen Dank für Ihren Auftrag!` : `Abgelehnt am ${fmtTs(answered.at)}.`, 'ok'); return box; }
+  if (of.valid && of.valid < new Date().toISOString().slice(0, 10)) { msg(out, 'Dieses Angebot ist abgelaufen. Bitte sprechen Sie uns an.', 'warn'); return box; }
+  const name = h('input', { autocomplete: 'name', maxlength: 120, required: true }), pad = signPad(), ok = h('input', { type: 'checkbox' });
+  const accept = h('div', { class: 'accept noprint' }, h('h3', { text: 'Angebot annehmen' }), field('Ihr Name *', name),
+    h('div', { class: 'field' }, h('span', { text: 'Unterschrift *' }), pad.el, h('button', { type: 'button', class: 'link', onclick: pad.clear, text: 'Unterschrift löschen' })),
+    h('label', { class: 'check' }, ok, ` Ich nehme das Angebot ${of.number} über ${of.sums[of.sums.length - 1][1]} verbindlich an.`), out);
+  const send = async (kind, extra) => {
+    const hash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(JSON.stringify(of)))));
+    await post(kind, { name: name.value.trim().slice(0, 120), hash, number: of.number, ...extra });
+  };
+  accept.append(h('div', { class: 'row' }, btn('Verbindlich annehmen', async e => {
+    try {
+      if (!name.value.trim()) throw new Error('Bitte Ihren Namen eintragen.'); if (pad.empty()) throw new Error('Bitte unterschreiben.'); if (!ok.checked) throw new Error('Bitte das Kästchen „verbindlich annehmen“ anhaken.');
+      e.target.disabled = true; await send('accept', { sig: pad.png() }); accept.replaceChildren(out); msg(out, 'Vielen Dank! Das Angebot ist angenommen. Sie erhalten in Kürze eine Auftragsbestätigung.');
+    } catch (x) { e.target.disabled = false; msg(out, x.message, 'err'); }
+  }, 'primary'), btn('Ablehnen …', async e => {
+    const why = prompt('Schade! Möchten Sie uns kurz sagen, warum? (optional)'); if (why === null) return;
+    try { e.target.disabled = true; await send('decline', { reason: why.slice(0, 1000) }); accept.replaceChildren(out); msg(out, 'Danke für Ihre Rückmeldung. Das Angebot ist als abgelehnt markiert.'); }
+    catch (x) { e.target.disabled = false; msg(out, x.message, 'err'); }
+  })));
+  box.append(accept);
+  return box;
+}
+
+// ---------- Kundenportal ----------
+function portal() {
+  const d = DATA, parts = [];
+  if (d.offer) parts.push(offerCard(d.offer));
+  if (d.info && d.info.length) parts.push(card('Eckdaten', h('dl', { class: 'kv' }, d.info.map(([k, v]) => [h('dt', { text: k }), h('dd', { class: 'pre', text: v })]))));
+  if (d.run && d.run.length) parts.push(card('Ablaufplan', h('div', { class: 'scroll' }, h('table', { class: 'items' }, h('tbody', {}, d.run.map(r => h('tr', {}, h('td', { class: 'nowrap', text: r[0] }), h('td', { text: r[1] }), h('td', { class: 'muted', text: r[2] || '' }))))))));
+  if (d.form && d.form.length) {
+    const out = h('div', { 'aria-live': 'polite' }), saved = mem().form || {};
+    const inputs = d.form.map(f => { const v = saved[f.k] ?? f.v ?? ''; const el = f.t === 'area' ? h('textarea', { rows: 3, maxlength: 4000 }) : h('input', { type: f.t === 'date' ? 'date' : f.t === 'time' ? 'time' : 'text', maxlength: 500 }); el.value = v; el.dataset.k = f.k; return field(f.l, el); });
+    const frm = card(d.formTitle || 'Ihre Angaben', d.formIntro ? h('p', { class: 'muted', text: d.formIntro }) : null, ...inputs, h('div', { class: 'row' }, btn('Angaben senden', async e => {
+      const answers = {}; frm.querySelectorAll('[data-k]').forEach(el => { answers[el.dataset.k] = el.value.slice(0, 4000); });
+      try { e.target.disabled = true; await post('form', { answers }); remember({ form: answers, formAt: new Date().toISOString() }); msg(out, 'Gesendet – vielen Dank! Sie können die Angaben jederzeit ändern und erneut senden.'); }
+      catch (x) { msg(out, x.message, 'err'); } finally { e.target.disabled = false; }
+    }, 'primary')), out);
+    if (mem().formAt) msg(out, `Zuletzt gesendet am ${fmtTs(mem().formAt)}.`, 'info');
+    parts.push(frm);
+  }
+  if (d.playlists) {
+    const out = h('div', { 'aria-live': 'polite' }), url = h('input', { type: 'url', placeholder: 'https://open.spotify.com/playlist/…', maxlength: 500 }), note = h('input', { maxlength: 300, placeholder: 'z. B. „Für den Sektempfang“' });
+    parts.push(card('Playlists & Lieblingssongs', h('p', { class: 'muted', text: 'Teilen Sie Playlists (Spotify, Apple Music, YouTube …) oder einzelne Songs: In der App „Teilen“ → „Link kopieren“ und hier einfügen.' }),
+      field('Link', url), field('Wofür? (optional)', note), h('div', { class: 'row' }, btn('Link senden', async e => {
+        try { const u = url.value.trim(); if (!/^https:\/\/\S+$/.test(u)) throw new Error('Bitte einen Link einfügen, der mit https:// beginnt.'); e.target.disabled = true; await post('wish', { kind: 'playlist', url: u.slice(0, 500), note: note.value.trim().slice(0, 300) }); url.value = ''; note.value = ''; msg(out, 'Danke, der Link ist angekommen. Gern noch weitere senden.'); }
+        catch (x) { msg(out, x.message, 'err'); } finally { e.target.disabled = false; }
+      }, 'primary')), out));
+  }
+  if (d.files) {
+    const out = h('div', { 'aria-live': 'polite' }), inp = h('input', { type: 'file', multiple: true, accept: 'image/*,application/pdf,.pdf' });
+    parts.push(card('Dateien & Fotos senden', h('p', { class: 'muted', text: d.filesHint || 'z. B. Ablaufplan, Fotos, Grundriss, Unterlagen (Bilder werden verkleinert, PDF bis 2 MB).' }), field('Dateien auswählen', inp),
+      h('div', { class: 'row' }, btn('Hochladen', async e => {
+        const files = [...inp.files]; if (!files.length) return msg(out, 'Bitte zuerst Dateien auswählen.', 'err');
+        e.target.disabled = true; let n = 0;
+        try {
+          for (const f of files.slice(0, 10)) {
+            msg(out, `Lade hoch … ${n + 1} von ${Math.min(files.length, 10)}`, 'info');
+            let data;
+            if (/^image\//.test(f.type)) data = (await shrink(f, 2400, 0.85)).data;
+            else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { if (f.size > 2e6) throw new Error(`„${f.name}“ ist größer als 2 MB.`); data = await readUrl(f); }
+            else throw new Error(`„${f.name}“: nur Bilder und PDF.`);
+            await post('file', { name: f.name.slice(0, 120), type: /^image\//.test(f.type) ? 'image/jpeg' : 'application/pdf', data }); n++;
+          }
+          inp.value = ''; msg(out, `${n} Datei(en) gesendet – vielen Dank!`);
+        } catch (x) { msg(out, (n ? `${n} gesendet. ` : '') + x.message, 'err'); } finally { e.target.disabled = false; }
+      }, 'primary')), out));
+  }
+  if (d.message !== false) {
+    const out = h('div', { 'aria-live': 'polite' }), txt = h('textarea', { rows: 3, maxlength: 3000 });
+    parts.push(card('Nachricht an uns', field('Ihre Nachricht', txt), h('div', { class: 'row' }, btn('Senden', async e => {
+      try { if (!txt.value.trim()) throw new Error('Bitte eine Nachricht eingeben.'); e.target.disabled = true; await post('msg', { text: txt.value.trim().slice(0, 3000) }); txt.value = ''; msg(out, 'Danke, Ihre Nachricht ist angekommen.'); }
+      catch (x) { msg(out, x.message, 'err'); } finally { e.target.disabled = false; }
+    }, 'primary')), out));
+  }
+  if (d.guestLinks && d.guestLinks.length) parts.push(card('Für Ihre Gäste', h('p', { class: 'muted', text: 'Zum Ausdrucken für Tischkarten oder Aufsteller – Gäste scannen den Code mit der Handykamera.' }),
+    h('div', { class: 'qrs' }, d.guestLinks.filter(l => /^https:\/\//.test(l.url)).map(l => h('figure', {}, svgNode(l.url), h('figcaption', {}, h('strong', { text: l.title }), h('br'), h('a', { href: l.url, target: '_blank', rel: 'noopener', text: 'Link öffnen' })))))));
+  return parts;
+}
+
+// ---------- Musikwünsche ----------
+function wishes() {
+  const out = h('div', { 'aria-live': 'polite' }), list = h('ol', { class: 'wishes' }), title = h('input', { maxlength: 150, required: true, placeholder: 'z. B. Atemlos durch die Nacht' }), artist = h('input', { maxlength: 150, placeholder: 'z. B. Helene Fischer' }), by = h('input', { maxlength: 60, autocomplete: 'given-name' }), link = h('input', { type: 'url', maxlength: 300, placeholder: 'optional: Spotify-Link' });
+  by.value = mem().by || '';
+  let items = new Map(), votes = new Map(), since = null; const seen = new Set();
+  const mine = () => new Set(mem().votes || []);
+  const draw = () => {
+    const arr = [...items.values()].map(w => ({ ...w, n: 1 + (votes.get(w.id) || 0) })).sort((a, b) => b.n - a.n || b.at.localeCompare(a.at)), my = mine();
+    list.replaceChildren(...(arr.length ? arr.map(w => h('li', {}, h('div', { class: 'w-main' }, h('strong', { text: w.title }), w.artist ? h('span', { class: 'muted', text: ' – ' + w.artist }) : null, w.by ? h('div', { class: 'small muted', text: 'gewünscht von ' + w.by }) : null),
+      h('a', { class: 'small', href: 'https://open.spotify.com/search/' + encodeURIComponent((w.title + ' ' + (w.artist || '')).trim()), target: '_blank', rel: 'noopener noreferrer', text: 'Spotify' }),
+      h('button', { type: 'button', class: 'vote' + (my.has(w.id) ? ' on' : ''), disabled: my.has(w.id), 'aria-label': `${w.title}: ${w.n} Stimmen, auch wünschen`, onclick: async e => { try { e.target.disabled = true; await post('vote', { w: w.id }); remember({ votes: [...mine(), w.id] }); draw(); load(); } catch (x) { msg(out, x.message, 'err'); e.target.disabled = false; } } }, '♥ ', String(w.n)))) : [h('li', { class: 'muted', text: 'Noch keine Wünsche – seien Sie die/der Erste!' })]));
+  };
+  const load = async () => {
+    try {
+      const rows = await rpc('share_list', { p_id: ID, p_since: since }) || [];
+      for (const r of rows) { since = r.created_at; if (seen.has(r.id)) continue; seen.add(r.id); try { const x = await unseal(r.data, `post|${ID}|${r.kind}`); if (r.kind === 'wish' && x.title) items.set(r.id, { id: r.id, title: String(x.title).slice(0, 150), artist: String(x.artist || '').slice(0, 150), by: String(x.by || '').slice(0, 60), at: r.created_at }); else if (r.kind === 'vote' && x.w) votes.set(x.w, (votes.get(x.w) || 0) + 1); } catch { /* fremde Daten ignorieren */ } }
+      if (rows.length >= 1000) return load();
+      draw();
+    } catch { /* offline: später erneut */ }
+  };
+  const form = card(DATA.intro ? '' : 'Ihr Musikwunsch', DATA.intro ? h('p', { class: 'pre', text: DATA.intro }) : null, field('Titel *', title), field('Interpret', artist), field('Ihr Vorname (optional)', by), field('Link (optional)', link),
+    h('div', { class: 'row' }, btn('Wunsch senden', async e => {
+      try {
+        if (!title.value.trim()) throw new Error('Bitte einen Titel eingeben.'); const l = link.value.trim(); if (l && !/^https:\/\/\S+$/.test(l)) throw new Error('Der Link muss mit https:// beginnen.');
+        e.target.disabled = true; await post('wish', { title: title.value.trim().slice(0, 150), artist: artist.value.trim().slice(0, 150), by: by.value.trim().slice(0, 60), link: l.slice(0, 300) });
+        remember({ by: by.value.trim() }); title.value = ''; artist.value = ''; link.value = ''; msg(out, 'Danke! Ihr Wunsch ist angekommen.'); load();
+      } catch (x) { msg(out, x.message, 'err'); } finally { e.target.disabled = false; }
+    }, 'primary')), out);
+  if (!SHARE.open) { form.replaceChildren(h('p', { class: 'note warn', text: 'Musikwünsche sind gerade geschlossen.' })); }
+  load(); setInterval(() => { if (document.visibilityState !== 'hidden') load(); }, 20000);
+  return [form, card('Das wünschen sich die Gäste', h('p', { class: 'small muted', text: 'Mit ♥ einen Wunsch unterstützen – die beliebtesten stehen oben.' }), list)];
+}
+
+// ---------- Fotowand ----------
+function photos() {
+  const out = h('div', { 'aria-live': 'polite' }), inp = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'sr-only', id: 'ph' }), by = h('input', { maxlength: 60, autocomplete: 'given-name' });
+  by.value = mem().by || '';
+  inp.addEventListener('change', async () => {
+    const files = [...inp.files]; if (!files.length) return; let n = 0;
+    try {
+      for (const f of files.slice(0, 20)) { msg(out, `Lade hoch … ${n + 1} von ${Math.min(files.length, 20)}`, 'info'); const im = await shrink(f); await post('photo', { data: im.data, w: im.w, h: im.h, by: by.value.trim().slice(0, 60) }); n++; }
+      remember({ by: by.value.trim(), photos: (mem().photos || 0) + n }); msg(out, `${n} Foto(s) auf der Fotowand – danke!`);
+    } catch (x) { msg(out, (n ? `${n} hochgeladen. ` : '') + x.message, 'err'); } finally { inp.value = ''; }
+  });
+  const box = card(DATA.intro ? '' : 'Fotos teilen', DATA.intro ? h('p', { class: 'pre', text: DATA.intro }) : null, field('Ihr Vorname (optional)', by), inp,
+    h('label', { for: 'ph', class: 'btn primary big', text: '📷 Fotos aufnehmen oder auswählen' }), out,
+    mem().photos ? h('p', { class: 'small muted', text: `Von diesem Handy bisher ${mem().photos} Foto(s).` }) : null);
+  if (!SHARE.open) box.replaceChildren(h('p', { class: 'note warn', text: 'Die Fotowand nimmt gerade keine Fotos an.' }));
+  return [box];
+}
+// Diashow für Beamer/Fernseher: neue Fotos kommen zuerst, dann läuft alles im Kreis. Läuft mit den geladenen Fotos auch ohne Netz weiter.
+function slideshow() {
+  document.body.className = 'show';
+  const img = h('img', { class: 'slide', alt: '' }), cap = h('div', { class: 'cap' }), qr = h('div', { class: 'show-qr' }, svgNode(linkUrl(false)), h('div', { text: 'Fotos teilen: Code scannen' }));
+  const stage = h('div', { class: 'stage', onclick: () => { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } }, img, cap, qr, h('div', { class: 'hint', text: 'Tippen für Vollbild' }));
+  document.body.replaceChildren(stage);
+  const pics = [], fresh = []; let since = null, idx = 0;
+  const load = async () => {
+    try {
+      for (;;) {
+        const rows = await rpc('share_list', { p_id: ID, p_since: since }) || [];
+        for (const r of rows) { since = r.created_at; try { const x = await unseal(r.data, `post|${ID}|photo`); if (/^data:image\/jpeg;base64,/.test(x.data)) { const p = { src: URL.createObjectURL(new Blob([unb64(x.data.split(',')[1])], { type: 'image/jpeg' })), by: String(x.by || '').slice(0, 60) }; pics.push(p); fresh.push(p); if (pics.length > 400) URL.revokeObjectURL(pics.shift().src); } } catch { /* überspringen */ } }
+        if (rows.length < 40) break;
+      }
+    } catch { /* offline */ }
+  };
+  const next = () => {
+    const p = fresh.length ? fresh.shift() : pics.length ? pics[idx++ % pics.length] : null;
+    if (!p) { cap.textContent = 'Noch keine Fotos – scannen Sie den Code und teilen Sie Ihre Bilder!'; return; }
+    img.classList.remove('in'); setTimeout(() => { img.onload = () => img.classList.add('in'); img.src = p.src; cap.textContent = p.by ? '📷 ' + p.by : ''; }, 400);
+  };
+  load().then(next); setInterval(load, 8000); setInterval(next, 7000);
+}
+
+// ---------- Anfrageformular ----------
+function inquiry() {
+  const out = h('div', { 'aria-live': 'polite' }), f = {};
+  const inp = (k, label, attrs = {}) => { f[k] = attrs.rows ? h('textarea', { maxlength: 3000, ...attrs }) : h('input', { maxlength: 200, ...attrs }); return field(label, f[k]); };
+  const consent = h('input', { type: 'checkbox' }), co = DATA.co || {};
+  const types = (DATA.types || []).map(String);
+  f.type = h('select', {}, h('option', { value: '', text: 'bitte wählen' }), types.map(t => h('option', { text: t })));
+  const box = card(DATA.intro ? '' : 'Anfrage', DATA.intro ? h('p', { class: 'pre', text: DATA.intro }) : null,
+    h('div', { class: 'grid' }, inp('name', 'Name *', { autocomplete: 'name', required: true }), inp('email', 'E-Mail *', { type: 'email', autocomplete: 'email', required: true }), inp('phone', 'Telefon', { type: 'tel', autocomplete: 'tel' }),
+      types.length ? field(DATA.typeLabel || 'Art', f.type) : null, inp('date', DATA.dateLabel || 'Wunschtermin', { type: 'date' }), inp('place', DATA.placeLabel || 'Ort', { autocomplete: 'address-level2' }), DATA.guests ? inp('guests', 'Anzahl Gäste', { type: 'number', min: 0, max: 100000, inputmode: 'numeric' }) : null),
+    inp('text', DATA.textLabel || 'Ihre Nachricht', { rows: 4 }),
+    h('label', { class: 'check' }, consent, ` Ich bin einverstanden, dass ${co.name || 'der Anbieter'} meine Angaben zur Bearbeitung meiner Anfrage speichert und mich kontaktiert. Die Einwilligung kann ich jederzeit widerrufen.`),
+    h('div', { class: 'row' }, btn('Anfrage senden', async e => {
+      try {
+        const v = k => (f[k] ? f[k].value.trim() : '');
+        if (!v('name') || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) throw new Error('Bitte Name und eine gültige E-Mail-Adresse angeben.');
+        if (!consent.checked) throw new Error('Bitte der Verarbeitung Ihrer Angaben zustimmen.');
+        e.target.disabled = true;
+        await post('inquiry', { name: v('name').slice(0, 120), email: v('email').slice(0, 200), phone: v('phone').slice(0, 60), type: v('type').slice(0, 100), date: /^\d{4}-\d{2}-\d{2}$/.test(v('date')) ? v('date') : '', place: v('place').slice(0, 200), guests: Math.max(0, Math.min(100000, Math.round(+v('guests') || 0))), text: v('text').slice(0, 3000), consent: true });
+        box.replaceChildren(h('h2', { text: 'Vielen Dank!' }), h('p', { text: `Ihre Anfrage ist bei ${co.name || 'uns'} angekommen. Wir melden uns so bald wie möglich.` }));
+      } catch (x) { msg(out, x.message, 'err'); e.target.disabled = false; }
+    }, 'primary')), out);
+  return [box];
+}
+
+// ---------- Start ----------
+async function start() {
+  const main = $('#app');
+  try {
+    const frag = location.hash.slice(1); SHOW = /\.s$/.test(frag);
+    if (!/^[A-Za-z0-9_-]{44}(\.s)?$/.test(frag)) throw new Error('Dieser Link ist unvollständig. Bitte den ganzen Link öffnen oder den QR-Code erneut scannen.');
+    ID = uuidOf(unb64u(frag.slice(0, 22)));
+    KEY = await crypto.subtle.importKey('raw', unb64u(frag.slice(22, 44)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    SHARE = await rpc('share_get', { p_id: ID });
+    if (!SHARE) throw new Error('Dieser Link ist abgelaufen oder wurde zurückgezogen. Bitte wenden Sie sich an den Absender.');
+    try { DATA = await unseal(SHARE.data, `share|${ID}`); } catch { throw new Error('Dieser Link ist beschädigt. Bitte den ganzen Link öffnen.'); }
+    document.title = [DATA.title, DATA.co && DATA.co.name].filter(Boolean).join(' – ') || CFG.app;
+    if (SHOW && SHARE.kind === 'photos') return slideshow();
+    const body = SHARE.kind === 'portal' ? portal() : SHARE.kind === 'wishes' ? wishes() : SHARE.kind === 'photos' ? photos() : SHARE.kind === 'inquiry' ? inquiry() : [];
+    main.replaceChildren(header(), ...body, footer());
+    document.body.classList.toggle('embed', SHARE.kind === 'inquiry' && window.self !== window.top);
+  } catch (e) { main.replaceChildren(h('section', { class: 'card' }, h('h1', { text: 'Link kann nicht geöffnet werden' }), h('p', { text: e.message }))); }
+}
+window.addEventListener('hashchange', () => location.reload());
+start();
+</script>
+</body>
+</html>

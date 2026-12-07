@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-s52fOv4Cmu55115+9vUySo4HL+vEQ1NpBfMc0tKOiKE='; style-src 'sha256-mQWr6dW3izGC/wB+rmYnkexK3UhfzSKKG0pJ3Ip0nIo='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-yjKa3SN27EqHnT/UN3gzxQwEhAes8fuL4aBpk80MvCE='; style-src 'sha256-wZx++ECQt/gGA/jKIJNV9gwHgkI1HXD0YCGGwGWzkAg='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -698,8 +698,9 @@ img.ph-wait{min-height:90px;background:repeating-linear-gradient(45deg,rgba(255,
 .trade-pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .cat-more>summary{color:var(--muted)}
 .chip-check:has(input:checked){border-color:var(--gold,#a77bff);background:rgba(167,123,255,.12)}
-.gate-mode .choice{cursor:pointer}.gate-mode .choice:has(input:checked){border-color:var(--gold,#a77bff);box-shadow:0 0 0 1px var(--gold,#a77bff) inset;background:rgba(167,123,255,.08)}
-.gate-mode .choice:has(input:focus-visible){outline:2px solid var(--gold,#a77bff);outline-offset:2px}
+.seg-choice.three{grid-template-columns:repeat(3,1fr)}
+.gate-mode .choice,.gate-profile .choice{cursor:pointer}.gate-profile .choice:has(input:checked),.gate-mode .choice:has(input:checked){border-color:var(--gold,#a77bff);box-shadow:0 0 0 1px var(--gold,#a77bff) inset;background:rgba(167,123,255,.08)}
+.gate-profile .choice:has(input:focus-visible),.gate-mode .choice:has(input:focus-visible){outline:2px solid var(--gold,#a77bff);outline-offset:2px}
 /* Mietpark & Packliste */
 table.pack input.qty, .pick-line input.qty { width: 5.2em; min-width: 0; padding: 6px 8px; text-align: right; }
 table.pack tr.grp th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 14px; }
@@ -781,6 +782,25 @@ table.crew-slots input{min-width:0;width:100%}table.crew-slots input.qty{max-wid
 [data-theme=hell] .seg-btn.on.ok{background:#d6f1e3;color:#155c3c}[data-theme=hell] .seg-btn.on.warn{background:#fbecd0;color:#6b4a10}[data-theme=hell] .seg-btn.on.danger{background:#fadcdc;color:#7d1f22}
 .seg-btn:disabled{opacity:.5;cursor:default}
 .muted-card{opacity:.7}
+
+/* Online-Links (31_online.js) */
+.onl-link{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}.onl-main{flex:1;min-width:240px}
+.qr-fig{margin:0;width:150px;text-align:center}svg.qr{width:100%;height:auto;display:block;border-radius:6px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.onl-inbox{border-top:1px solid var(--line,#ddd);margin-top:14px;padding-top:6px}
+.sig-img{max-width:320px;width:100%;background:#fff;border-radius:6px;margin-top:8px}.sig-print{max-width:300px;max-height:120px}
+.msg-in{border-left:3px solid var(--accent,#2f5bd3);padding:4px 10px;margin:8px 0}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:4px 0}
+button.link{background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;text-align:left}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.ph-cell{margin:0;display:flex;flex-direction:column;gap:6px}.ph-cell.off{opacity:.4}.ph-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.15);border-radius:8px;overflow:hidden}.ph-img img{width:100%;height:100%;object-fit:cover}
+.wish-tbl tr.done td{opacity:.5;text-decoration:line-through}.wish-tbl td .btn{margin-right:4px}
+.qr-sheet{display:grid;grid-template-columns:1fr 1fr;gap:12mm}.qr-card{border:1px dashed #999;border-radius:4mm;padding:8mm;text-align:center;break-inside:avoid}.qr-card h1{font-size:20pt;margin:0 0 3mm}.qr-card svg.qr{width:60mm;margin:4mm auto}
+
+/* Buchhaltung (32_books.js) */
+.sum-tbl{width:100%}.sum-tbl td,.sum-tbl th{padding:6px 4px}.sum-tbl .sub th{text-align:left;padding-top:14px;font-size:.95em}.sum-tbl .tot td{font-weight:700;border-top:1px solid var(--line,#ccc)}.sum-tbl .grand td{font-weight:800;font-size:1.1em;border-top:2px solid currentColor}
+tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var(--ok,#1d7a46)}
+.bank-rev{max-height:60vh;overflow:auto}.bank-rev select{min-width:230px;max-width:340px}
 </style>
 </head>
 <body class="gated">
@@ -804,7 +824,7 @@ table.crew-slots input{min-width:0;width:100%}table.crew-slots input.qty{max-wid
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.6', build: '2026-12-06', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.7', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -987,7 +1007,7 @@ function sanitizeState(o) {
   const st = emptyState(), seen = new Set();
   const uniq = id => { let x = ID(id); if (!x || seen.has(x)) x = uid(); seen.add(x); return x; };
   const s = o.settings && typeof o.settings === 'object' ? o.settings : {};
-  st.settings = { company: S(s.company), owner: S(s.owner), street: S(s.street), ...sanZipCity(s), phone: S(s.phone, 50), email: S(s.email, 120), autoLockMin: AUTOLOCK.includes(s.autoLockMin) ? s.autoLockMin : 10, backupDays: [0, 3, 7, 14, 30].includes(s.backupDays) ? s.backupDays : 7, lastBackupAt: s.lastBackupAt ? TS(s.lastBackupAt) : '', featOff: sanFeatOff(s.featOff), datev: sanDatev(s.datev), ...sanSettingsExtras(s) };
+  st.settings = { company: S(s.company), owner: S(s.owner), street: S(s.street), ...sanZipCity(s), phone: S(s.phone, 50), email: S(s.email, 120), autoLockMin: AUTOLOCK.includes(s.autoLockMin) ? s.autoLockMin : 10, backupDays: [0, 3, 7, 14, 30].includes(s.backupDays) ? s.backupDays : 7, lastBackupAt: s.lastBackupAt ? TS(s.lastBackupAt) : '', featOff: sanFeatOff(s.featOff), profile: ['dj', 'technik', 'beides'].includes(s.profile) ? s.profile : '', datev: sanDatev(s.datev), ...sanSettingsExtras(s) };
   st.customers = arr(o.customers).filter(c => c && typeof c === 'object').slice(0, 20000).map(c => ({ id: uniq(c.id), name: S(c.name).trim() || 'Unbenannt', contact: S(c.contact), phone: S(c.phone, 50), email: S(c.email, 120), street: S(c.street, 300), zip: S(c.zip, 10), city: S(c.city), business: c.business === true, vatId: S(c.vatId, 20).replace(/\s+/g, '').toUpperCase(), buyerRef: S(c.buyerRef, 100), notes: S(c.notes, LIMITS.long), createdAt: TS(c.createdAt), updatedAt: TS(c.updatedAt) }));
   const cids = new Set(st.customers.map(c => c.id));
   st.orders = arr(o.orders).filter(x => x && typeof x === 'object').slice(0, 50000).map(x => ({ id: uniq(x.id), number: S(x.number, 30).trim(), customerId: cids.has(x.customerId) ? x.customerId : '', title: S(x.title).trim() || 'Ohne Bezeichnung', type: E(x.type, TYPES, 'Sonstiges'), priority: E(x.priority, PRIO, 'Normal'), status: E(x.status, STATUS, 'Angebot'), address: S(x.address, 300), start: D(x.start), end: D(x.end), description: S(x.description, LIMITS.long), value: N(x.value), checklist: sanChecklist(x.checklist), createdAt: TS(x.createdAt), updatedAt: TS(x.updatedAt), ...sanOrderExtras(x) }));
@@ -1545,7 +1565,7 @@ ROUTES.dashboard = () => {
   const stat = (label, value) => html`<div class="metric static"><span class="metric-label">${label}</span><span class="metric-value">${value}</span></div>`;
   return html`${pageHead(`${greet}${owner ? ', ' + owner : ''}!`, fmtLong(new Date()), newOrderBtn())}
   ${abBanner()}${backupDue() ? html`<div class="alert warn"><p><strong>Backup empfohlen:</strong> ${st.settings.lastBackupAt ? `Die letzte Sicherung ist ${daysSince(st.settings.lastBackupAt)} Tage alt.` : 'Es wurde noch kein Backup erstellt.'} Ihre Daten liegen nur auf diesem Gerät.</p><button class="btn small" data-go="backup">Jetzt sichern</button></div>` : ''}
-  ${accountBanner()}${licLocked() ? '' : licenseBanner()}${demoBanner()}${reminderCard()}${crewDashCard()}${isEmpty ? html`<section class="card"><h2>Willkommen bei StagePilot 👋</h2><p class="muted">In drei Schritten startklar:</p><ol class="steps"><li><a href="#/settings">Betriebsdaten eintragen</a> – erscheinen auf Ausdrucken und Berichten.</li><li><a href="#/customers">Ersten Kunden anlegen</a>.</li><li>Einen Auftrag anlegen und Checkliste, Aufgaben und Fotos zuordnen.</li></ol><p class="small muted">Zu viele Funktionen? Unter <a href="#/settings">Einstellungen</a> gibt es einen <strong>Einfach-Modus</strong> und die Auswahl Ihrer <strong>Bereiche</strong>.</p><div class="row-actions"><button class="btn primary" data-act="customer-new">${icon('plus')} Ersten Kunden anlegen</button><button class="btn ghost" data-act="demo-load">Mit Beispieldaten ausprobieren</button></div></section>` : ''}
+  ${accountBanner()}${licLocked() ? '' : licenseBanner()}${demoBanner()}${reminderCard()}${onlineDashCard()}${crewDashCard()}${isEmpty ? html`<section class="card"><h2>Willkommen bei StagePilot 👋</h2><p class="muted">In drei Schritten startklar:</p><ol class="steps"><li><a href="#/settings">Betriebsdaten eintragen</a> – erscheinen auf Ausdrucken und Berichten.</li><li><a href="#/customers">Ersten Kunden anlegen</a>.</li><li>Einen Auftrag anlegen und Checkliste, Aufgaben und Fotos zuordnen.</li></ol><p class="small muted">Zu viele Funktionen? Unter <a href="#/settings">Einstellungen</a> gibt es einen <strong>Einfach-Modus</strong> und die Auswahl Ihrer <strong>Bereiche</strong>.</p><div class="row-actions"><button class="btn primary" data-act="customer-new">${icon('plus')} Ersten Kunden anlegen</button><button class="btn ghost" data-act="demo-load">Mit Beispieldaten ausprobieren</button></div></section>` : ''}
   <div class="metrics">${metric('Aktive Einsätze', active.length, 'sites', false, 'Einsätze ansehen')}${metric('Offene Angebote / pausiert', planned.length, 'orders', false, 'Aufträge ansehen')}${metric('Offene Aufgaben', open.length, 'tasks', false, 'Aufgaben ansehen')}${metric('Überfällige Aufgaben', over.length, 'tasks', over.length > 0, 'Jetzt prüfen')}</div>
   <div class="metrics">${isWorker() ? stat('Kunden', st.customers.length) : metric('Kunden', st.customers.length, 'customers', false, 'Kunden ansehen')}${metric('Offene Checklisten', cls.length, 'checklists', false, 'Checklisten ansehen')}${metric('Termine nächste 7 Tage', events.length, 'plan', false, 'Wochenplan ansehen')}${metric('Abgeschlossene Aufträge', done.length, 'orders', false, 'Erledigte ansehen', 'Erledigt')}</div>
   ${dashExtras()}
@@ -1708,7 +1728,7 @@ ROUTES.backup = () => {
 ROUTES.settings = () => {
   const s = state.settings;
   return html`${pageHead('Einstellungen', 'Betriebsdaten, Sicherheit und Speicher.')}
-  ${cloudCard()}${tradesCard()}${featuresCard()}${themeCard()}${installCard()}
+  ${cloudCard()}${onlineSettingsCard()}${tradesCard()}${featuresCard()}${themeCard()}${installCard()}
   <div class="grid2">
   <section class="card"><h2>Betriebsdaten</h2><p class="muted small">Erscheinen im Kopf von Ausdrucken und Auftragsberichten.</p>
     <div class="logo-box">${s.logo ? html`<img class="logo-prev" src="${s.logo}" alt="Ihr Firmenlogo">` : html`<div class="logo-prev empty">Kein Logo</div>`}<div><strong>Firmenlogo</strong><p class="muted small">Erscheint auf Angeboten, Rechnungen, Berichten und allen Ausdrucken${s.logoInApp ? ' sowie oben in der App' : ''}. PNG oder JPG, am besten mit transparentem oder weißem Hintergrund.</p>
@@ -1746,7 +1766,7 @@ ROUTES.info = () => {
     <li>Entfernung von Standort-/EXIF-Daten aus Fotos</li><li>Vollständiges Löschen einzelner Kunden (inkl. aller Aufträge und Fotos) und aller Daten</li>
     <li>Keine Fremdbibliotheken – keine Abhängigkeiten von Drittanbietern (SBOM: nur Eigenentwicklung)</li></ul></section></div>
   <div class="grid2">
-  <section class="card"><h2>Datenschutz</h2>${syncOn() ? html`<p>Dieses Gerät ist mit dem Betrieb <strong>${cloud.cname}</strong> verbunden, der Team-Abgleich ist eingeschaltet. Daten und Fotos werden auf dem Gerät verschlüsselt und nur als Chiffrat an den Server (Supabase, Rechenzentrum in der EU/Irland) übertragen. Der Server kennt E-Mail-Adressen der Konten, Rollen, Zeitstempel und Datensatzgrößen – aber keine Inhalte.</p>` : cloudOn() ? html`<p>Dieses Gerät ist mit dem Konto <strong>${cloud.email}</strong> (Betrieb ${cloud.cname}) verbunden. Der Server (EU/Irland) kennt nur E-Mail-Adresse, Betriebsnamen und Anmeldezeitpunkte. <strong>Ihre Betriebsdaten werden nicht übertragen</strong>, solange der Team-Abgleich aus ist. Keine Cookies, kein Tracking.</p>` : html`<p>Dieses Gerät ist mit keinem Konto verbunden. Alle Daten liegen ausschließlich lokal in diesem Browser. Keine Cookies, kein Tracking.</p>`}<p class="muted">Sie als Betrieb sind für die gespeicherten Kundendaten Verantwortlicher im Sinne der DSGVO. Unterstützende Funktionen: Datenauskunft je Kunde (Art. 15), Löschen je Kunde (Art. 17), Export (Art. 20).</p></section>
+  <section class="card"><h2>Datenschutz</h2>${syncOn() ? html`<p>Dieses Gerät ist mit dem Betrieb <strong>${cloud.cname}</strong> verbunden, der Team-Abgleich ist eingeschaltet. Daten und Fotos werden auf dem Gerät verschlüsselt und nur als Chiffrat an den Server (Supabase, Rechenzentrum in der EU/Irland) übertragen. Der Server kennt E-Mail-Adressen der Konten, Rollen, Zeitstempel und Datensatzgrößen – aber keine Inhalte.</p>` : cloudOn() ? html`<p>Dieses Gerät ist mit dem Konto <strong>${cloud.email}</strong> (Betrieb ${cloud.cname}) verbunden. Der Server (EU/Irland) kennt nur E-Mail-Adresse, Betriebsnamen und Anmeldezeitpunkte. <strong>Ihre Betriebsdaten werden nicht übertragen</strong>, solange der Team-Abgleich aus ist. Keine Cookies, kein Tracking.</p>` : html`<p>Dieses Gerät ist mit keinem Konto verbunden. Alle Daten liegen ausschließlich lokal in diesem Browser. Keine Cookies, kein Tracking.</p>`}<p>Online-Links (Angebot annehmen, Kundenportal, Anfrageformular u. a.): Inhalt und Einsendungen werden mit einem eigenen Schlüssel verschlüsselt, der nur im Link hinter dem # steht. Der Server speichert nur Chiffrate; Fotos und Dateien werden spätestens 30 Tage nach Ablauf eines Links gelöscht. Weisen Sie in Ihrer Datenschutzerklärung darauf hin und hinterlegen Sie deren Adresse unter Einstellungen → Anfrageformular.</p><p class="muted">Sie als Betrieb sind für die gespeicherten Kundendaten Verantwortlicher im Sinne der DSGVO. Unterstützende Funktionen: Datenauskunft je Kunde (Art. 15), Löschen je Kunde (Art. 17), Export (Art. 20).</p></section>
   <section class="card"><h2>Bekannte Einschränkungen</h2><ul><li>Team-Betrieb: Werden Daten gleichzeitig offline auf mehreren Geräten geändert, werden Listen zusammengeführt, bei einzelnen Feldern gilt die zuletzt übertragene Änderung.</li><li>Team-Betrieb: Entfernte Teammitglieder behalten Daten, die bereits auf ihren Geräten gespeichert waren; der Betriebsschlüssel wird in dieser Version nicht gewechselt.</li><li>Ein vergessenes Passwort setzt der Chef mit seinem Wiederherstellungsschlüssel zurück, Büro und Mitarbeiter mit einem Link vom Chef. Den Wiederherstellungsschlüssel unbedingt aufbewahren.</li><li>Bei Nutzung als lokal geöffnete Datei sind keine automatischen Updates möglich – neue Versionen müssen manuell geöffnet werden.</li><li>Wird der Browser-Speicher gelöscht („Browserdaten löschen“), sind die Daten ohne Backup verloren.</li><li>Keine Buchhaltung: Rechnungen und DATEV-Export ersetzen keine Finanzbuchhaltung; die Aufbewahrung nach GoBD (z. B. durch Ihren Steuerberater) bleibt Ihre Aufgabe.</li><li>Die Zeiterfassung ist eine Arbeitshilfe; Preise und Materialwerte im Katalog sind Beispielwerte.</li></ul></section></div>
   ${APP.stage ? html`<div class="alert warn"><p><strong>${APP.stage}:</strong> Diese Version dient der Erprobung und ist noch nicht für den Produktivbetrieb freigegeben. Sie erfüllt noch nicht alle Anforderungen der EU-Verordnung über Cyberresilienz (CRA).</p></div>` : ''}`;
 };
@@ -2531,7 +2551,7 @@ const tradeOf = o => TYPE_TRADE[o.type] || 'Allgemein';
 
 // ---------- Validierung der neuen Daten ----------
 function sanSettingsExtras(s) {
-  return { vatRate: [0, 7, 19].includes(s.vatRate) ? s.vatRate : 19, smallBusiness: s.smallBusiness === true, offerValidDays: [14, 30, 60, 90].includes(s.offerValidDays) ? s.offerValidDays : 30, followUpDays: [0, 7, 10, 14, 21].includes(s.followUpDays) ? s.followUpDays : 10, warrantyYears: [2, 4, 5].includes(s.warrantyYears) ? s.warrantyYears : 5, vobRule: s.vobRule !== false, offerIntro: typeof s.offerIntro === 'string' ? S(s.offerIntro, 2000) : DEFAULT_INTRO, offerOutro: typeof s.offerOutro === 'string' ? S(s.offerOutro, 2000) : DEFAULT_OUTRO, bank: S(s.bank, 300), taxId: S(s.taxId, 60), ...sanInvoiceSettings(s), logo: typeof s.logo === 'string' && s.logo.length < 400000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s.logo) ? s.logo : '', logoInApp: s.logoInApp !== false, trades: arr(s.trades).filter(t => TRADES.includes(t)) };
+  return { vatRate: [0, 7, 19].includes(s.vatRate) ? s.vatRate : 19, smallBusiness: s.smallBusiness === true, offerValidDays: [14, 30, 60, 90].includes(s.offerValidDays) ? s.offerValidDays : 30, followUpDays: [0, 7, 10, 14, 21].includes(s.followUpDays) ? s.followUpDays : 10, warrantyYears: [2, 4, 5].includes(s.warrantyYears) ? s.warrantyYears : 5, vobRule: s.vobRule !== false, offerIntro: typeof s.offerIntro === 'string' ? S(s.offerIntro, 2000) : DEFAULT_INTRO, offerOutro: typeof s.offerOutro === 'string' ? S(s.offerOutro, 2000) : DEFAULT_OUTRO, bank: S(s.bank, 300), taxId: S(s.taxId, 60), ...sanInvoiceSettings(s), logo: typeof s.logo === 'string' && s.logo.length < 400000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s.logo) ? s.logo : '', logoInApp: s.logoInApp !== false, ...onlineSettingsSan(s), trades: arr(s.trades).filter(t => TRADES.includes(t)) };
 }
 const sanMats = v => arr(v).filter(m => Array.isArray(m) && typeof m[0] === 'string').slice(0, 10).map(m => [S(m[0], 64), num(m[1], 100) || 1]);
 function sanRoom(r) {
@@ -2568,6 +2588,7 @@ function sanTopExtras(o, st) {
     templates: arr(c.templates).filter(t => t && typeof t === 'object').slice(0, 200).map(t => ({ id: ID(t.id) || uid(), title: S(t.title, 100) || 'Vorlage', items: arr(t.items).filter(i => typeof i === 'string').slice(0, 300).map(i => S(i)) })),
     ...Object.assign({}, ...CAT_EXT.map(f => f(c)))
   };
+  st.ledger = ledgerSan(o.ledger);
   st.employees = arr(o.employees).filter(e => e && typeof e === 'object').slice(0, 500).map(e => ({ id: ID(e.id) || uid(), name: S(e.name, 100).trim() || 'Mitarbeiter', active: e.active !== false }));
   const eids = new Set(st.employees.map(e => e.id)), oids = new Set(st.orders.map(x => x.id));
   st.time = arr(o.time).filter(t => t && typeof t === 'object' && eids.has(t.employeeId) && D(t.date)).slice(0, 200000).map(t => ({ id: ID(t.id) || uid(), orderId: oids.has(t.orderId) ? t.orderId : '', employeeId: t.employeeId, date: D(t.date), start: TIME(t.start), end: TIME(t.end), pause: Math.min(600, Math.round(num(t.pause, 600))), hours: num(t.hours, 24), note: S(t.note, 300) }));
@@ -2646,7 +2667,7 @@ function dashExtras() {
 }
 
 // ---------- Auftragsdetail mit Reitern ----------
-const OTABS = [['', 'Übersicht'], ['ablauf', 'Ablauf & Acts'], ['crew', 'Personal'], ['pack', 'Packliste'], ['technik', 'Traversen & Strom'], ['angebot', 'Angebot'], ['zeiten', 'Zeiten'], ['tagebuch', 'Protokoll'], ['abnahme', 'Schäden & Übergabe'], ['rechnung', 'Rechnung'], ['fotos', 'Fotos']];
+const OTABS = [['', 'Übersicht'], ['ablauf', 'Ablauf & Acts'], ['crew', 'Personal'], ['pack', 'Packliste'], ['technik', 'Traversen & Strom'], ['angebot', 'Angebot'], ['online', 'Online'], ['zeiten', 'Zeiten'], ['tagebuch', 'Protokoll'], ['abnahme', 'Schäden & Übergabe'], ['rechnung', 'Rechnung'], ['fotos', 'Fotos']];
 // Weitere Reiter tragen ihre Ansicht und Zählung hier ein (Mietpark, Ablauf, Technik)
 const OTAB_VIEW = {}, OTAB_COUNT = {};
 ROUTES.order = arg => {
@@ -3326,7 +3347,7 @@ const isOffice = () => cloudOn() && !isWorker();
 const isChef = () => myRole() === 'chef';
 const WORKER_HIDDEN = new Set(['offers', 'gear', 'customers', 'customer', 'catalog', 'exports', 'backup', 'invoices']);
 const routeAllowed = name => (!isWorker() || !WORKER_HIDDEN.has(name)) && featRoute(name);
-const tabAllowed = tab => (!isWorker() || !['angebot', 'material', 'rechnung', 'crew'].includes(tab)) && featTab(tab);
+const tabAllowed = tab => (!isWorker() || !['angebot', 'online', 'material', 'rechnung', 'crew'].includes(tab)) && featTab(tab);
 const navItems = () => NAV.filter(n => !n || (routeAllowed(n[0]) && (n[0] !== 'asks' || (cloudOn() && (isWorker() || state.asks.length)))));
 
 class CloudError extends Error { constructor(kind, msg, status, code) { super(msg || kind); this.kind = kind; this.status = status || 0; this.code = code || ''; } }
@@ -3458,7 +3479,7 @@ function cloudForget() { cloud = null; cdkKey = null; clearTimeout(syncTimer); s
 const DEVICE_SETTINGS = ['autoLockMin', 'backupDays', 'lastBackupAt'];
 const CORE = ['id', 'number', 'title', 'type', 'status', 'priority', 'address', 'start', 'end', 'description', 'checklist', 'plannedHours', 'rooms', 'diary', 'defects', 'timesheets', 'apptTime', 'remindedFor', 'confirmedAt', 'event', 'runsheet', 'acts', 'dj', 'pack', 'rig', 'createdAt', 'updatedAt'];
 const OFFICE = ['customerId', 'value', 'offer', 'materials', 'bought', 'acceptance', 'invoices', 'crew'];
-const KORD = { settings: 0, catalog: 1, customer: 2, order: 3, office: 4, task: 5, time: 6, photo: 7, ask: 8, avail: 9 };
+const KORD = { settings: 0, catalog: 1, customer: 2, order: 3, office: 4, task: 5, time: 6, photo: 7, ask: 8, avail: 9, ledger: 10 };
 const PHOTO_META = ['id', 'orderId', 'category', 'note', 'name', 'date', 'size'];
 const pick = (o, keys) => { const r = {}; for (const k of keys) r[k] = o[k] === undefined ? null : o[k]; return r; };
 async function extract() {
@@ -3467,6 +3488,7 @@ async function extract() {
   if (office) {
     put(await rid(':settings'), 'settings', null, null, { settings: pick(state.settings, Object.keys(state.settings).filter(k => !DEVICE_SETTINGS.includes(k))), employees: state.employees, seq: state.seq, offerSeq: state.offerSeq, invoiceSeq: state.invoiceSeq });
     put(await rid(':catalog'), 'catalog', null, null, state.catalog);
+    if (state.ledger) put(await rid(':ledger'), 'ledger', null, null, state.ledger);
     for (const c of state.customers) put(await rid(c.id), 'customer', null, null, c);
   }
   for (const o of state.orders) {
@@ -3501,6 +3523,7 @@ function applyPut(kind, d) {
       syncEmployees(); return true;
     }
     case 'catalog': state.catalog = sanitizeState({ catalog: d }).catalog; return true;
+    case 'ledger': if (!isOffice()) return false; state.ledger = ledgerSan(d); return true;
     case 'customer': { const c = sanitizeState({ customers: [d] }).customers[0]; if (!c) return false; const ex = cust(c.id); if (ex) Object.assign(ex, c); else state.customers.push(c); return true; }
     case 'order': {
       const s = sanitizeState({ orders: [d] }).orders[0]; if (!s) return false;
@@ -3725,7 +3748,7 @@ async function cloudSync(opt = {}) {
     await syncPhotoBlobs();
     cloud.lastOk = nowISO(); cloud.rejected = p.rejected;
     await cloudPersist();
-    setCloud('ok');
+    setCloud('ok'); onlineTick();
     if (res.conflicts) toast(`${res.conflicts} Datensatz/Datensätze wurde(n) gleichzeitig auf mehreren Geräten geändert und zusammengeführt. Bitte kurz prüfen.`, 'info');
     if (p.rejected && opt.manual) toast(`${p.rejected} Änderung(en) durften nicht übertragen werden (fehlende Berechtigung) und bleiben nur auf diesem Gerät.`, 'info');
     if ((res.changed || info.roleChanged || info.membersChanged || info.assignChanged) && !dlg.open && !document.body.classList.contains('printing')) rerender();
@@ -5394,11 +5417,15 @@ setInterval(() => { if (state && !blockSaves) { autoVersionTick(); autoFolderTic
 const FEATURES = [
   { k: 'offers', label: 'Angebote & Leistungskatalog', desc: 'Angebote mit Positionen, Mietpreisen und Nachfassen', routes: ['offers', 'catalog'], tabs: ['angebot'], simple: true },
   { k: 'invoices', label: 'Rechnungen & E-Rechnung', desc: 'Rechnungen, Anzahlungen, Zahlungen, Mahnungen, XRechnung', routes: ['invoices'], tabs: ['rechnung'], simple: true },
+  { k: 'books', label: 'Buchhaltung (EÜR)', desc: 'Ausgaben und Einnahmen, Kontoauszug einlesen (CSV/CAMT), Einnahmen-Überschuss-Rechnung, Umsatzsteuer je Monat', routes: ['books'] },
+  { k: 'online', label: 'Kunden & Gäste online', desc: 'Angebot online annehmen mit Unterschrift, Kundenportal, Musikwünsche und Fotowand per QR-Code, Anfrageformular für die Website', tabs: ['online'], simple: true },
+  { k: 'djtools', label: 'DJ-Werkzeuge', desc: 'Musikwünsche der Gäste und Fotowand per QR-Code, Musik-Fragebogen und Playlists im Kundenportal, DJ & Musikwünsche im Ablauf', simple: true },
   { k: 'gear', label: 'Mietpark & Packlisten', desc: 'Equipment-Bestand, Verfügbarkeit, Packliste, Rücknahme, Prüffristen', routes: ['gear'], tabs: ['pack'], simple: true },
   { k: 'show', label: 'Ablauf, Bands & DJ', desc: 'Zeitplan, Acts mit Technical Rider, Kanalliste, Musikwünsche', routes: ['bands'], tabs: ['ablauf'], simple: true },
   { k: 'rig', label: 'Traversen & Strom', desc: 'Hängepunkte und Lasten, Kettenzüge, Phasenverteilung', tabs: ['technik'] },
   { k: 'photos', label: 'Fotos & Dokumente', desc: 'Fotos von Aufbau, Location und Schäden je Einsatz', routes: ['photos'], tabs: ['fotos'], simple: true },
   { k: 'tasks', label: 'Aufgaben', desc: 'Aufgaben mit Fälligkeit und Erinnerung', routes: ['tasks'], simple: true },
+  { k: 'crew', label: 'Personal anfragen', desc: 'Termine je Veranstaltung, Mitarbeiter anfragen, Zusagen', routes: ['asks'], tabs: ['crew'] },
   { k: 'times', label: 'Zeiterfassung', desc: 'Arbeitszeiten je Mitarbeiter und Einsatz, Stoppuhr', routes: ['times'], tabs: ['zeiten'] },
   { k: 'diary', label: 'Einsatzprotokoll', desc: 'Notizen und Vorkommnisse je Tag', tabs: ['tagebuch'] },
   { k: 'acceptance', label: 'Schäden & Übergabe', desc: 'Schadensliste, Übergabeprotokoll mit Unterschrift', tabs: ['abnahme'] },
@@ -5443,7 +5470,7 @@ function featuresCard() {
   const mode = featMode(), locked = featLocked();
   return html`<section class="card" id="funktionen"><div class="card-head"><h2>${icon('sliders')} Funktionen</h2><span class="badge ${mode === 'simple' ? 'ok' : ''}">${mode === 'all' ? 'Alle Funktionen' : mode === 'simple' ? 'Einfach-Modus' : 'Eigene Auswahl'}</span></div>
     <p class="muted small">Blenden Sie aus, was Sie nicht brauchen. Ausgeschaltete Funktionen verschwinden aus Menü und Aufträgen. Ihre Daten bleiben erhalten und sind nach dem Einschalten wieder da.${cloudOn() ? ' Die Auswahl gilt für den ganzen Betrieb.' : ''}</p>
-    ${locked ? html`<p class="small warn-text">Die Funktionen legt der Chef bzw. das Büro fest.</p>` : html`<div class="seg-choice">
+    ${locked ? html`<p class="small warn-text">Die Funktionen legt der Chef bzw. das Büro fest.</p>` : html`${profileTpl()}<div class="seg-choice">
       <button class="choice ${mode === 'simple' ? 'active' : ''}" data-act="feat-simple" aria-pressed="${mode === 'simple'}"><strong>Einfach-Modus</strong><span>Aufträge, Angebote, Rechnungen, Mietpark mit Packlisten, Ablauf mit Bands &amp; DJ, Fotos und Aufgaben.</span></button>
       <button class="choice ${mode === 'all' ? 'active' : ''}" data-act="feat-all" aria-pressed="${mode === 'all'}"><strong>Alle Funktionen</strong><span>Zusätzlich Traversen &amp; Strom, Zeiterfassung, Protokoll, Übergabe, Checklisten, Wochenplan und mehr.</span></button></div>`}
     <details class="adv" ${mode === 'custom' ? 'open' : ''}><summary>Einzeln ein- und ausschalten</summary>
@@ -5689,15 +5716,34 @@ function applyTrades(st, trades) {
   st.settings.trades = trades;
   const off = tradeFeatOff(trades); if (off.length) st.settings.featOff = [...new Set([...(st.settings.featOff || []), ...off])];
 }
+// ---------- Profil: Was machen Sie? (setzt passende Bereiche und Funktionen; danach einzeln änderbar) ----------
+const PROFILES = {
+  dj: { label: 'DJ', desc: 'Hochzeits-, Event- und Club-DJ: Angebote, Kundenportal, Musik-Fragebogen, Musikwünsche und Fotowand per QR-Code, eigenes Equipment.', trades: ['DJ', 'Ton', 'Licht'], off: ['rig', 'crew', 'times', 'diary', 'checklists', 'sites', 'plan'] },
+  technik: { label: 'Veranstaltungstechnik', desc: 'Ton, Licht, Bühne, Rigging, Verleih: Mietpark, Packlisten, Rider, Traversen & Strom, Personal.', trades: ['Ton', 'Licht', 'Video', 'Rigging', 'Strom', 'Bühne', 'Backline', 'Personal', 'Transport'], off: ['djtools'] },
+  beides: { label: 'Beides', desc: 'DJ mit eigener Technik, Verleih oder Agentur: alle Funktionen.', trades: [], off: [] }
+};
+function applyProfile(st, p, simple) {
+  const pr = PROFILES[p]; if (!pr) return;
+  st.settings.profile = p; st.settings.trades = [...pr.trades];
+  st.settings.featOff = sanFeatOff([...pr.off, ...(simple ? SIMPLE_OFF.filter(k => k !== 'djtools' || p !== 'dj') : [])]);
+}
+const profileTpl = () => { const cur = state.settings.profile; return html`<p class="small"><strong>Was machen Sie?</strong> Setzt passende Bereiche und Funktionen – einzeln können Sie danach alles an- und abwählen.</p><div class="seg-choice three">${Object.entries(PROFILES).map(([k, p]) => html`<button class="choice ${cur === k ? 'active' : ''}" data-act="feat-profile" data-p="${k}" aria-pressed="${cur === k}"><strong>${p.label}</strong><span>${p.desc}</span></button>`)}</div>`; };
+ACTIONS['feat-profile'] = d => {
+  if (featLocked()) throw new Error('Die Funktionen legt der Chef bzw. das Büro für den ganzen Betrieb fest.');
+  applyProfile(state, d.p, false); audit('Profil gewählt', PROFILES[d.p].label); persist(); rerender();
+  toast(`Profil „${PROFILES[d.p].label}“: passende Funktionen sind eingeschaltet. Einzelne Funktionen können Sie unten an- und abwählen.`);
+};
 // Einrichtung: Auswahl aus dem Willkommens-Bildschirm übernehmen
-const gateTradesTpl = () => html`<section class="setup-trades"><h2>1. Ihr Bereich <span class="badge">optional</span></h2><p class="muted small">Wir zeigen Ihnen dann passende Veranstaltungsarten, Leistungen und Checklisten. Mehrfachauswahl möglich.</p>${tradePickTpl()}
-  <h2 class="mt">2. Wie viel soll die App können?</h2><div class="seg-choice gate-mode"><label class="choice"><input type="radio" name="gate-mode" value="simple" class="sr-only"><strong>Einfach-Modus</strong><span>Aufträge, Angebote, Rechnungen, Mietpark mit Packlisten, Ablauf mit Bands &amp; DJ, Fotos und Aufgaben.</span></label><label class="choice"><input type="radio" name="gate-mode" value="all" class="sr-only" checked><strong>Alle Funktionen</strong><span>Zusätzlich Traversen &amp; Strom, Zeiterfassung, Protokoll, Übergabe, Checklisten, Wochenplan und mehr.</span></label></div>
-  <p class="hint">Beides können Sie später unter Einstellungen ändern.</p></section>`;
+const gateTradesTpl = () => html`<section class="setup-trades"><h2>1. Was machen Sie?</h2><div class="seg-choice three gate-profile">${Object.entries(PROFILES).map(([k, p]) => html`<label class="choice"><input type="radio" name="gate-profile" value="${k}" class="sr-only" ${k === 'beides' ? 'checked' : ''}><strong>${p.label}</strong><span>${p.desc}</span></label>`)}</div>
+  <details class="adv"><summary>Bereiche genauer wählen (optional)</summary><p class="muted small">Passende Veranstaltungsarten, Leistungen und Checklisten. Mehrfachauswahl möglich.</p>${tradePickTpl()}</details>
+  <h2 class="mt">2. Wie viel soll die App können?</h2><div class="seg-choice gate-mode"><label class="choice"><input type="radio" name="gate-mode" value="simple" class="sr-only"><strong>Einfach-Modus</strong><span>Nur das Wichtigste für Ihr Profil: Aufträge, Angebote, Rechnungen, Mietpark, Ablauf, Fotos und Aufgaben.</span></label><label class="choice"><input type="radio" name="gate-mode" value="all" class="sr-only" checked><strong>Alle Funktionen meines Profils</strong><span>Dazu je nach Profil Traversen &amp; Strom, Personal, Zeiterfassung, Protokoll, Checklisten und mehr.</span></label></div>
+  <p class="hint">Alles können Sie später unter Einstellungen → Funktionen ändern.</p></section>`;
 const gateMode = () => { const r = document.querySelector('.setup-trades input[name="gate-mode"]:checked'); return r ? r.value : 'all'; };
+const gateProfile = () => { const r = document.querySelector('.setup-trades input[name="gate-profile"]:checked'); return r ? r.value : 'beides'; };
 // Auswahl aus dem Willkommens-Bildschirm auf einen neuen Datenbestand anwenden
 function applyGate(st) {
+  applyProfile(st, gateProfile(), gateMode() === 'simple');
   const tr = pickedTrades(document.querySelector('.setup-trades')); if (tr.length) applyTrades(st, tr);
-  if (gateMode() === 'simple') st.settings.featOff = [...new Set([...(st.settings.featOff || []), ...SIMPLE_OFF])];
 }
 
 function tradesCard() {
@@ -6045,68 +6091,9 @@ CAT_EXT.push(c => ({ gear: arr(c.gear).filter(g => g && typeof g === 'object').s
 
 // ---- 23_inventory.js ----
 // ===================== Inventar: Einzelstücke, Inventarnummern, QR-Etiketten, Scannen, Inventur =====================
-// ---------- QR-Code (Byte-Modus, Fehlerkorrektur M, Version 1–10), ohne fremde Bibliothek ----------
-const QR = (() => {
-  const ECC = [0, [10, 1], [16, 1], [26, 1], [18, 2], [24, 2], [16, 4], [18, 4], [22, 4], [22, 5], [26, 5]];
-  const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
-  const dataCw = v => Math.floor(rawMods(v) / 8) - ECC[v][0] * ECC[v][1];
-  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
-  const divisor = deg => { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1; for (let i = 0; i < deg; i++) { for (let j = 0; j < r.length; j++) { r[j] = mul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; };
-  const remainder = (data, div) => { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; };
-  const alignPos = v => { if (v === 1) return []; const n = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, r = [6]; for (let p = v * 4 + 10; r.length < n; p -= step) r.splice(1, 0, p); return r; };
-  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
-    (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
-  return text => {
-    const bytes = [...new TextEncoder().encode(text)];
-    let v = 1; while (v <= 10 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > dataCw(v) * 8) v++;
-    if (v > 10) throw new Error('Text für QR-Code zu lang');
-    const bits = [], put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
-    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
-    const cap = dataCw(v) * 8; put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
-    for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
-    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => a * 2 + b, 0));
-    const [ecLen, nb] = ECC[v], raw = Math.floor(rawMods(v) / 8), numShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = divisor(ecLen), blocks = [];
-    for (let i = 0, k = 0; i < nb; i++) { const dat = data.slice(k, k + shortLen - ecLen + (i < numShort ? 0 : 1)); k += dat.length; const ec = remainder(dat, div); if (i < numShort) dat.push(0); blocks.push(dat.concat(ec)); }
-    const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - ecLen || j >= numShort) all.push(b[i]); });
-    const size = v * 4 + 17, M = [...Array(size)].map(() => Array(size).fill(false)), F = [...Array(size)].map(() => Array(size).fill(false));
-    const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
-    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
-    const finder = (x, y) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy; if (xx >= 0 && xx < size && yy >= 0 && yy < size) set(xx, yy, d !== 2 && d !== 4); } };
-    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
-    const al = alignPos(v), last = al.length - 1;
-    al.forEach((a, i) => al.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
-    const format = mask => {
-      const d = (0 << 3) | mask; let rem = d; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
-      const b = ((d << 10) | rem) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
-      for (let i = 0; i <= 5; i++) set(8, i, bit(i));
-      set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
-      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
-      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
-      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
-      set(8, size - 8, true);
-    };
-    format(0);
-    if (v >= 7) { let rem = v; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25); const b = (v << 12) | rem; for (let i = 0; i < 18; i++) { const bt = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bt); set(c, a, bt); } }
-    let i = 0;
-    for (let right = size - 1; right >= 1; right -= 2) {
-      if (right === 6) right = 5;
-      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
-        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
-        if (!F[y][x] && i < all.length * 8) { M[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; }
-      }
-    }
-    // Maske mit der geringsten Strafpunktzahl (Läufe und 2×2-Blöcke) wählen
-    const base = M.map(r => r.slice());
-    const apply = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) M[y][x] = F[y][x] ? M[y][x] : base[y][x] !== MASKS[m](x, y); format(m); };
-    const penalty = () => { let p = 0; for (let y = 0; y < size; y++) for (const horiz of [true, false]) { let run = 1; for (let x = 1; x < size; x++) { const a = horiz ? M[y][x] : M[x][y], b = horiz ? M[y][x - 1] : M[x - 1][y]; if (a === b) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
-      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) if (M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) p += 3; return p; };
-    let best = 0, bestP = Infinity; for (let m = 0; m < 8; m++) { apply(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } }
-    apply(best);
-    return M;
-  };
-})();
+// QR-Code: siehe js/30_qr.js (gemeinsam mit der Gast-Seite)
 const qrPng = (text, px = 4) => {
-  const M = QR(text), n = M.length, q = 4, c = document.createElement('canvas'); c.width = c.height = (n + q * 2) * px;
+  const M = QR.encode(text), n = M.length, q = 4, c = document.createElement('canvas'); c.width = c.height = (n + q * 2) * px;
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
   M.forEach((row, y) => row.forEach((d, x) => { if (d) g.fillRect((x + q) * px, (y + q) * px, px, px); }));
   return c.toDataURL('image/png');
@@ -6500,7 +6487,7 @@ OTAB_VIEW.ablauf = o => {
       ${riderTpl({ order: o.id, act: a.id }, a.rider)}
       ${w ? '' : html`<div class="row-actions mt"><label class="btn small file-btn">${icon('file')} Rider einlesen (PDF/Foto)<input type="file" accept="application/pdf,.pdf,image/*" data-change="rider-files" data-order="${o.id}" data-actid="${a.id}"></label><button class="btn small" data-act="act-save-band" data-order="${o.id}" data-actid="${a.id}">In Banddatenbank speichern</button><button class="btn small danger-ghost" data-act="act-del" data-order="${o.id}" data-actid="${a.id}">${icon('trash')} Act entfernen</button></div>`}</details>`)
     : empty('Noch keine Acts.', w ? '' : 'Band, DJ oder Redner hinzufügen – aus der Banddatenbank oder neu. Die Kanalliste ist der Technical Rider für Ihre Techniker.')}</section>
-  ${isWed || o.dj ? html`<section class="card"><div class="card-head"><h2>DJ & Musikwünsche</h2>${w ? '' : html`<button class="btn small" data-act="dj-form" data-order="${o.id}">${icon('printer')} Musik-Fragebogen</button>`}</div>
+  ${(isWed || o.dj) && featOn('djtools') ? html`<section class="card"><div class="card-head"><h2>DJ & Musikwünsche</h2>${w ? '' : html`<button class="btn small" data-act="dj-form" data-order="${o.id}">${icon('printer')} Musik-Fragebogen</button>`}</div>
     <div class="fields">${[['style', 'Musikrichtung / Stimmung', 2], ['must', 'Unbedingt spielen (je Zeile ein Titel)', 4], ['never', 'Bitte nicht spielen', 3], ['notes', 'Besondere Momente & Überraschungen', 3]].map(([k, l, n]) => html`<div><label>${l}<textarea rows="${n}" data-change="dj-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>${dj[k]}</textarea></label></div>`)}</div>
     <div class="fields three">${[['wishes', 'Musikwünsche der Gäste', 'text', 'z. B. ja, nach Absprache'], ['limit', 'Lautstärke / Lärmschutz', 'text', 'z. B. ab 22 Uhr max. 85 dB, Fenster zu'], ['host', 'Ansprechpartner am Abend', 'text', 'z. B. Trauzeugin Lisa, 0170 …'], ['talk', 'Vorgespräch am', 'date', '']].map(([k, l, t, ph]) => html`<div><label>${l}<input type="${t}" value="${dj[k]}" placeholder="${ph}" data-change="dj-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}></label></div>`)}</div>
     <p class="hint">Songs für Einzug, Eröffnungstanz usw. tragen Sie direkt im Ablaufplan in der Spalte „Musik / Song“ ein.</p></section>` : ''}`;
@@ -7492,6 +7479,753 @@ function crewDashCard() {
     ${list.slice(0, 6).map(o => { const ids = Object.keys(o.crew.asked), ans = ids.filter(e => Object.keys(o.crew.answers[e] || {}).length).length, short = o.crew.slots.filter(s => s.need && crewCount(o, s) < s.need);
       return html`<div class="dash-row"><div><a href="#/order/${o.id}/crew">${o.title}</a><div class="muted small">${ans} von ${ids.length} geantwortet${short.length ? ' · noch Leute gesucht: ' + short.map(s => `${s.label} ${crewCount(o, s)}/${s.need}`).join(', ') : ' · alle Termine besetzt'}</div></div><span class="badge ${short.length ? 'warn' : 'ok'}">${short.length ? 'offen' : 'voll'}</span></div>`; })}</section>`;
 }
+
+// ---- 30_qr.js ----
+// ===================== QR-Code-Erzeugung (ohne fremde Bibliothek) =====================
+// Byte-Modus, Fehlerkorrektur M, Versionen 1–25 (bis ca. 1000 Zeichen). Verfahren nach ISO/IEC 18004.
+// Gleiche Datei in HandwerkerPilot, StagePilot und der Gast-Seite (gast/). Ergebnis: SVG-Text (nur eigene, feste Inhalte).
+const QR = (() => {
+  const ECC_LEN = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28];
+  const BLOCKS = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21];
+  const rawModules = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC_LEN[v] * BLOCKS[v];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; };
+  function divisor(deg) { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1; for (let i = 0; i < deg; i++) { for (let j = 0; j < deg; j++) { r[j] = mul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+  function remainder(data, div) { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; }
+  const alignPos = (v, size) => { if (v === 1) return []; const n = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, r = [6]; for (let p = size - 7; r.length < n; p -= step) r.splice(1, 0, p); return r; };
+
+  function encode(text) {
+    const bytes = [...new TextEncoder().encode(String(text))];
+    let ver = 1; for (; ver <= 25; ver++) { const cc = ver < 10 ? 8 : 16; if (4 + cc + bytes.length * 8 <= dataCodewords(ver) * 8) break; }
+    if (ver > 25) throw new Error('Text zu lang für einen QR-Code.');
+    // Bitfolge
+    const bits = []; const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const cap = dataCodewords(ver) * 8; put(0, Math.min(4, cap - bits.length)); while (bits.length % 8) bits.push(0);
+    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+    for (let p = 0xEC; data.length < cap / 8; p ^= 0xEC ^ 0x11) data.push(p);
+    // Fehlerkorrektur und Verschachtelung
+    const nb = BLOCKS[ver], el = ECC_LEN[ver], raw = Math.floor(rawModules(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = divisor(el), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const d = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += d.length; const e = remainder(d, div); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+    const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) all.push(b[i]); });
+    // Raster
+    const size = ver * 4 + 17, mod = [...Array(size)].map(() => new Array(size).fill(false)), fn = [...Array(size)].map(() => new Array(size).fill(false));
+    const set = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const ap = alignPos(ver, size);
+    ap.forEach((a, i) => ap.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === ap.length - 1) || (i === ap.length - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+    const formatBits = mask => { const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i)); for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i)); set(8, size - 8, true); };
+    formatBits(0);
+    if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = (ver << 12) | r; for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bit); set(c, a, bit); } }
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v; if (!fn[y][x] && i < all.length * 8) { mod[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; } } }
+    // Maske mit der geringsten Strafpunktzahl wählen
+    const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const apply = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0; const line = get => { let run = 1, s = ''; for (let k = 0; k < size; k++) { const v = get(k); s += v ? '1' : '0'; if (k && v === get(k - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } p += 40 * ((s.match(/(?=1011101(0000|$))|(?=(0000|^)1011101)/g) || []).length); };
+      for (let y = 0; y < size; y++) { line(x => mod[y][x]); line(x => mod[x][y]); for (let x = 0; x < size; x++) { if (mod[y][x]) dark++; if (x < size - 1 && y < size - 1 && mod[y][x] === mod[y][x + 1] && mod[y][x] === mod[y + 1][x] && mod[y][x] === mod[y + 1][x + 1]) p += 3; } }
+      return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++) { apply(m); formatBits(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } apply(m); }
+    apply(best); formatBits(best);
+    return mod;
+  }
+  // SVG mit 4 Modulen Ruhezone; skaliert über CSS (Klasse „qr“)
+  function svg(text, label = 'QR-Code') {
+    const m = encode(text), n = m.length + 8; let d = '';
+    m.forEach((row, y) => row.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; }));
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    return `<svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${esc(label)}"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return { encode, svg };
+})();
+
+// ---- 31_online.js ----
+// ===================== Online-Links: Kundenportal, Angebot annehmen, Musikwünsche, Fotowand, Anfrageformular =====================
+// Gleiche Datei in HandwerkerPilot und StagePilot (Unterschiede über APP_ID). Server: Tabellen shares/share_posts (migration_1.0.26.sql).
+// Ende-zu-Ende: Jeder Link hat einen eigenen Schlüssel (16 Byte), der nur im Link hinter # steht. Damit sind Inhalt und
+// Einsendungen verschlüsselt. Das Büro speichert Link-Nr. und Schlüssel im Auftrag (mit dem Betriebsschlüssel verschlüsselt).
+const IS_SP = APP_ID === 'stagepilot';
+const djOn = () => IS_SP && featOn('djtools'); // DJ-Werkzeuge (Profil DJ/Beides); Veranstaltungstechnik ohne Musikwünsche und Fotowand
+const ONL_KINDS = { portal: 'Kundenportal', wishes: 'Musikwünsche der Gäste', photos: 'Fotowand' };
+const onlOk = () => cloudOn() && isOffice();
+const linkSan = l => l && typeof l === 'object' && UUID_RE.test(l.id) && /^[A-Za-z0-9_-]{22}$/.test(l.key) ? { id: l.id.toLowerCase(), key: l.key, at: TS(l.at), hash: S(l.hash, 64), offerHash: S(l.offerHash, 64), open: l.open !== false, opt: l.opt && typeof l.opt === 'object' ? Object.fromEntries(Object.entries(l.opt).filter(([k, v]) => /^[a-z]{1,12}$/.test(k) && typeof v === 'boolean').slice(0, 12)) : {}, intro: S(l.intro, 1000) } : null;
+const PNG_RE = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+function onlineSan(x) {
+  const o = x && typeof x === 'object' ? x : {}, a = o.answer && typeof o.answer === 'object' ? o.answer : null, f = o.form && typeof o.form === 'object' ? o.form : null, q = o.inquiry && typeof o.inquiry === 'object' ? o.inquiry : null;
+  return {
+    portal: linkSan(o.portal), wishes: linkSan(o.wishes), photos: linkSan(o.photos),
+    answer: a && ['accept', 'decline'].includes(a.kind) ? { kind: a.kind, at: TS(a.at), name: S(a.name, 120), sig: typeof a.sig === 'string' && a.sig.length < 400000 && PNG_RE.test(a.sig) ? a.sig : '', hash: S(a.hash, 64), match: a.match === true, number: S(a.number, 30), reason: S(a.reason, 1000) } : null,
+    form: f ? { at: TS(f.at), answers: Object.fromEntries(Object.entries(f.answers && typeof f.answers === 'object' ? f.answers : {}).filter(([k]) => /^[a-z]{1,12}$/.test(k)).slice(0, 30).map(([k, v]) => [k, S(v, 4000)])) } : null,
+    lists: arr(o.lists).filter(i => i && typeof i === 'object' && UUID_RE.test(i.id)).slice(0, 200).map(i => ({ id: i.id, url: S(i.url, 500), note: S(i.note, 300), at: TS(i.at) })),
+    files: arr(o.files).filter(i => i && typeof i === 'object' && UUID_RE.test(i.id)).slice(0, 100).map(i => ({ id: i.id, name: S(i.name, 120) || 'Datei', type: i.type === 'application/pdf' ? 'application/pdf' : 'image/jpeg', at: TS(i.at) })),
+    msgs: arr(o.msgs).filter(i => i && typeof i === 'object' && UUID_RE.test(i.id)).slice(0, 200).map(i => ({ id: i.id, text: S(i.text, 3000), at: TS(i.at) })),
+    played: arr(o.played).filter(v => UUID_RE.test(v)).slice(0, 3000),
+    inquiry: q ? { id: UUID_RE.test(q.id) ? q.id : '', at: TS(q.at), email: S(q.email, 200), phone: S(q.phone, 60), type: S(q.type, 100), date: D(q.date), place: S(q.place, 200), guests: Math.round(num(q.guests, 100000)), text: S(q.text, 3000) } : null,
+    news: arr(o.news).filter(n => n && typeof n === 'object').slice(-30).map(n => ({ t: S(n.t, 200), at: TS(n.at) })),
+    seenAt: o.seenAt ? TS(o.seenAt) : ''
+  };
+}
+ORDER_EXT.push(x => ({ online: x.online ? onlineSan(x.online) : null }));
+OFFICE.push('online');
+// Betriebsweite Einstellungen (in sanSettingsExtras eingehängt): Anfrageformular und Datenschutz-Link
+function onlineSettingsSan(s) {
+  return { privacyUrl: typeof s.privacyUrl === 'string' && /^https:\/\/[^\s"<>]{3,300}$/.test(s.privacyUrl) ? s.privacyUrl : '', inquiryLink: linkSan(s.inquiryLink),
+    inquiryTypes: S(s.inquiryTypes, 1000) };
+}
+const onl = o => { if (!o.online) o.online = onlineSan({}); return o.online; };
+const addNews = (o, t) => { const x = onl(o); x.news.push({ t, at: nowISO() }); if (x.news.length > 30) x.news.splice(0, x.news.length - 30); };
+const newsOf = o => o.online ? o.online.news.filter(n => !o.online.seenAt || n.at > o.online.seenAt) : [];
+
+// ---------- Link, Schlüssel, Verschlüsselung ----------
+const uuidBytes = u => Uint8Array.from(u.replace(/-/g, '').match(/../g).map(x => parseInt(x, 16)));
+const linkUrl = (l, show = false) => `${CLOUD.app}gast.html#${b64u(uuidBytes(l.id))}${l.key}${show ? '.s' : ''}`;
+const linkKey = l => importAes(unb64u(l.key));
+function newLink(extra = {}) { const b = rand(16); b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80; const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return linkSan({ id: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`, key: b64u(rand(16)), at: nowISO(), open: true, opt: {}, ...extra }); }
+async function sealLink(l, obj) { return sealC(await linkKey(l), enc.encode(JSON.stringify(obj)), `share|${l.id}`); }
+async function openPost(l, row) { return JSON.parse(dec.decode(await openC(await linkKey(l), row.data, `post|${l.id}|${row.kind}`))); }
+const sha256Hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+
+// ---------- Inhalt der Links ----------
+const fmtMoney = n => (Math.round(n * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function coInfo() {
+  const s = state.settings;
+  return { name: s.company || (cloudOn() ? cloud.cname : ''), owner: s.owner, street: s.street, zipCity: s.zipCity, phone: s.phone, email: s.email, privacy: s.privacyUrl || '', logo: s.logo && s.logo.length < 150000 ? s.logo : '' };
+}
+function offerPayload(o) {
+  if (!o.offer || !o.offer.items.length) return null;
+  const of = o.offer, c = offerCalc(o), sb = state.settings.smallBusiness;
+  const sums = [['Summe netto', eur(c.net0)]];
+  if (c.disc) sums.push([`Nachlass ${fmtN(of.discount)} %`, '− ' + eur(c.disc)], ['Netto nach Nachlass', eur(c.net)]);
+  if (!sb) sums.push([`zzgl. ${c.rate} % USt.`, eur(c.vat)]);
+  sums.push(['Gesamtbetrag', eur(c.gross)]);
+  return { number: of.number, date: of.date, valid: of.validUntil, intro: of.intro, outro: of.outro, notes: sb ? 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.' : '',
+    items: of.items.map((i, n) => ({ pos: String(n + 1), t: i.title, q: fmtN(i.qty), u: i.unit, p: fmtMoney(i.price), s: fmtMoney(Math.round(i.qty * i.price * 100) / 100) })), sums };
+}
+const SP_FORM = [['style', 'Musikrichtungen, die Sie und Ihre Gäste mögen', 'area', 'style'], ['age', 'Altersmischung der Gäste / besondere Gäste', 'text'], ['entry', 'Einzug: Titel', 'text'], ['first', 'Eröffnungstanz: Titel (ganz oder ausblenden?)', 'text'],
+  ['moments', 'Besondere Momente (Torte, Spiele, Überraschungen) mit Uhrzeit und Musik', 'area', 'notes'], ['must', 'Diese Titel unbedingt spielen (je Zeile einer)', 'area', 'must'], ['never', 'Diese Titel / Richtungen bitte NICHT spielen', 'area', 'never'],
+  ['guests', 'Dürfen Gäste sich Lieder wünschen?', 'text', 'wishes'], ['host', 'Ansprechpartner am Abend (Name, Telefon)', 'text', 'host'], ['noise', 'Lautstärke / Lärmschutz vor Ort', 'text', 'limit']];
+const TECH_FORM = [['contact', 'Ansprechpartner vor Ort (Name, Telefon)', 'text'], ['access', 'Zufahrt, Ladezone, Parken', 'text'], ['power', 'Strom vor Ort (Anschlüsse, Absicherung)', 'text'], ['times', 'Aufbau ab / Abbau bis', 'text'], ['notes', 'Was sollen wir sonst wissen?', 'area']];
+const HP_FORM = [['access', 'Zugang (Schlüssel, Klingel, Etage)', 'text'], ['parking', 'Parken / Zufahrt', 'text'], ['contact', 'Ansprechpartner vor Ort (Name, Telefon)', 'text'], ['reach', 'Wann sind Sie gut erreichbar?', 'text'], ['notes', 'Was sollen wir sonst wissen?', 'area']];
+const formDef = () => djOn() ? SP_FORM : IS_SP ? TECH_FORM : HP_FORM;
+const portalForm = o => djOn() ? SP_FORM.map(([k, l, t, dk]) => ({ k, l, t, v: (o.online && o.online.form && o.online.form.answers[k]) || (dk && o.dj ? o.dj[dk] : '') || '' })) : formDef().map(([k, l, t]) => ({ k, l, t, v: (o.online && o.online.form && o.online.form.answers[k]) || '' }));
+const PORTAL_OPT_SP = [['offer', 'Angebot zum Annehmen'], ['run', 'Ablaufplan'], ['form', 'Musik-Fragebogen'], ['playlists', 'Playlists & Songs'], ['files', 'Dateien & Fotos senden']];
+const portalOpts = () => IS_SP ? (djOn() ? PORTAL_OPT_SP : PORTAL_OPT_SP.filter(([k]) => k !== 'playlists').map(([k, t]) => [k, k === 'form' ? 'Fragen zur Veranstaltung' : t])) : [['offer', 'Angebot zum Annehmen'], ['form', 'Fragen zum Termin (Zugang, Parken …)'], ['files', 'Fotos & Unterlagen senden']];
+const optOn = (l, k) => l.opt[k] !== false;
+function portalPayload(o, l) {
+  const ev = o.event || {}, c = cust(o.customerId) || {}, x = o.online || {};
+  const when = o.start ? fmtD(o.start) + (o.end && o.end !== o.start ? ' – ' + fmtD(o.end) : '') : '';
+  const info = IS_SP ? [['Datum', when], ['Location', [ev.venue, o.address].filter(Boolean).join(', ')], ['Gäste', ev.guests ? String(ev.guests) : ''], ['Beginn', ev.showStart ? ev.showStart + ' Uhr' : ''], ['Ende', ev.curfew ? ev.curfew + ' Uhr' : ''], ['Ansprechpartner', [state.settings.owner, state.settings.phone].filter(Boolean).join(', ')]]
+    : [['Termin', when + (o.apptTime ? ', ' + o.apptTime + ' Uhr' : '')], ['Adresse', o.address], ['Leistung', o.description.slice(0, 1000)], ['Ihr Ansprechpartner', [state.settings.owner, state.settings.phone].filter(Boolean).join(', ')]];
+  const guestLinks = djOn() ? [x.wishes && { title: 'Musikwünsche', url: linkUrl(x.wishes) }, x.photos && { title: 'Fotowand', url: linkUrl(x.photos) }].filter(Boolean) : [];
+  return { v: 1, kind: 'portal', co: coInfo(), title: o.title, date: o.start, place: IS_SP ? ev.venue || '' : '', customer: c.name || o.cName || '',
+    offer: optOn(l, 'offer') ? offerPayload(o) : null, info: info.filter(([, v]) => v),
+    run: IS_SP && optOn(l, 'run') ? runSorted(o).map(r => [[r.date && fmtD(r.date), r.time].filter(Boolean).join(' '), r.title, r.song]) : null,
+    form: optOn(l, 'form') ? portalForm(o) : null, formTitle: djOn() ? 'Musik-Fragebogen' : IS_SP ? 'Fragen zur Veranstaltung' : 'Fragen zum Termin', formIntro: djOn() ? 'Damit Ihr Abend genau so klingt, wie Sie ihn sich wünschen. Sie können die Angaben jederzeit ändern und erneut senden.' : 'Damit beim Termin alles reibungslos klappt.',
+    playlists: djOn() && optOn(l, 'playlists'), files: optOn(l, 'files'), filesHint: IS_SP ? 'z. B. eigener Ablaufplan, Fotos der Location, Grundriss (Bilder werden verkleinert, PDF bis 2 MB).' : 'z. B. Fotos vom Schaden oder Raum, Grundriss, Unterlagen (Bilder werden verkleinert, PDF bis 2 MB).',
+    guestLinks, intro: l.intro };
+}
+function guestPayload(o, kind, l) {
+  const ev = o.event || {};
+  return { v: 1, kind, co: coInfo(), title: o.title, date: o.start, place: ev.venue || '',
+    intro: l.intro || (kind === 'wishes' ? 'Welcher Song darf heute nicht fehlen? Wünschen Sie sich etwas – und unterstützen Sie die Wünsche der anderen mit ♥.' : 'Teilen Sie Ihre schönsten Fotos des Abends! Sie erscheinen auf der Fotowand.') };
+}
+function inquiryPayload(l) {
+  const types = (state.settings.inquiryTypes || '').split(/[\n,;]/).map(t => t.trim()).filter(Boolean).slice(0, 30);
+  return { v: 1, kind: 'inquiry', co: coInfo(), title: IS_SP ? 'Anfrage für Ihre Veranstaltung' : 'Anfrage', intro: l.intro || (IS_SP ? 'Erzählen Sie uns von Ihrer Veranstaltung – wir melden uns schnell mit einem unverbindlichen Angebot.' : 'Beschreiben Sie kurz Ihr Vorhaben – wir melden uns schnell mit einem Terminvorschlag.'),
+    types: types.length ? types : (djOn() && state.settings.profile === 'dj' ? ['Hochzeit', 'Geburtstag', 'Firmenfeier', 'Club / Party', 'Konzert', 'Sonstiges'] : TYPES.filter(t => typeMine(t))), typeLabel: IS_SP ? 'Art der Veranstaltung' : 'Art der Arbeiten',
+    dateLabel: IS_SP ? 'Datum der Veranstaltung' : 'Wunschtermin', placeLabel: IS_SP ? 'Ort / Location' : 'Ort der Arbeiten', guests: IS_SP, textLabel: IS_SP ? 'Ihre Wünsche (Dauer, Musik, Technik …)' : 'Was dürfen wir für Sie tun?' };
+}
+const payloadOf = (o, kind, l) => kind === 'portal' ? portalPayload(o, l) : guestPayload(o, kind, l);
+const expiryFor = (o, kind) => {
+  const base = Date.parse((o && (o.end || o.start) || todayISO()) + 'T23:59:00'), now = Date.now(), d = 86400000;
+  const t = kind === 'portal' ? Math.max(now + 365 * d, base + 90 * d) : kind === 'inquiry' ? now + 790 * d : Math.max(now + 14 * d, base + (kind === 'photos' ? 30 : 14) * d);
+  return new Date(Math.min(t, now + 790 * d)).toISOString();
+};
+
+// Link anlegen oder Inhalt aktualisieren (nur wenn sich etwas geändert hat)
+async function pushLink(l, kind, payload, orderId, create) {
+  const h = await sha256Hex(JSON.stringify(payload));
+  if (!create && h === l.hash) return false;
+  const body = { data: await sealLink(l, payload), open: l.open };
+  if (create) await api('shares', { method: 'POST', body: { id: l.id, company_id: cloud.cid, kind, ...body, expires_at: expiryFor(orderId && ord(orderId), kind) }, prefer: 'return=minimal' });
+  else await api(`shares?id=eq.${l.id}`, { method: 'PATCH', body, prefer: 'return=minimal' });
+  l.hash = h; if (payload.offer !== undefined) l.offerHash = payload.offer ? await sha256Hex(JSON.stringify(payload.offer)) : '';
+  return true;
+}
+let onlPushing = false;
+async function onlineRefresh() {
+  if (!onlOk() || onlPushing) return; onlPushing = true; let changed = false;
+  try {
+    for (const o of state.orders) {
+      if (!o.online) continue;
+      for (const k of Object.keys(ONL_KINDS)) { const l = o.online[k]; if (l) try { if (await pushLink(l, k, payloadOf(o, k, l), o.id, false)) changed = true; } catch (e) { if (e.status === 404 || /0 rows/.test(e.message)) { o.online[k] = null; changed = true; } else throw e; } }
+    }
+    const il = state.settings.inquiryLink; if (il && await pushLink(il, 'inquiry', inquiryPayload(il), null, false)) changed = true;
+  } catch (e) { console.warn('Online-Links', e); } finally { onlPushing = false; }
+  if (changed) persist();
+}
+
+// ---------- Einsendungen abholen ----------
+let onlFetching = false;
+const linkIndex = () => { const m = new Map(); for (const o of state.orders) if (o.online) for (const k of Object.keys(ONL_KINDS)) if (o.online[k]) m.set(o.online[k].id, { o, k, l: o.online[k] }); const il = state.settings.inquiryLink; if (il) m.set(il.id, { o: null, k: 'inquiry', l: il }); return m; };
+async function onlineFetch() {
+  if (!onlOk() || onlFetching) return; const idx = linkIndex(); if (!idx.size) return;
+  onlFetching = true; let changed = false; const news = [];
+  try {
+    cloud.onl = cloud.onl || {};
+    for (const [cur, kinds, lim] of [['a', 'accept,decline,form,msg,inquiry,wish', 200], ['f', 'file', 4]]) {
+      const since = cloud.onl[cur] || '1970-01-01T00:00:00Z';
+      const rows = await api(`share_posts?select=id,share_id,kind,data,created_at&company_id=eq.${cloud.cid}&kind=in.(${kinds})&created_at=gt.${encodeURIComponent(since)}&order=created_at.asc&limit=${lim}`);
+      for (const r of rows) {
+        cloud.onl[cur] = r.created_at;
+        const ref = idx.get(r.share_id); if (!ref || (r.kind === 'wish' && ref.k !== 'portal')) continue;
+        let p; try { p = await openPost(ref.l, r); } catch { continue; }
+        const at = r.created_at, o = ref.o;
+        if (r.kind === 'inquiry') { const n = inquiryToOrder(r.id, p, at); if (n) { news.push(`Neue Anfrage von ${n}`); changed = true; } continue; }
+        if (!o) continue; const x = onl(o);
+        if (r.kind === 'accept' || r.kind === 'decline') {
+          if (x.answer) continue;
+          const match = !!ref.l.offerHash && p.hash === ref.l.offerHash;
+          x.answer = onlineSan({ answer: { kind: r.kind, at, name: p.name, sig: p.sig, hash: p.hash, match, number: p.number, reason: p.reason } }).answer;
+          if (o.offer && (match || !ref.l.offerHash)) { o.offer.status = r.kind === 'accept' ? 'Angenommen' : 'Abgelehnt'; o.offer.decidedAt = at; if (r.kind === 'accept' && o.status === 'Angebot') o.status = 'Aktiv'; }
+          const t = r.kind === 'accept' ? `Angebot ${p.number || ''} online angenommen von ${p.name}${match ? '' : ' (ältere Fassung – bitte prüfen)'}` : `Angebot ${p.number || ''} online abgelehnt${p.reason ? ': ' + p.reason : ''}`;
+          addNews(o, t); news.push(`${o.title}: ${t}`); audit(r.kind === 'accept' ? 'Angebot online angenommen' : 'Angebot online abgelehnt', o.number);
+        } else if (r.kind === 'form') {
+          x.form = onlineSan({ form: { at, answers: p.answers } }).form; applyForm(o, x.form.answers); addNews(o, djOn() ? 'Musik-Fragebogen beantwortet' : 'Fragen beantwortet'); news.push(`${o.title}: Fragebogen beantwortet`);
+        } else if (r.kind === 'wish') {
+          if (!x.lists.some(i => i.id === r.id)) { x.lists.push({ id: r.id, url: S(p.url, 500), note: S(p.note, 300), at }); addNews(o, 'Playlist-Link erhalten'); news.push(`${o.title}: Playlist-Link`); }
+        } else if (r.kind === 'msg') {
+          if (!x.msgs.some(i => i.id === r.id)) { x.msgs.push({ id: r.id, text: S(p.text, 3000), at }); addNews(o, 'Nachricht: ' + S(p.text, 80)); news.push(`${o.title}: neue Nachricht`); }
+        } else if (r.kind === 'file') {
+          if (!x.files.some(i => i.id === r.id)) { x.files.push({ id: r.id, name: S(p.name, 120) || 'Datei', type: p.type === 'application/pdf' ? 'application/pdf' : 'image/jpeg', at }); addNews(o, 'Datei erhalten: ' + S(p.name, 80)); news.push(`${o.title}: Datei „${S(p.name, 60)}“`); }
+        } else continue;
+        o.updatedAt = nowISO(); changed = true;
+      }
+    }
+    await cloudPersist();
+  } catch (e) { console.warn('Online-Einsendungen', e); } finally { onlFetching = false; }
+  if (changed) { await persist(); if (!dlg.open) rerender(); }
+  if (news.length) toast(news.length === 1 ? news[0] : `${news.length} neue Online-Einsendungen – siehe Übersicht.`, 'ok');
+}
+// Antworten aus dem Fragebogen in den Auftrag übernehmen (StagePilot: DJ & Musikwünsche, Songs im Ablaufplan)
+function applyForm(o, a) {
+  if (!djOn()) return;
+  const dj = { ...(o.dj || djSan({})) };
+  for (const [k, , , dk] of SP_FORM) if (dk && a[k] !== undefined) dj[dk] = a[k];
+  const extra = [a.age && 'Gäste: ' + a.age].filter(Boolean);
+  for (const [k, re] of [['entry', /einzug/i], ['first', /eröffnungstanz|hochzeitstanz|first dance/i]]) {
+    if (!a[k]) continue; const r = (o.runsheet || []).find(x => re.test(x.title));
+    if (r) r.song = S(a[k], 200); else extra.push((k === 'entry' ? 'Einzug: ' : 'Eröffnungstanz: ') + a[k]);
+  }
+  if (extra.length) dj.notes = [dj.notes, ...extra].filter(Boolean).join('\n');
+  o.dj = djSan(dj);
+}
+// Anfrage aus dem Website-Formular → Kunde + Auftrag (Status „Angebot“). Feste IDs aus der Einsendung: kein Doppel auf mehreren Geräten.
+function inquiryToOrder(pid, p, at) {
+  const hx = pid.replace(/-/g, ''), oid = 'q' + hx, name = S(p.name, 200).trim();
+  if (!name || state.orders.some(o => o.id === oid)) return '';
+  const email = S(p.email, 200).trim().toLowerCase();
+  let c = email && state.customers.find(x => (x.email || '').toLowerCase() === email);
+  if (!c) { c = newCustomer({ id: 'qc' + hx, name, email, phone: S(p.phone, 50), notes: 'Über das Online-Anfrageformular' }); state.customers.push(c); }
+  const type = IS_SP ? E(p.type, TYPES, E(String(p.type).split(' ')[0], TYPES, 'Sonstiges')) : E(p.type, TYPES, 'Sonstiges');
+  const desc = [p.type && `Art: ${p.type}`, p.guests && `Gäste: ${p.guests}`, p.text].filter(Boolean).join('\n');
+  const o = { id: oid, number: nextNumber(), checklist: null, createdAt: TS(at), updatedAt: nowISO(), customerId: c.id, title: `${IS_SP ? (p.type || 'Veranstaltung') : 'Anfrage'} ${name}`.slice(0, 200), type, priority: 'Normal', status: 'Angebot', address: S(p.place, 300), start: D(p.date), end: D(p.date), description: S(desc, LIMITS.long), value: 0 };
+  Object.assign(o, sanOrderExtras(o));
+  o.online = onlineSan({ inquiry: { id: pid, at, email, phone: p.phone, type: p.type, date: p.date, place: p.place, guests: p.guests, text: p.text } });
+  addNews(o, 'Neue Anfrage über das Website-Formular');
+  state.orders.push(o); audit('Online-Anfrage eingegangen', o.number);
+  return name;
+}
+// Termin schon belegt? (für Anfragen)
+const busyOn = (date, except) => date ? state.orders.filter(o => o.id !== except && o.status !== 'Erledigt' && o.start && o.start <= date && (o.end || o.start) >= date) : [];
+
+// Nach jedem Abgleich: Inhalte aktualisieren und Einsendungen abholen
+let onlLast = 0;
+function onlineTick(force) { if (!state || !onlOk() || (!force && Date.now() - onlLast < 50000)) return; onlLast = Date.now(); onlineRefresh().then(onlineFetch); }
+setInterval(() => { if (state && document.visibilityState !== 'hidden') onlineTick(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state) onlineTick(); });
+
+// ---------- Reiter „Online“ im Auftrag ----------
+OTAB_COUNT.online = o => newsOf(o).length;
+const qrBox = (url, title) => html`<figure class="qr-fig">${raw(QR.svg(url, 'QR-Code: ' + title))}<figcaption class="small muted">${title}</figcaption></figure>`;
+function linkCard(o, kind) {
+  const l = o.online && o.online[kind], c = cust(o.customerId) || {};
+  const title = ONL_KINDS[kind], desc = { portal: IS_SP ? `Eine Seite für Ihren Kunden: Angebot ansehen und mit Unterschrift annehmen, Ablaufplan, ${djOn() ? 'Musik-Fragebogen, Playlists' : 'Fragen zur Veranstaltung'} und Dateien senden.` : 'Eine Seite für Ihren Kunden: Angebot ansehen und mit Unterschrift annehmen, Termin-Infos, Fotos und Unterlagen senden.', wishes: 'Gäste scannen einen QR-Code und wünschen sich Songs – ohne App und ohne Anmeldung. Sie sehen die Liste live, sortiert nach Beliebtheit.', photos: 'Gäste laden Fotos per QR-Code hoch. Die Diashow läuft auf jedem Bildschirm mit Browser (Beamer, Fernseher, Laptop).' }[kind];
+  if (!l) return html`<section class="card"><h2>${title}</h2><p class="muted">${desc}</p><button class="btn primary" data-act="onl-create" data-order="${o.id}" data-kind="${kind}">${icon('plus')} Link erstellen</button></section>`;
+  const url = linkUrl(l), d = raw(`data-order="${o.id}" data-kind="${kind}"`);
+  return html`<section class="card"><div class="card-head"><h2>${title}</h2><span class="badge ${l.open ? 'ok' : ''}">${l.open ? 'offen' : 'geschlossen'}</span></div>
+    <div class="onl-link">${qrBox(url, title)}<div class="onl-main"><label for="ol-${kind}">Link</label><input id="ol-${kind}" readonly value="${url}" class="mono">
+      <div class="row-actions"><button class="btn small primary" data-act="onl-copy" ${d}>Link kopieren</button><a class="btn small" href="${url}" target="_blank" rel="noopener">Öffnen</a>
+      ${kind === 'portal' ? html`${c.email ? html`<a class="btn small" href="${'mailto:' + c.email + '?subject=' + encodeURIComponent(o.title) + '&body=' + encodeURIComponent(`Guten Tag,\n\nunter diesem Link finden Sie alles zu „${o.title}“${o.offer ? ' – auch unser Angebot, das Sie dort direkt annehmen können' : ''}:\n${url}\n\nViele Grüße\n${state.settings.owner || state.settings.company}`)}">${icon('mail')} E-Mail</a>` : ''}${c.phone ? html`<a class="btn small" href="${'https://wa.me/' + waNum(c.phone) + '?text=' + encodeURIComponent(`Hallo! Hier ist der Link zu „${o.title}“: ${url}`)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}` : ''}
+      ${kind === 'photos' ? html`<a class="btn small" href="${linkUrl(l, true)}" target="_blank" rel="noopener">▶ Diashow starten</a><button class="btn small" data-act="onl-photos" ${d}>Fotos verwalten</button>` : ''}
+      ${kind !== 'portal' ? html`<button class="btn small" data-act="onl-print" ${d}>${icon('printer')} Aufsteller drucken</button>` : ''}
+      <button class="btn small" data-act="onl-edit" ${d}>${icon('sliders')} Einstellungen</button><button class="btn small ghost" data-act="onl-del" ${d} aria-label="Link löschen" title="Link löschen">${icon('trash')}</button></div>
+      <p class="hint">${kind === 'portal' ? 'Änderungen am Auftrag (Angebot, Ablauf …) erscheinen automatisch beim nächsten Abgleich auf der Seite.' : `Gültig bis ca. ${fmtD(expiryFor(o, kind).slice(0, 10))}; Fotos und Wünsche werden 30 Tage danach vom Server gelöscht.`}</p></div></div>
+    ${kind === 'portal' ? portalInbox(o) : kind === 'wishes' ? html`<div id="wish-live" data-order="${o.id}">${wishListTpl(o)}</div>` : ''}</section>`;
+}
+const waNum = p => { let d = String(p).replace(/[^\d+]/g, ''); if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = '49' + d.slice(1); return d; };
+function portalInbox(o) {
+  const x = o.online, a = x.answer, f = x.form, parts = [];
+  if (a) parts.push(html`<div class="alert ${a.kind === 'accept' ? (a.match ? 'ok' : 'warn') : 'danger'}"><p><strong>${a.kind === 'accept' ? 'Angebot angenommen' : 'Angebot abgelehnt'}</strong> am ${fmtDT(a.at)} von ${a.name}${a.number ? ` (Angebot ${a.number})` : ''}.${a.kind === 'accept' && !a.match ? ' Achtung: Angenommen wurde eine ältere Fassung des Angebots – bitte mit dem Kunden abstimmen.' : ''}${a.reason ? html`<br>Grund: ${a.reason}` : ''}</p>
+    ${a.sig ? html`<img class="sig-img" src="${a.sig}" alt="Unterschrift von ${a.name}">` : ''}${a.kind === 'accept' ? html`<div class="row-actions"><button class="btn small" data-act="onl-accept-print" data-order="${o.id}">${icon('printer')} Annahme mit Unterschrift drucken</button></div>` : ''}</div>`);
+  if (f) parts.push(html`<h3>${djOn() ? 'Musik-Fragebogen' : 'Fragen'} <span class="small muted">beantwortet ${fmtDT(f.at)}</span></h3><dl class="dl">${[...SP_FORM, ...(IS_SP ? TECH_FORM : HP_FORM)].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i).filter(([k]) => f.answers[k]).map(([k, l]) => html`<dt>${l}</dt><dd class="prewrap">${f.answers[k]}</dd>`)}</dl>${djOn() ? html`<p class="hint">Übernommen in „DJ & Musikwünsche“ und die Songs im Ablaufplan (Reiter Ablauf & Acts).</p>` : ''}`);
+  if (x.lists.length) parts.push(html`<h3>Playlists & Songs</h3><ul class="plain">${x.lists.map(i => html`<li><a href="${/^https:\/\//.test(i.url) ? i.url : '#'}" target="_blank" rel="noopener noreferrer">${i.url.replace(/^https:\/\//, '').slice(0, 70)}</a>${i.note ? html` – ${i.note}` : ''} <span class="small muted">${fmtD(i.at)}</span></li>`)}</ul>`);
+  if (x.files.length) parts.push(html`<h3>Dateien vom Kunden</h3><ul class="plain">${x.files.map(i => html`<li><button class="link" data-act="onl-file" data-order="${o.id}" data-id="${i.id}">${i.type === 'application/pdf' ? '📄' : '🖼'} ${i.name}</button> <span class="small muted">${fmtDT(i.at)}</span></li>`)}</ul><p class="hint">Dateien liegen verschlüsselt auf dem Server, bis der Link abläuft. Wichtige Dateien bitte speichern${IS_SP ? '' : ' oder als Foto zum Auftrag übernehmen'}.</p>`);
+  if (x.msgs.length) parts.push(html`<h3>Nachrichten</h3>${[...x.msgs].reverse().map(m => html`<div class="msg-in"><div class="small muted">${fmtDT(m.at)}</div><div class="prewrap">${m.text}</div></div>`)}`);
+  return parts.length ? html`<div class="onl-inbox">${parts}</div>` : html`<p class="hint">Noch keine Rückmeldung vom Kunden.</p>`;
+}
+OTAB_VIEW.online = o => {
+  if (!cloudOn()) return html`<section class="card"><h2>Online mit Kunden und Gästen</h2><p>Für Online-Links (Angebot annehmen, Kundenportal${djOn() ? ', Musikwünsche, Fotowand' : ''}) brauchen Sie ein Konto. Ihre Daten bleiben dabei Ende-zu-Ende-verschlüsselt.</p><a class="btn primary" href="#/settings">Konto einrichten</a></section>`;
+  if (!isOffice()) return empty('Nur für Chef und Büro.');
+  if (newsOf(o).length) { o.online.seenAt = nowISO(); persist(); }
+  if (o.online && o.online.wishes) setTimeout(() => wishLoad(o.id), 50);
+  const q = o.online && o.online.inquiry;
+  return html`${q ? html`<section class="card"><h2>Online-Anfrage</h2><dl class="dl"><dt>Eingegangen</dt><dd>${fmtDT(q.at)}</dd><dt>E-Mail</dt><dd><a href="mailto:${q.email}">${q.email}</a></dd>${q.phone ? html`<dt>Telefon</dt><dd><a href="tel:${q.phone}">${q.phone}</a></dd>` : ''}${q.date ? html`<dt>Termin</dt><dd>${fmtD(q.date)} ${busyOn(q.date, o.id).length ? html`<span class="badge warn">schon belegt: ${busyOn(q.date, o.id).map(x => x.title).join(', ')}</span>` : html`<span class="badge ok">frei</span>`}</dd>` : ''}${q.place ? html`<dt>Ort</dt><dd>${q.place}</dd>` : ''}${q.guests ? html`<dt>Gäste</dt><dd>${q.guests}</dd>` : ''}<dt>Nachricht</dt><dd class="prewrap">${q.text || '–'}</dd></dl></section>` : ''}
+    ${linkCard(o, 'portal')}${djOn() || (o.online && (o.online.wishes || o.online.photos)) ? html`<div class="grid2">${linkCard(o, 'wishes')}${linkCard(o, 'photos')}</div>` : ''}
+    <p class="hint">Alle Inhalte sind Ende-zu-Ende-verschlüsselt: Der Schlüssel steht nur im Link. Wer den Link hat, kann die Seite öffnen – bitte nur an die Richtigen weitergeben.</p>`;
+};
+ACTIONS['onl-create'] = async d => {
+  const o = ord(d.order); if (!o || !onlOk()) return; const kind = d.kind, x = onl(o);
+  if (x[kind]) return;
+  const l = newLink(); x[kind] = l;
+  try { await pushLink(l, kind, payloadOf(o, kind, l), o.id, true); }
+  catch (e) { x[kind] = null; throw new Error('Link konnte nicht erstellt werden: ' + msgOf(e)); }
+  if (kind !== 'portal' && x.portal) await pushLink(x.portal, 'portal', portalPayload(o, x.portal), o.id, false).catch(() => {});
+  audit('Online-Link erstellt', `${o.number} ${ONL_KINDS[kind]}`); persist(); rerender(); toast(`${ONL_KINDS[kind]}: Link erstellt.`);
+};
+ACTIONS['onl-copy'] = async d => { const o = ord(d.order), l = d.kind === 'inquiry' ? state.settings.inquiryLink : o && o.online && o.online[d.kind]; if (!l) return; const url = linkUrl(l); try { await navigator.clipboard.writeText(url); toast('Link kopiert.'); } catch { const i = $(`#ol-${d.kind}`); if (i) i.select(); toast('Bitte den markierten Link kopieren.', 'info'); } };
+async function setShareOpen(l, open) { await api(`shares?id=eq.${l.id}`, { method: 'PATCH', body: { open }, prefer: 'return=minimal' }); l.open = open; }
+ACTIONS['onl-edit'] = async d => {
+  const o = ord(d.order), l = o && o.online && o.online[d.kind]; if (!l) return;
+  const opts = d.kind === 'portal' ? portalOpts() : [];
+  const r = await modal({ title: ONL_KINDS[d.kind] + ': Einstellungen', submit: 'Speichern', body: html`<label class="check plain"><input type="checkbox" name="open" ${l.open ? 'checked' : ''}><span>${d.kind === 'portal' ? 'Kunde darf antworten und Dateien senden' : 'Offen für Einsendungen'}</span></label>
+    ${opts.length ? html`<p class="muted small mt">Was soll der Kunde sehen?</p>${opts.map(([k, t]) => html`<label class="check plain"><input type="checkbox" name="o_${k}" ${optOn(l, k) ? 'checked' : ''}><span>${t}</span></label>`)}` : ''}
+    <label for="ol-intro">Begrüßungstext (optional)</label><textarea id="ol-intro" name="intro" maxlength="1000" rows="3">${l.intro}</textarea>` });
+  if (!r) return;
+  const open = r.open === 'on'; if (open !== l.open) await setShareOpen(l, open);
+  for (const [k] of opts) l.opt[k] = r['o_' + k] === 'on';
+  l.intro = S(r.intro, 1000); await pushLink(l, d.kind, payloadOf(o, d.kind, l), o.id, false); persist(); rerender(); toast('Gespeichert.');
+};
+ACTIONS['onl-del'] = async d => {
+  const o = ord(d.order), l = o && o.online && o.online[d.kind]; if (!l) return;
+  if (!await confirmDlg({ title: `${ONL_KINDS[d.kind]}: Link löschen?`, message: 'Der Link funktioniert danach nicht mehr. Alle Einsendungen darüber (Wünsche, Fotos, Dateien) werden vom Server gelöscht. Bereits übernommene Angaben im Auftrag bleiben.', confirm: 'Link löschen' })) return;
+  await api(`shares?id=eq.${l.id}`, { method: 'DELETE', prefer: 'return=minimal' });
+  o.online[d.kind] = null; if (d.kind === 'portal') o.online.files = [];
+  if (o.online.portal && d.kind !== 'portal') await pushLink(o.online.portal, 'portal', portalPayload(o, o.online.portal), o.id, false).catch(() => {});
+  audit('Online-Link gelöscht', `${o.number} ${ONL_KINDS[d.kind]}`); persist(); rerender(); toast('Link gelöscht.');
+};
+ACTIONS['onl-file'] = async d => {
+  const o = ord(d.order), f = o && o.online && o.online.files.find(x => x.id === d.id), l = o && o.online.portal; if (!f || !l) throw new Error('Die Datei ist nicht mehr verfügbar (Link gelöscht oder abgelaufen).');
+  const rows = await api(`share_posts?select=id,kind,data&id=eq.${f.id}`); if (!rows.length) throw new Error('Die Datei ist nicht mehr auf dem Server (Link abgelaufen).');
+  const p = await openPost(l, rows[0]); const m = /^data:([a-z/]+);base64,(.*)$/.exec(p.data || ''); if (!m) throw new Error('Datei beschädigt.');
+  download(f.name.replace(/[\\/:*?"<>|]/g, '_') + (f.type === 'application/pdf' ? (/\.pdf$/i.test(f.name) ? '' : '.pdf') : (/\.jpe?g$/i.test(f.name) ? '' : '.jpg')), unb64(m[2]), f.type);
+};
+ACTIONS['onl-accept-print'] = d => {
+  const o = ord(d.order), a = o && o.online && o.online.answer; if (!a) return;
+  return printDoc(html`${letterHead(o, 'Online-Auftragserteilung', [['Angebots-Nr.', a.number || (o.offer && o.offer.number) || ''], ['Angenommen am', fmtDT(a.at)], ['Auftrag', o.number]])}
+    <p>${custName(o)} hat das Angebot ${a.number} zum Auftrag „${o.title}“ am ${fmtDT(a.at)} über den persönlichen Online-Link verbindlich angenommen.</p>
+    <table class="p-meta"><tr><td>Name</td><td>${a.name}</td></tr><tr><td>Zeitpunkt (Server)</td><td>${fmtDT(a.at)}</td></tr><tr><td>Prüfsumme des Angebots</td><td class="mono small">${a.hash}</td></tr><tr><td>Fassung</td><td>${a.match ? 'entspricht dem zuletzt veröffentlichten Angebot' : 'ältere Fassung – bitte abgleichen'}</td></tr></table>
+    ${a.sig ? html`<p>Unterschrift:</p><img class="sig-print" src="${a.sig}" alt="Unterschrift">` : ''}${letterFoot()}`);
+};
+
+// ---------- Musikwünsche live (Büro) ----------
+const wishCache = new Map(); // Auftrag → { items: Map, votes: Map, since, at }
+async function wishLoad(oid) {
+  const o = ord(oid), l = o && o.online && o.online.wishes; if (!l || !onlOk()) return;
+  const c = wishCache.get(oid) || { items: new Map(), votes: new Map(), seen: new Set(), since: '1970-01-01T00:00:00Z', at: 0 }; wishCache.set(oid, c);
+  try {
+    for (;;) {
+      const rows = await api(`share_posts?select=id,kind,data,hidden,created_at&share_id=eq.${l.id}&kind=in.(wish,vote)&created_at=gt.${encodeURIComponent(c.since)}&order=created_at.asc&limit=1000`);
+      for (const r of rows) { c.since = r.created_at; if (c.seen.has(r.id)) continue; c.seen.add(r.id); try { const p = await openPost(l, r); if (r.kind === 'wish' && p.title) c.items.set(r.id, { id: r.id, title: S(p.title, 150), artist: S(p.artist, 150), by: S(p.by, 60), link: /^https:\/\/\S+$/.test(p.link || '') ? S(p.link, 300) : '', at: r.created_at, hidden: r.hidden }); else if (r.kind === 'vote' && UUID_RE.test(p.w || '')) c.votes.set(p.w, (c.votes.get(p.w) || 0) + 1); } catch { /* fremd */ } }
+      if (rows.length < 1000) break;
+    }
+    c.at = Date.now();
+  } catch (e) { c.err = msgOf(e); }
+  const box = $('#wish-live'); if (box && box.dataset.order === oid) render(box, wishListTpl(o));
+}
+setInterval(() => { const box = $('#wish-live'); if (box && document.visibilityState !== 'hidden') wishLoad(box.dataset.order); }, 20000);
+const wishSorted = o => { const c = wishCache.get(o.id); if (!c) return []; const played = new Set(o.online.played); return [...c.items.values()].filter(w => !w.hidden).map(w => ({ ...w, n: 1 + (c.votes.get(w.id) || 0), played: played.has(w.id) })).sort((a, b) => (a.played - b.played) || b.n - a.n || a.at.localeCompare(b.at)); };
+function wishListTpl(o) {
+  const c = wishCache.get(o.id), list = wishSorted(o);
+  if (!c) return html`<p class="muted">Wünsche werden geladen …</p>`;
+  return html`<div class="card-head mt"><h3>Wünsche (${list.length}) <span class="small muted">aktualisiert ${new Date(c.at || Date.now()).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span></h3>${list.length ? html`<div class="actions"><button class="btn small" data-act="wish-print" data-order="${o.id}">${icon('printer')} Liste</button><button class="btn small" data-act="wish-csv" data-order="${o.id}">${icon('download')} CSV</button></div>` : ''}</div>
+    ${c.err ? html`<p class="hint">Offline – zuletzt geladene Liste.</p>` : ''}
+    ${list.length ? html`<div class="table-wrap"><table class="wish-tbl"><thead><tr><th>♥</th><th>Titel</th><th>Interpret</th><th>von</th><th></th></tr></thead><tbody>${list.map(w => html`<tr class="${w.played ? 'done' : ''}"><td><strong>${w.n}</strong></td><td>${w.title}</td><td>${w.artist}</td><td class="small muted">${w.by}</td>
+      <td class="nowrap"><a class="btn small" href="${w.link || 'https://open.spotify.com/search/' + encodeURIComponent((w.title + ' ' + w.artist).trim())}" target="_blank" rel="noopener noreferrer">Spotify</a><button class="btn small" data-act="wish-played" data-order="${o.id}" data-id="${w.id}">${w.played ? '↺' : '✓ gespielt'}</button><button class="icon-btn" data-act="wish-hide" data-order="${o.id}" data-id="${w.id}" aria-label="Wunsch ausblenden" title="Ausblenden (auch für Gäste)">${icon('trash')}</button></td></tr>`)}</tbody></table></div>`
+    : html`<p class="hint">Noch keine Wünsche. QR-Code ausdrucken („Aufsteller drucken“) und auf die Tische stellen.</p>`}`;
+}
+ACTIONS['wish-played'] = d => { const o = ord(d.order); if (!o || !o.online) return; const p = o.online.played, i = p.indexOf(d.id); if (i >= 0) p.splice(i, 1); else p.push(d.id); persist(); const box = $('#wish-live'); if (box) render(box, wishListTpl(o)); };
+ACTIONS['wish-hide'] = async d => { const o = ord(d.order); await api(`share_posts?id=eq.${d.id}`, { method: 'PATCH', body: { hidden: true }, prefer: 'return=minimal' }); const c = wishCache.get(d.order); if (c && c.items.get(d.id)) c.items.get(d.id).hidden = true; const box = $('#wish-live'); if (box && o) render(box, wishListTpl(o)); toast('Ausgeblendet.'); };
+ACTIONS['wish-print'] = d => { const o = ord(d.order); if (!o) return; printDoc(html`<div class="p-doc"><h1>Musikwünsche</h1><p>${o.title}${o.start ? ' · ' + fmtD(o.start) : ''}</p><table><thead><tr><th>♥</th><th>Titel</th><th>Interpret</th><th>gewünscht von</th><th>gespielt</th></tr></thead><tbody>${wishSorted(o).map(w => html`<tr><td>${w.n}</td><td>${w.title}</td><td>${w.artist}</td><td>${w.by}</td><td>${w.played ? '✓' : ''}</td></tr>`)}</tbody></table></div>`); };
+ACTIONS['wish-csv'] = d => { const o = ord(d.order); if (!o) return; download(`Musikwuensche_${o.number}.csv`, csv([['Stimmen', 'Titel', 'Interpret', 'gewünscht von', 'gespielt', 'Zeit'], ...wishSorted(o).map(w => [w.n, w.title, w.artist, w.by, w.played ? 'ja' : '', fmtDT(w.at)])]), 'text/csv;charset=utf-8'); };
+
+// ---------- Fotowand verwalten, ZIP ----------
+async function photoRows(l, since, limit, withData = true) { return api(`share_posts?select=id,kind,hidden,created_at${withData ? ',data' : ''}&share_id=eq.${l.id}&kind=eq.photo&created_at=gt.${encodeURIComponent(since)}&order=created_at.asc&limit=${limit}`); }
+ACTIONS['onl-photos'] = async d => {
+  const o = ord(d.order), l = o && o.online && o.online.photos; if (!l) return;
+  const all = await photoRows(l, '1970-01-01T00:00:00Z', 2000, false);
+  const shown = all.slice(-60), urls = [];
+  const p = modal({ title: `Fotowand: ${all.length} Foto(s)`, wide: true, noFooter: true, body: html`<p class="muted small">Ausgeblendete Fotos erscheinen nicht mehr in der Diashow. ${all.length > 60 ? 'Angezeigt: die neuesten 60.' : ''}</p>
+    <div class="row-actions">${all.length ? html`<button class="btn primary" data-act="onl-zip" data-order="${o.id}">${icon('download')} Alle Fotos als ZIP</button>` : ''}<button class="btn" data-act="close-dlg">Schließen</button></div><div class="ph-grid" id="ph-grid">${shown.map(r => html`<figure class="ph-cell ${r.hidden ? 'off' : ''}" id="phc-${r.id}"><div class="ph-img">…</div><button class="btn small" data-act="onl-ph-hide" data-order="${o.id}" data-id="${r.id}" data-on="${r.hidden ? '0' : '1'}">${r.hidden ? 'Wieder zeigen' : 'Ausblenden'}</button></figure>`)}</div>` });
+  for (let i = shown.length - 1; i >= 0; i -= 6) {
+    const part = shown.slice(Math.max(0, i - 5), i + 1), rows = await api(`share_posts?select=id,kind,data&id=in.(${part.map(r => r.id).join(',')})`);
+    for (const r of rows) { const cell = $(`#phc-${r.id} .ph-img`); if (!cell) continue; try { const x = await openPost(l, r); const u = URL.createObjectURL(new Blob([unb64(x.data.split(',')[1])], { type: 'image/jpeg' })); urls.push(u); const im = new Image(); im.src = u; im.alt = x.by ? 'Foto von ' + x.by : 'Foto'; cell.replaceChildren(im); } catch { cell.textContent = '?'; } }
+    if (!dlg.open) break;
+  }
+  await p; urls.forEach(u => URL.revokeObjectURL(u));
+};
+ACTIONS['close-dlg'] = () => { if (dlg.open) dlg.close(); };
+ACTIONS['onl-ph-hide'] = async (d, b) => { const on = d.on === '1'; await api(`share_posts?id=eq.${d.id}`, { method: 'PATCH', body: { hidden: on }, prefer: 'return=minimal' }); b.textContent = on ? 'Wieder zeigen' : 'Ausblenden'; b.dataset.on = on ? '0' : '1'; b.closest('figure').classList.toggle('off', on); };
+ACTIONS['onl-zip'] = async (d, b) => {
+  const o = ord(d.order), l = o && o.online && o.online.photos; if (!l) return; const files = []; let since = '1970-01-01T00:00:00Z', n = 0;
+  b.disabled = true;
+  try {
+    for (;;) { const rows = await photoRows(l, since, 10); for (const r of rows) { since = r.created_at; if (r.hidden) continue; try { const x = await openPost(l, r); n++; files.push({ name: `foto_${String(n).padStart(3, '0')}${x.by ? '_' + x.by.replace(/[^A-Za-z0-9äöüÄÖÜß_-]/g, '') : ''}.jpg`, data: unb64(x.data.split(',')[1]), date: r.created_at }); } catch { /* überspringen */ } } b.textContent = `Lade … ${n}`; if (rows.length < 10) break; }
+    if (!files.length) throw new Error('Keine Fotos vorhanden.');
+    download(`Fotowand_${o.number}.zip`, zipStore(files), 'application/zip'); toast(`${files.length} Fotos gespeichert.`);
+  } finally { b.disabled = false; b.textContent = 'Alle Fotos als ZIP'; }
+};
+// ZIP ohne Kompression (Fotos sind schon komprimiert)
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), dt = new Date(f.date || Date.now()), time = (dt.getHours() << 11) | (dt.getMinutes() << 5) | (dt.getSeconds() >> 1), day = ((dt.getFullYear() - 1980) << 9) | ((dt.getMonth() + 1) << 5) | dt.getDate(), crc = crc32(f.data);
+    const h = new DataView(new ArrayBuffer(30)); [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, time, 2], [12, day, 2], [14, crc, 4], [18, f.data.length, 4], [22, f.data.length, 4], [26, name.length, 2], [28, 0, 2]].forEach(([p, v, s]) => s === 4 ? h.setUint32(p, v, true) : h.setUint16(p, v, true));
+    const c = new DataView(new ArrayBuffer(46)); [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, time, 2], [14, day, 2], [16, crc, 4], [20, f.data.length, 4], [24, f.data.length, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([p, v, s]) => s === 4 ? c.setUint32(p, v, true) : c.setUint16(p, v, true));
+    parts.push(new Uint8Array(h.buffer), name, f.data); central.push(new Uint8Array(c.buffer), name); off += 30 + name.length + f.data.length;
+  }
+  const size = central.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4], [20, 0, 2]].forEach(([p, v, s]) => s === 4 ? e.setUint32(p, v, true) : e.setUint16(p, v, true));
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+
+// ---------- Aufsteller (Tischkarte mit QR-Code) ----------
+ACTIONS['onl-print'] = d => {
+  const isInq = d.kind === 'inquiry', o = isInq ? null : ord(d.order), l = isInq ? state.settings.inquiryLink : o && o.online && o.online[d.kind]; if (!l) return;
+  const t = { wishes: ['Dein Musikwunsch', 'Code mit der Handykamera scannen, Song wünschen – und die Wünsche der anderen mit ♥ unterstützen.'], photos: ['Teile deine Fotos!', 'Code scannen und Fotos hochladen – sie erscheinen live auf der Fotowand.'], inquiry: ['Jetzt anfragen', 'Code scannen und unverbindlich anfragen.'] }[d.kind];
+  printDoc(html`<div class="p-doc qr-sheet">${[0, 1].map(() => html`<div class="qr-card"><h1>${t[0]}</h1>${o ? html`<p>${o.title}</p>` : ''}${raw(QR.svg(linkUrl(l), t[0]))}<p>${t[1]}</p><p class="small">${state.settings.company}</p></div>`)}</div>`);
+};
+
+// ---------- Anfrageformular (Einstellungen) ----------
+function onlineSettingsCard() {
+  if (!cloudOn() || !isOffice() || !featOn('online')) return '';
+  const s = state.settings, l = s.inquiryLink;
+  return html`<section class="card" id="inquiry-card"><h2>Anfrageformular für Ihre Website</h2><p class="muted">Interessenten füllen ein Formular aus – die Anfrage landet als neuer Kunde und Auftrag (Status „Angebot“) direkt in der App. Ende-zu-Ende-verschlüsselt, ohne Formular-Dienst.</p>
+    ${l ? html`<div class="onl-link">${qrBox(linkUrl(l), 'Anfrageformular')}<div class="onl-main"><label for="ol-inquiry">Link (z. B. als Knopf „Jetzt anfragen“ auf Ihrer Website, in Instagram oder in der E-Mail-Signatur)</label><input id="ol-inquiry" readonly class="mono" value="${linkUrl(l)}">
+      <label for="ol-embed">Zum Einbetten in Ihre Website (HTML)</label><textarea id="ol-embed" readonly rows="3" class="mono small">${`<iframe src="${linkUrl(l)}" title="Anfrage" style="width:100%;height:1100px;border:0" loading="lazy"></iframe>`}</textarea>
+      <div class="row-actions"><button class="btn small primary" data-act="onl-copy" data-kind="inquiry">Link kopieren</button><a class="btn small" href="${linkUrl(l)}" target="_blank" rel="noopener">Öffnen</a><button class="btn small" data-act="onl-print" data-kind="inquiry">${icon('printer')} QR-Code drucken</button><button class="btn small" data-act="inq-edit">${icon('sliders')} Einstellungen</button><button class="btn small ghost" data-act="inq-del" aria-label="Formular löschen">${icon('trash')}</button></div></div></div>`
+    : html`<button class="btn primary" data-act="inq-create">${icon('plus')} Formular erstellen</button>`}
+    <label for="s-privacy" class="mt">Link zu Ihrer Datenschutzerklärung (erscheint auf allen Online-Seiten)</label><input id="s-privacy" type="url" placeholder="https://www.ihre-seite.de/datenschutz" value="${s.privacyUrl}" data-change="onl-privacy"></section>`;
+}
+CHANGES['onl-privacy'] = el => { const v = el.value.trim(); if (v && !/^https:\/\/[^\s"<>]{3,300}$/.test(v)) { toast('Bitte eine Adresse mit https:// eingeben.', 'error'); return; } state.settings.privacyUrl = v; persist(); onlineTick(true); toast('Gespeichert.'); };
+ACTIONS['inq-create'] = async () => {
+  if (!onlOk() || state.settings.inquiryLink) return; const l = newLink();
+  await pushLink(l, 'inquiry', inquiryPayload(l), null, true); state.settings.inquiryLink = l; audit('Anfrageformular erstellt'); persist(); rerender(); toast('Anfrageformular erstellt.');
+};
+ACTIONS['inq-edit'] = async () => {
+  const l = state.settings.inquiryLink; if (!l) return;
+  const r = await modal({ title: 'Anfrageformular', body: html`<label class="check plain"><input type="checkbox" name="open" ${l.open ? 'checked' : ''}><span>Formular nimmt Anfragen an</span></label>
+    <label for="iq-intro">Begrüßungstext</label><textarea id="iq-intro" name="intro" rows="3" maxlength="1000">${l.intro}</textarea>
+    <label for="iq-types">Auswahl „${IS_SP ? 'Art der Veranstaltung' : 'Art der Arbeiten'}“ (durch Komma getrennt, leer = Standard)</label><input id="iq-types" name="types" maxlength="1000" value="${state.settings.inquiryTypes}">` });
+  if (!r) return; const open = r.open === 'on'; if (open !== l.open) await setShareOpen(l, open);
+  l.intro = S(r.intro, 1000); state.settings.inquiryTypes = S(r.types, 1000); await pushLink(l, 'inquiry', inquiryPayload(l), null, false); persist(); rerender(); toast('Gespeichert.');
+};
+ACTIONS['inq-del'] = async () => {
+  const l = state.settings.inquiryLink; if (!l || !await confirmDlg({ title: 'Anfrageformular löschen?', message: 'Der Link und eingebettete Formulare funktionieren danach nicht mehr. Bereits übernommene Anfragen bleiben als Aufträge erhalten.', confirm: 'Löschen' })) return;
+  await api(`shares?id=eq.${l.id}`, { method: 'DELETE', prefer: 'return=minimal' }); state.settings.inquiryLink = null; persist(); rerender(); toast('Anfrageformular gelöscht.');
+};
+
+// ---------- Übersicht: neue Online-Einsendungen ----------
+function onlineDashCard() {
+  if (!onlOk() || !featOn('online')) return '';
+  const list = state.orders.map(o => ({ o, n: newsOf(o) })).filter(x => x.n.length).sort((a, b) => b.n[b.n.length - 1].at.localeCompare(a.n[a.n.length - 1].at)).slice(0, 8);
+  if (!list.length) return '';
+  return html`<section class="card" data-feat="online"><div class="card-head"><h2>Neu von Kunden & Gästen</h2><span class="badge">${list.reduce((s, x) => s + x.n.length, 0)}</span></div>${list.map(({ o, n }) => html`<div class="dash-row"><div><a href="#/order/${o.id}/online">${o.title}</a><div class="muted small">${n.slice(-3).map(x => x.t).join(' · ')}</div></div><span class="small muted">${fmtDT(n[n.length - 1].at)}</span></div>`)}</section>`;
+}
+
+// ---- 32_books.js ----
+// ===================== Buchhaltung: Ausgaben & Einnahmen, Bankimport, Einnahmen-Überschuss-Rechnung (EÜR) =====================
+// Gleiche Datei in HandwerkerPilot und StagePilot. Daten: state.ledger = { entries, rules, seen } – im Team als ein
+// verschlüsselter Datensatz „ledger“, den nur Chef und Büro lesen. Einnahmen aus Rechnungen kommen aus den Zahlungen
+// der Rechnungen (Zufluss-Prinzip); hier werden nur zusätzliche Buchungen gespeichert.
+// Hilfsmittel für die Buchführung – ersetzt keine Steuerberatung; die amtliche Anlage EÜR wird über ELSTER übermittelt.
+const BK_OUT = [['material', 'Waren, Material, Mietgeräte'], ['fremd', 'Fremdleistungen / Subunternehmer'], ['personal', 'Personal (Löhne, Aushilfen)'], ['miete', 'Raumkosten, Lager, Miete'], ['fahrzeug', 'Fahrzeugkosten, Kraftstoff'], ['reise', 'Reisekosten, Übernachtung'],
+  ['werbung', 'Werbung, Website'], ['it', 'Telefon, Internet, Software'], ['lizenz', APP_ID === 'stagepilot' ? 'Musik- und Software-Lizenzen (GEMA …)' : 'Lizenzen, Gebühren'], ['versicherung', 'Versicherungen, Beiträge'], ['buero', 'Bürobedarf, Porto'], ['beratung', 'Steuerberatung, Buchführung, Recht'],
+  ['bank', 'Kontoführung, Zinsen'], ['gwg', 'Geringwertige Wirtschaftsgüter (bis 800 € netto)'], ['afa', 'Anlagegut (Abschreibung über Jahre)'], ['sonst', 'Sonstige Betriebsausgaben'], ['steuer', 'Umsatzsteuer an das Finanzamt'], ['privat', 'Privat (nicht betrieblich)']];
+const BK_IN = [['erloes', 'Sonstige Betriebseinnahme'], ['ust', 'Umsatzsteuer-Erstattung vom Finanzamt'], ['privat', 'Privateinlage (nicht betrieblich)']];
+const BK_PAY = ['Bank', 'Bar', 'Karte', 'PayPal', 'Sonstiges'];
+const BK_NOVAT = new Set(['personal', 'versicherung', 'bank', 'steuer', 'privat', 'ust']);
+const bkLabel = (type, cat) => ((type === 'in' ? BK_IN : BK_OUT).find(c => c[0] === cat) || [, cat])[1];
+function ledgerSan(l) {
+  const x = l && typeof l === 'object' ? l : {};
+  const outK = BK_OUT.map(c => c[0]), inK = BK_IN.map(c => c[0]);
+  return {
+    entries: arr(x.entries).filter(e => e && typeof e === 'object').slice(0, 20000).map(e => { const type = e.type === 'in' ? 'in' : 'out'; return { id: ID(e.id) || uid(), type, date: D(e.date) || todayISO(), amount: num(e.amount, 1e9), vat: [0, 7, 19].includes(e.vat) ? e.vat : 0, cat: E(e.cat, type === 'in' ? inK : outK, type === 'in' ? 'erloes' : 'sonst'), text: S(e.text, 300), payee: S(e.payee, 150), pay: E(e.pay, BK_PAY, 'Bank'), ref: S(e.ref, 16), years: Math.max(1, Math.min(30, Math.round(num(e.years, 30)) || 3)), orderId: ID(e.orderId) || '', createdAt: TS(e.createdAt) }; }).filter(e => e.amount > 0),
+    rules: arr(x.rules).filter(r => r && typeof r === 'object' && typeof r.m === 'string' && r.m.length >= 3).slice(0, 500).map(r => ({ m: S(r.m, 60).toLowerCase(), cat: E(r.cat, [...outK, ...inK], 'sonst'), vat: [0, 7, 19].includes(r.vat) ? r.vat : 19 })),
+    seen: arr(x.seen).filter(h => typeof h === 'string' && /^[a-z0-9]{4,16}$/.test(h)).slice(-15000)
+  };
+}
+const led = () => { if (!state.ledger) state.ledger = ledgerSan({}); return state.ledger; };
+const smallBiz = () => !!state.settings.smallBusiness;
+// Netto/USt eines Bruttobetrags
+const bkSplit = (gross, rate) => { if (smallBiz() || !rate) return { net: r2(gross), vat: 0 }; const net = r2(gross / (1 + rate / 100)); return { net, vat: r2(gross - net) }; };
+
+// ---------- Auswertung je Jahr ----------
+function afaShare(e, year) {
+  // linear, monatsgenau ab Anschaffungsmonat (§ 7 Abs. 1 EStG)
+  const net = bkSplit(e.amount, e.vat).net, months = e.years * 12, per = net / months, y0 = +e.date.slice(0, 4), m0 = +e.date.slice(5, 7) - 1;
+  const start = y0 * 12 + m0, from = Math.max(start, year * 12), to = Math.min(start + months, year * 12 + 12);
+  if (to <= from) return 0;
+  return to === start + months ? r2(net - r2(per * (from - start))) : r2(per * (to - from));
+}
+function invoiceIncome(year) {
+  const rows = [];
+  for (const { o, inv } of allInvoices()) {
+    if (inv.status === 'Entwurf' || inv.kind === 'Stornorechnung') continue;
+    const c = invCalc(inv), ratio = c.gross > 0 ? c.vat / c.gross : 0;
+    for (const p of inv.payments) if (!year || p.date.startsWith(year + '-')) { const vat = r2(p.amount * ratio); rows.push({ date: p.date, gross: p.amount, net: r2(p.amount - vat), vat, rate: c.rate, text: `${inv.number} · ${custName(o)}`, order: o, inv }); }
+  }
+  return rows.sort((a, b) => a.date.localeCompare(b.date));
+}
+function euer(year) {
+  const y = String(year), inv = invoiceIncome(y), E2 = led().entries;
+  const r = { year: y, sales: 0, salesVat: 0, otherIn: 0, otherInVat: 0, ustBack: 0, out: {}, afa: 0, gwg: 0, vorsteuer: 0, ustPaid: 0, months: Array.from({ length: 12 }, () => ({ ust: 0, vst: 0 })) };
+  for (const p of inv) { r.sales += p.net; r.salesVat += p.vat; r.months[+p.date.slice(5, 7) - 1].ust += p.vat; }
+  for (const e of E2) {
+    if (e.cat === 'privat') continue;
+    if (e.cat === 'afa') { r.afa += afaShare(e, +y); if (!e.date.startsWith(y)) continue; const s = bkSplit(e.amount, e.vat); r.vorsteuer += s.vat; r.months[+e.date.slice(5, 7) - 1].vst += s.vat; continue; }
+    if (!e.date.startsWith(y)) continue;
+    const s = bkSplit(e.amount, BK_NOVAT.has(e.cat) ? 0 : e.vat), mo = r.months[+e.date.slice(5, 7) - 1];
+    if (e.type === 'in') { if (e.cat === 'ust') r.ustBack += e.amount; else { r.otherIn += s.net; r.otherInVat += s.vat; mo.ust += s.vat; } continue; }
+    if (e.cat === 'steuer') { r.ustPaid += e.amount; continue; }
+    if (e.cat === 'gwg') r.gwg += s.net; else r.out[e.cat] = (r.out[e.cat] || 0) + s.net;
+    r.vorsteuer += s.vat; mo.vst += s.vat;
+  }
+  const k = Object.keys(r); for (const x of k) if (typeof r[x] === 'number') r[x] = r2(r[x]);
+  for (const x of Object.keys(r.out)) r.out[x] = r2(r.out[x]); r.months.forEach(m => { m.ust = r2(m.ust); m.vst = r2(m.vst); });
+  r.inTotal = r2(r.sales + r.salesVat + r.otherIn + r.otherInVat + r.ustBack);
+  r.outTotal = r2(Object.values(r.out).reduce((s, v) => s + v, 0) + r.afa + r.gwg + r.vorsteuer + r.ustPaid);
+  r.profit = r2(r.inTotal - r.outTotal);
+  return r;
+}
+
+// ---------- Seite „Buchhaltung“ ----------
+NAV.splice(NAV.findIndex(n => n && n[0] === 'invoices') + 1, 0, ['books', 'Buchhaltung', 'euro']);
+WORKER_HIDDEN.add('books');
+const bkYear = () => ui.bkYear || new Date().getFullYear();
+const bkYears = () => { const s = new Set([new Date().getFullYear()]); led().entries.forEach(e => s.add(+e.date.slice(0, 4))); invoiceIncome('').forEach(p => s.add(+p.date.slice(0, 4))); return [...s].sort((a, b) => b - a); };
+ROUTES.books = (arg = '') => {
+  const tab = ['', 'bank', 'euer'].includes(arg) ? arg : '', y = bkYear();
+  const tabs = [['', 'Buchungen'], ['bank', 'Kontoauszug importieren'], ['euer', 'EÜR & Umsatzsteuer']];
+  return html`${pageHead('Buchhaltung', 'Ausgaben und Einnahmen, Kontoauszug einlesen, Einnahmen-Überschuss-Rechnung.', html`<div class="actions"><label class="sr-only" for="bk-y">Jahr</label><select id="bk-y" data-change="bk-year">${bkYears().map(v => html`<option ${v === y ? 'selected' : ''}>${v}</option>`)}</select><button class="btn" data-act="bk-new" data-type="in">${icon('plus')} Einnahme</button><button class="btn primary" data-act="bk-new" data-type="out">${icon('plus')} Ausgabe</button></div>`)}
+    <nav class="otabs" aria-label="Bereiche der Buchhaltung">${tabs.map(([k, l]) => html`<a href="#/books${k ? '/' + k : ''}" class="${k === tab ? 'active' : ''}">${l}</a>`)}</nav>
+    ${tab === 'bank' ? bankTpl() : tab === 'euer' ? euerTpl(y) : bookingsTpl(y)}`;
+};
+CHANGES['bk-year'] = el => { ui.bkYear = +el.value; rerender(); };
+function bookingsTpl(y) {
+  const q = (ui.bkQ || '').toLowerCase(), ys = String(y);
+  const rows = [...invoiceIncome(ys).map(p => ({ src: 'inv', date: p.date, type: 'in', gross: p.gross, label: 'Zahlung Rechnung', text: p.text, link: `#/order/${p.order.id}/rechnung` })),
+    ...led().entries.filter(e => e.date.startsWith(ys) || (e.cat === 'afa' && afaShare(e, y) > 0)).map(e => ({ src: 'led', e, date: e.date, type: e.type, gross: e.amount, label: bkLabel(e.type, e.cat), text: [e.payee, e.text].filter(Boolean).join(' · ') }))]
+    .filter(r => !q || (r.label + ' ' + r.text).toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
+  const sIn = r2(rows.filter(r => r.type === 'in' && !(r.e && r.e.cat === 'privat')).reduce((s, r) => s + r.gross, 0)), sOut = r2(rows.filter(r => r.type === 'out' && r.e && r.e.cat !== 'privat' && r.e.date.startsWith(ys)).reduce((s, r) => s + r.gross, 0));
+  return html`<div class="metrics"><div class="metric"><span>Einnahmen ${y} (brutto)</span><strong>${eur(sIn)}</strong></div><div class="metric"><span>Ausgaben ${y} (brutto)</span><strong>${eur(sOut)}</strong></div><div class="metric"><span>Gewinn laut EÜR</span><strong>${eur(euer(y).profit)}</strong></div></div>
+  <section class="card"><input type="search" id="bk-q" placeholder="Buchungen durchsuchen …" value="${ui.bkQ || ''}" data-input="bk-q" aria-label="Buchungen durchsuchen">
+  ${rows.length ? html`<div class="table-wrap mt"><table><thead><tr><th>Datum</th><th>Art</th><th>Text</th><th class="r">Betrag</th><th></th></tr></thead><tbody>${rows.map(r => html`<tr><td class="nowrap">${fmtD(r.date)}</td><td>${r.label}${r.e && r.e.cat === 'afa' ? html` <span class="small muted">(${r.e.years} J.)</span>` : ''}</td><td>${r.link ? html`<a href="${r.link}">${r.text}</a>` : r.text}</td><td class="r nowrap ${r.type === 'in' ? 'ok-text' : ''}">${r.type === 'in' ? '+' : '−'} ${eur(r.gross)}</td>
+    <td class="nowrap">${r.src === 'led' ? html`<button class="icon-btn" data-act="bk-edit" data-id="${r.e.id}" aria-label="Bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="bk-del" data-id="${r.e.id}" aria-label="Löschen">${icon('trash')}</button>` : ''}</td></tr>`)}</tbody></table></div>`
+    : empty('Noch keine Buchungen in ' + y + '.', 'Ausgaben erfassen oder den Kontoauszug Ihrer Bank einlesen – Zahlungseingänge werden dabei automatisch den offenen Rechnungen zugeordnet.', html`<a class="btn primary" href="#/books/bank">Kontoauszug importieren</a>`)}
+  <p class="hint">Einnahmen aus Rechnungen erscheinen hier automatisch, sobald eine Zahlung gebucht ist (Reiter „Rechnung“ im Auftrag oder Bankimport).</p></section>`;
+}
+INPUTS['bk-q'] = el => { ui.bkQ = el.value; const pos = el.selectionStart; rerender(); const n = $('#bk-q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+
+async function bkForm(e, type) {
+  const isNew = !e, b = e || { type, date: todayISO(), amount: '', vat: smallBiz() ? 0 : 19, cat: type === 'in' ? 'erloes' : 'material', text: '', payee: '', pay: 'Bank', years: 3, orderId: '' };
+  const cats = b.type === 'in' ? BK_IN : BK_OUT, orders = [...state.orders].sort((x, y) => (y.start || '').localeCompare(x.start || '')).slice(0, 300);
+  const r = await modal({ title: isNew ? (b.type === 'in' ? 'Einnahme erfassen' : 'Ausgabe erfassen') : 'Buchung bearbeiten', wide: true, submit: 'Speichern', body: html`<div class="fields">
+    <div><label for="bk-d">Datum (bezahlt am) *</label><input id="bk-d" name="date" type="date" required value="${b.date}"></div>
+    <div><label for="bk-a">Betrag brutto € *</label><input id="bk-a" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required value="${b.amount}"></div>
+    <div class="full"><label for="bk-c">Kategorie</label><select id="bk-c" name="cat">${cats.map(([k, l]) => html`<option value="${k}" ${k === b.cat ? 'selected' : ''}>${l}</option>`)}</select></div>
+    ${smallBiz() ? '' : html`<div><label for="bk-v">Umsatzsteuer</label><select id="bk-v" name="vat">${[19, 7, 0].map(v => html`<option value="${v}" ${v === b.vat ? 'selected' : ''}>${v} %</option>`)}</select></div>`}
+    <div><label for="bk-p">Bezahlt per</label><select id="bk-p" name="pay">${BK_PAY.map(p => html`<option ${p === b.pay ? 'selected' : ''}>${p}</option>`)}</select></div>
+    <div><label for="bk-pe">${b.type === 'in' ? 'Von' : 'An'} (Firma/Person)</label><input id="bk-pe" name="payee" maxlength="150" value="${b.payee}"></div>
+    <div><label for="bk-t">Text / Beleg-Nr.</label><input id="bk-t" name="text" maxlength="300" value="${b.text}" placeholder="z. B. Rechnung 4711, Kabel und Stecker"></div>
+    ${b.type === 'out' ? html`<div><label for="bk-y2">Nutzungsdauer (nur Anlagegut)</label><select id="bk-y2" name="years">${[1, 3, 4, 5, 6, 7, 8, 10, 13, 15].map(v => html`<option value="${v}" ${v === b.years ? 'selected' : ''}>${v} Jahre</option>`)}</select></div>` : ''}
+    <div class="full"><label for="bk-o">Zu Auftrag (optional)</label><select id="bk-o" name="orderId"><option value="">–</option>${orders.map(o => html`<option value="${o.id}" ${o.id === b.orderId ? 'selected' : ''}>${o.number} · ${o.title}</option>`)}</select></div></div>
+    <p class="hint">Anschaffungen über 800 € netto (z. B. Boxen, Mischpult, Fahrzeug) als „Anlagegut“ buchen – die App verteilt den Betrag monatsgenau auf die Nutzungsdauer (AfA). Bis 800 € netto: „Geringwertige Wirtschaftsgüter“ – voll im Kaufjahr.</p>`,
+    validate: d => { const a = num(d.amount, 1e9); if (!a) throw new Error('Bitte einen Betrag eingeben.'); if (d.cat === 'gwg' && bkSplit(a, +d.vat || 0).net > 800) throw new Error('Über 800 € netto bitte als „Anlagegut“ buchen.'); return d; } });
+  if (!r) return;
+  const n = ledgerSan({ entries: [{ ...(e || {}), ...r, type: b.type, amount: num(r.amount, 1e9), vat: smallBiz() ? 0 : +r.vat || 0, years: +r.years || 3, createdAt: e ? e.createdAt : nowISO() }] }).entries[0];
+  if (isNew) led().entries.push(n); else Object.assign(e, n, { id: e.id });
+  if (r.payee && r.payee.trim().length >= 3) learnRule(r.payee, n.cat, n.vat);
+  audit(isNew ? 'Buchung erfasst' : 'Buchung geändert', `${bkLabel(n.type, n.cat)} ${eur(n.amount)}`); persist(); rerender(); toast('Gespeichert.');
+}
+ACTIONS['bk-new'] = d => bkForm(null, d.type === 'in' ? 'in' : 'out');
+ACTIONS['bk-edit'] = d => { const e = led().entries.find(x => x.id === d.id); if (e) return bkForm(e, e.type); };
+ACTIONS['bk-del'] = async d => {
+  const L = led(), i = L.entries.findIndex(x => x.id === d.id); if (i < 0) return; const e = L.entries[i];
+  if (!await confirmDlg({ title: 'Buchung löschen?', message: `${bkLabel(e.type, e.cat)} über ${eur(e.amount)} vom ${fmtD(e.date)}.`, confirm: 'Löschen' })) return;
+  L.entries.splice(i, 1); if (e.ref) L.seen = L.seen.filter(h => h !== e.ref); audit('Buchung gelöscht', eur(e.amount)); persist(); rerender();
+};
+const normName = s => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, ' ').trim();
+function learnRule(payee, cat, vat) {
+  const m = normName(payee).split(' ').filter(w => w.length >= 3).slice(0, 3).join(' '); if (m.length < 3) return;
+  const L = led(), ex = L.rules.find(r => r.m === m); if (ex) Object.assign(ex, { cat, vat }); else L.rules.push({ m, cat, vat }); if (L.rules.length > 500) L.rules.shift();
+}
+
+// ---------- Kontoauszug: CSV (alle gängigen Banken) oder CAMT.053 (XML) ----------
+const deUml = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z]/g, '');
+function parseCsvText(t) {
+  const first = t.split(/\r?\n/).slice(0, 30).join('\n'), delim = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : (first.match(/\t/g) || []).length > (first.match(/,/g) || []).length ? '\t' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true; else if (ch === delim) { row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim()));
+}
+function parseAmount(v) {
+  let s = String(v || '').replace(/\s|€|EUR/gi, '').replace(/[−–]/g, '-'); if (!s) return NaN;
+  let neg = false; if (/^-/.test(s)) { neg = true; s = s.slice(1); } else if (/-$/.test(s)) { neg = true; s = s.slice(0, -1); } else if (/^\+/.test(s)) s = s.slice(1);
+  if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+  const n = Number(s); return Number.isFinite(n) ? (neg ? -n : n) : NaN;
+}
+function parseDate(v) {
+  const s = String(v || '').trim(); let m;
+  if ((m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s))) return `${m[1]}-${m[2]}-${m[3]}`;
+  if ((m = /^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/.exec(s))) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return D(`${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`); }
+  return '';
+}
+function bankFromCsv(text) {
+  const rows = parseCsvText(text);
+  const hi = rows.findIndex(r => { const h = r.map(deUml); return h.some(x => /^(buchungstag|buchungsdatum|datum|valuta|valutadatum|wertstellung|bookingdate|date)$/.test(x)) && h.some(x => /^(betrag|umsatz|amount)/.test(x) || x === 'soll' || x === 'haben'); });
+  if (hi < 0) throw new Error('In der Datei wurde keine Kopfzeile mit Datum und Betrag gefunden. Bitte den Umsatzexport als CSV (oder CAMT.053) aus dem Online-Banking verwenden.');
+  const h = rows[hi].map(deUml), col = re => h.findIndex(x => re.test(x));
+  const cD = col(/^(buchungstag|buchungsdatum|bookingdate)$/) >= 0 ? col(/^(buchungstag|buchungsdatum|bookingdate)$/) : col(/^(datum|date|valuta|valutadatum|wertstellung)$/);
+  const cA = col(/^(betrag|umsatz|amount)/), cS = col(/^soll$/), cH = col(/^haben$/), cSH = col(/^(sollhaben|sh)$/);
+  const cN = [/beguenstigt|zahlungspflicht/, /auftraggeberempf|empfaengerauftraggeber/, /zahlungsbeteiligt/, /^(empfaenger|zahlungsempfaenger|zahlungsempfaengerin|auftraggeber|name|payee|gegenpartei|partner)/].map(col).find(i => i >= 0) ?? -1;
+  const cP = [/verwendungszweck/, /^(beschreibung|purpose|reference|referenz)/, /buchungstext|umsatzart|vorgang/].map(col).find(i => i >= 0) ?? -1;
+  const cT = col(/buchungstext|umsatzart|vorgang/);
+  const out = [];
+  for (const r of rows.slice(hi + 1)) {
+    if (r.length < 2) continue; const date = parseDate(r[cD]); if (!date) continue;
+    let a = cA >= 0 ? parseAmount(r[cA]) : NaN;
+    if (cA < 0 && (cS >= 0 || cH >= 0)) { const s = parseAmount(r[cS]), hb = parseAmount(r[cH]); a = (Number.isFinite(hb) && hb ? Math.abs(hb) : 0) - (Number.isFinite(s) && s ? Math.abs(s) : 0); }
+    if (cSH >= 0 && /^s/i.test(r[cSH] || '')) a = -Math.abs(a);
+    if (!Number.isFinite(a) || !a) continue;
+    out.push({ date, amount: r2(a), name: S(r[cN] || '', 150), purpose: S([r[cP], cT >= 0 && cT !== cP ? r[cT] : ''].filter(Boolean).join(' · '), 400) });
+  }
+  return out;
+}
+function bankFromCamt(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml'); if (doc.getElementsByTagName('parsererror').length) throw new Error('Die XML-Datei ist beschädigt.');
+  const all = (el, n) => [...el.getElementsByTagNameNS('*', n)], one = (el, n) => all(el, n)[0], txt = (el, n) => { const x = el && one(el, n); return x ? x.textContent.trim() : ''; };
+  return all(doc, 'Ntry').map(n => {
+    const crdt = txt(n, 'CdtDbtInd') === 'CRDT', amt = parseFloat(txt(n, 'Amt')) || 0, bd = one(n, 'BookgDt') || one(n, 'ValDt');
+    const party = one(n, crdt ? 'Dbtr' : 'Cdtr'), name = party ? txt(party, 'Nm') : '';
+    const purpose = all(n, 'Ustrd').map(x => x.textContent.trim()).join(' ') || txt(n, 'AddtlNtryInf');
+    return { date: D((txt(bd, 'Dt') || txt(bd, 'DtTm')).slice(0, 10)), amount: r2(crdt ? amt : -amt), name: S(name, 150), purpose: S(purpose, 400) };
+  }).filter(t => t.date && t.amount);
+}
+const txHash = t => { let h = 0x811c9dc5; for (const c of `${t.date}|${t.amount}|${t.name}|${t.purpose}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36) + t.amount.toFixed(2).replace(/\D/g, '').slice(-4); };
+const BK_HINTS = [[/finanzamt/, 'steuer', 0], [/gema|gvl/, 'lizenz', 19], [/telekom|vodafone|o2 |telefonica|1&1|congstar|unitymedia|strato|ionos|hetzner|adobe|microsoft|google|apple\.com|spotify|serato|rekordbox|pioneer dj|dropbox/, 'it', 19], [/aral|shell|esso|jet |total|tankstelle|agip|avia|bft/, 'fahrzeug', 19],
+  [/versicherung|allianz|huk|axa|ergo|signal iduna|gothaer|provinzial|r\+v|ihk|handwerkskammer|berufsgenossenschaft|bg bau|vbg/, 'versicherung', 0], [/miete|lagerraum|lagerbox/, 'miete', 19], [/thomann|music store|musicstore|session|just music|huss|adam hall|hornbach|obi|bauhaus|würth|wuerth|toom|conrad|reichelt|amazon/, 'material', 19],
+  [/deutsche bahn|db vertrieb|hotel|booking\.com|airbnb|lufthansa|flixbus/, 'reise', 7], [/steuerberat|datev|lexware|sevdesk/, 'beratung', 19], [/entgelt|kontofuehrung|kontoführung|zinsen|abschluss/, 'bank', 0], [/lohn|gehalt|minijob|knappschaft/, 'personal', 0], [/deutsche post|dhl|porto/, 'buero', 19]];
+function suggest(t, openInv) {
+  const txt = normName(t.name + ' ' + t.purpose);
+  if (t.amount > 0) {
+    const up = (t.purpose + ' ' + t.name).toUpperCase().replace(/\s+/g, '');
+    let m = openInv.find(x => x.inv.number && (up.includes(x.inv.number.toUpperCase()) || up.includes(x.inv.number.toUpperCase().replace(/-/g, ''))));
+    if (!m) { const same = openInv.filter(x => Math.abs(x.open - t.amount) < 0.01); if (same.length === 1) m = same[0]; }
+    if (m) return { act: `inv:${m.o.id}:${m.inv.id}`, vat: 19 };
+    if (/finanzamt/.test(txt)) return { act: 'in:ust', vat: 0 };
+    return { act: 'in:erloes', vat: smallBiz() ? 0 : 19 };
+  }
+  const r = led().rules.find(x => txt.includes(x.m)); if (r) return { act: `out:${r.cat}`, vat: r.vat };
+  const hnt = BK_HINTS.find(([re]) => re.test(txt)); if (hnt) return { act: `out:${hnt[1]}`, vat: hnt[2] };
+  return { act: 'out:sonst', vat: 19 };
+}
+let bankRows = [];
+function bankTpl() {
+  return html`<section class="card"><h2>Kontoauszug einlesen</h2><p class="muted">Im Online-Banking die Umsätze als <strong>CSV</strong> (Sparkasse, Volksbank, Commerzbank, Deutsche Bank, Postbank, ING, DKB, N26, Comdirect …) oder als <strong>CAMT.053 (XML)</strong> herunterladen und hier auswählen. Die Datei wird nur auf diesem Gerät gelesen.</p>
+    <label class="btn primary file-btn">${icon('file')} Datei auswählen<input type="file" accept=".csv,.txt,.xml,text/csv,application/xml,text/xml" data-change="bk-file"></label>
+    <ul class="ok-list mt"><li>Zahlungseingänge werden offenen Rechnungen zugeordnet (Rechnungsnummer im Verwendungszweck oder passender Betrag) und als bezahlt gebucht.</li><li>Ausgaben bekommen einen Kategorie-Vorschlag. Was Sie einmal zuordnen, merkt sich die App für den nächsten Import.</li><li>Bereits eingelesene Umsätze werden erkannt und nicht doppelt gebucht.</li></ul></section>`;
+}
+CHANGES['bk-file'] = async el => {
+  const f = el.files && el.files[0]; el.value = ''; if (!f) return; if (f.size > 20e6) throw new Error('Die Datei ist zu groß (max. 20 MB).');
+  const buf = new Uint8Array(await f.arrayBuffer()); let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { text = new TextDecoder('windows-1252').decode(buf); }
+  text = text.replace(/^﻿/, '');
+  const tx = /<Document[\s>]/.test(text) && /camt\.05/.test(text) ? bankFromCamt(text) : bankFromCsv(text);
+  if (!tx.length) throw new Error('Keine Umsätze in der Datei gefunden.');
+  const seen = new Set(led().seen), fresh = tx.map(t => ({ ...t, h: txHash(t) })).filter(t => !seen.has(t.h));
+  if (!fresh.length) { toast(`Alle ${tx.length} Umsätze wurden schon früher eingelesen.`, 'info'); return; }
+  return bankReview(fresh, tx.length - fresh.length);
+};
+async function bankReview(rows, dup) {
+  const openInv = allInvoices().filter(x => x.inv.status === 'Gestellt').map(x => ({ ...x, open: invCalc(x.inv).open })).filter(x => x.open > 0.004);
+  bankRows = rows.slice(0, 500).map(t => ({ ...t, s: suggest(t, openInv) }));
+  const invOpt = (t) => openInv.map(x => html`<option value="inv:${x.o.id}:${x.inv.id}" ${t.s.act === `inv:${x.o.id}:${x.inv.id}` ? 'selected' : ''}>Zahlung zu ${x.inv.number} (${custName(x.o)}, offen ${eur(x.open)})</option>`);
+  const sel = (t, i) => html`<select name="a_${i}" aria-label="Zuordnung">${t.amount > 0 ? html`${invOpt(t)}${BK_IN.map(([k, l]) => html`<option value="in:${k}" ${t.s.act === 'in:' + k ? 'selected' : ''}>${l}</option>`)}` : BK_OUT.map(([k, l]) => html`<option value="out:${k}" ${t.s.act === 'out:' + k ? 'selected' : ''}>${l}</option>`)}<option value="skip">nicht buchen</option></select>`;
+  const vsel = (t, i) => smallBiz() ? '' : html`<select name="v_${i}" aria-label="USt">${[19, 7, 0].map(v => html`<option value="${v}" ${v === t.s.vat ? 'selected' : ''}>${v} %</option>`)}</select>`;
+  const nInv = bankRows.filter(t => t.s.act.startsWith('inv:')).length;
+  const r = await modal({ title: `${bankRows.length} neue Umsätze`, wide: true, submit: 'Buchen', body: html`<p class="muted small">${dup ? `${dup} Umsätze waren schon eingelesen und werden übersprungen. ` : ''}${nInv ? `${nInv} Zahlungseingang/-eingänge passen zu offenen Rechnungen. ` : ''}Bitte prüfen und bei Bedarf ändern.</p>
+    <div class="table-wrap bank-rev"><table><thead><tr><th>Datum</th><th>Name / Verwendungszweck</th><th class="r">Betrag</th><th>Buchen als</th>${smallBiz() ? '' : html`<th>USt</th>`}</tr></thead><tbody>${bankRows.map((t, i) => html`<tr><td class="nowrap">${fmtD(t.date)}</td><td><strong>${t.name}</strong><div class="small muted">${t.purpose.slice(0, 140)}</div></td><td class="r nowrap ${t.amount > 0 ? 'ok-text' : ''}">${eur(t.amount)}</td><td>${sel(t, i)}</td>${smallBiz() ? '' : html`<td>${vsel(t, i)}</td>`}</tr>`)}</tbody></table></div>` });
+  if (!r) return;
+  let nPay = 0, nIn = 0, nOut = 0; const L = led();
+  bankRows.forEach((t, i) => {
+    const a = r['a_' + i] || 'skip', vat = smallBiz() ? 0 : +r['v_' + i] || 0; L.seen.push(t.h); if (a === 'skip') return;
+    if (a.startsWith('inv:')) { const [, oid, iid] = a.split(':'), o = ord(oid), inv = o && o.invoices.find(x => x.id === iid); if (!inv) return; inv.payments.push({ id: uid(), date: t.date, amount: r2(Math.abs(t.amount)), note: 'Bankimport: ' + (t.name || '').slice(0, 80) }); if (invCalc(inv).open <= 0.004) inv.status = 'Bezahlt'; o.updatedAt = nowISO(); nPay++; return; }
+    const [type, cat] = a.split(':');
+    L.entries.push(ledgerSan({ entries: [{ type, cat, date: t.date, amount: Math.abs(t.amount), vat: BK_NOVAT.has(cat) ? 0 : vat, payee: t.name, text: t.purpose.slice(0, 300), pay: 'Bank', ref: t.h, createdAt: nowISO() }] }).entries[0]);
+    if (t.name) learnRule(t.name, cat, BK_NOVAT.has(cat) ? 0 : vat);
+    if (type === 'in') nIn++; else nOut++;
+  });
+  if (L.seen.length > 15000) L.seen.splice(0, L.seen.length - 15000);
+  audit('Kontoauszug eingelesen', `${nPay} Zahlungen, ${nIn} Einnahmen, ${nOut} Ausgaben`); persist(); go('#/books');
+  toast(`Gebucht: ${nPay} Rechnungszahlung(en), ${nIn} sonstige Einnahme(n), ${nOut} Ausgabe(n).`);
+}
+
+// ---------- EÜR ----------
+function euerRows(r) {
+  const outs = BK_OUT.filter(([k]) => r.out[k]).map(([k, l]) => [l, r.out[k]]);
+  return {
+    inRows: [['Umsatzerlöse (bezahlte Rechnungen, netto)', r.sales], ['Sonstige Betriebseinnahmen (netto)', r.otherIn], ...(smallBiz() ? [] : [['Vereinnahmte Umsatzsteuer', r2(r.salesVat + r.otherInVat)], ['Umsatzsteuer-Erstattungen', r.ustBack]])].filter(x => x[1] || x[0].startsWith('Umsatzerlöse')),
+    outRows: [...outs, ['Geringwertige Wirtschaftsgüter', r.gwg], ['Abschreibungen (AfA)', r.afa], ...(smallBiz() ? [] : [['Gezahlte Vorsteuer', r.vorsteuer], ['An das Finanzamt gezahlte Umsatzsteuer', r.ustPaid]])].filter(x => x[1])
+  };
+}
+function euerTpl(y) {
+  const r = euer(y), { inRows, outRows } = euerRows(r), M = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  return html`<div class="grid2"><section class="card"><div class="card-head"><h2>Einnahmen-Überschuss-Rechnung ${y}</h2><div class="actions"><button class="btn small" data-act="euer-print">${icon('printer')} Drucken</button><button class="btn small" data-act="euer-csv">${icon('download')} CSV</button></div></div>
+    <table class="sum-tbl"><tbody><tr class="sub"><th colspan="2">Betriebseinnahmen</th></tr>${inRows.map(([k, v]) => html`<tr><td>${k}</td><td class="r">${eur(v)}</td></tr>`)}<tr class="tot"><td>Summe Einnahmen</td><td class="r">${eur(r.inTotal)}</td></tr>
+    <tr class="sub"><th colspan="2">Betriebsausgaben</th></tr>${outRows.length ? outRows.map(([k, v]) => html`<tr><td>${k}</td><td class="r">${eur(v)}</td></tr>`) : html`<tr><td class="muted" colspan="2">keine</td></tr>`}<tr class="tot"><td>Summe Ausgaben</td><td class="r">${eur(r.outTotal)}</td></tr>
+    <tr class="grand"><td>${r.profit >= 0 ? 'Gewinn' : 'Verlust'}</td><td class="r">${eur(r.profit)}</td></tr></tbody></table>
+    <p class="hint">Zufluss-Prinzip: Es zählt das Datum der Zahlung. ${smallBiz() ? 'Kleinunternehmer (§ 19 UStG): alle Beträge brutto.' : 'Beträge netto; Umsatzsteuer und Vorsteuer getrennt ausgewiesen.'} Hilfsmittel für Ihre Buchführung – die Anlage EÜR übermitteln Sie über ELSTER oder Ihre Steuerberatung.</p></section>
+    ${smallBiz() ? '' : html`<section class="card"><h2>Umsatzsteuer je Monat</h2><p class="muted small">Für die Umsatzsteuer-Voranmeldung (Ist-Versteuerung).</p><div class="table-wrap"><table><thead><tr><th>Monat</th><th class="r">USt</th><th class="r">Vorsteuer</th><th class="r">Zahllast</th></tr></thead><tbody>${r.months.map((m, i) => html`<tr><td>${M[i]}</td><td class="r">${eur(m.ust)}</td><td class="r">${eur(m.vst)}</td><td class="r"><strong>${eur(r2(m.ust - m.vst))}</strong></td></tr>`)}${[0, 1, 2, 3].map(qq => { const s = r.months.slice(qq * 3, qq * 3 + 3); const u = r2(s.reduce((a, m) => a + m.ust, 0)), v = r2(s.reduce((a, m) => a + m.vst, 0)); return html`<tr class="q"><td>${qq + 1}. Quartal</td><td class="r">${eur(u)}</td><td class="r">${eur(v)}</td><td class="r"><strong>${eur(r2(u - v))}</strong></td></tr>`; })}</tbody></table></div></section>`}</div>`;
+}
+ACTIONS['euer-print'] = () => {
+  const y = bkYear(), r = euer(y), { inRows, outRows } = euerRows(r), s = state.settings;
+  return printDoc(html`${printHead(`Einnahmen-Überschuss-Rechnung ${y}`, [s.company, s.owner, s.taxId && 'St.-Nr. ' + s.taxId].filter(Boolean).join(' · '))}
+    <table><tbody><tr><th colspan="2">Betriebseinnahmen</th></tr>${inRows.map(([k, v]) => html`<tr><td>${k}</td><td class="r">${eur(v)}</td></tr>`)}<tr><td><strong>Summe Einnahmen</strong></td><td class="r"><strong>${eur(r.inTotal)}</strong></td></tr>
+    <tr><th colspan="2">Betriebsausgaben</th></tr>${outRows.map(([k, v]) => html`<tr><td>${k}</td><td class="r">${eur(v)}</td></tr>`)}<tr><td><strong>Summe Ausgaben</strong></td><td class="r"><strong>${eur(r.outTotal)}</strong></td></tr>
+    <tr><td><strong>${r.profit >= 0 ? 'Gewinn' : 'Verlust'}</strong></td><td class="r"><strong>${eur(r.profit)}</strong></td></tr></tbody></table>
+    <p class="small">Erstellt mit ${APP.name} am ${fmtD(todayISO())}. Zufluss-/Abfluss-Prinzip (§ 11 EStG), Abschreibung linear und monatsgenau. Ohne Gewähr – bitte mit Ihren Belegen abgleichen.</p>`);
+};
+ACTIONS['euer-csv'] = () => {
+  const y = bkYear(), r = euer(y), { inRows, outRows } = euerRows(r);
+  const rows = [['Jahr', 'Bereich', 'Position', 'Betrag'], ...inRows.map(([k, v]) => [y, 'Einnahmen', k, v.toFixed(2).replace('.', ',')]), ...outRows.map(([k, v]) => [y, 'Ausgaben', k, v.toFixed(2).replace('.', ',')]), [y, '', r.profit >= 0 ? 'Gewinn' : 'Verlust', r.profit.toFixed(2).replace('.', ',')], [], ['Datum', 'Art', 'Kategorie', 'Text', 'Brutto', 'USt-Satz', 'Netto', 'USt']];
+  for (const p of invoiceIncome(String(y))) rows.push([fmtD(p.date), 'Einnahme', 'Rechnung', p.text, p.gross.toFixed(2).replace('.', ','), p.rate + ' %', p.net.toFixed(2).replace('.', ','), p.vat.toFixed(2).replace('.', ',')]);
+  for (const e of led().entries.filter(x => x.date.startsWith(String(y))).sort((a, b) => a.date.localeCompare(b.date))) { const s2 = bkSplit(e.amount, BK_NOVAT.has(e.cat) ? 0 : e.vat); rows.push([fmtD(e.date), e.type === 'in' ? 'Einnahme' : 'Ausgabe', bkLabel(e.type, e.cat), [e.payee, e.text].filter(Boolean).join(' · '), e.amount.toFixed(2).replace('.', ','), e.vat + ' %', s2.net.toFixed(2).replace('.', ','), s2.vat.toFixed(2).replace('.', ',')]); }
+  download(`EUER_${y}.csv`, csv(rows), 'text/csv;charset=utf-8');
+};
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
