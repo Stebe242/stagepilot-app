@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5J140U0Jp/D7PizcRE2T3mWXJcYe1I9uBY2gDpVahmI='; style-src 'sha256-Ryte6L/H67FDm5afUowtLJWwJ+2+st8oddWjQ3Z3FrE='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-sf8Jhrzo1ILVie5F3+CxoXJq4HYB1ET6V6CueqyiFRo='; style-src 'sha256-fpLmcZ36Ksa4B21R4G9o7PYxQZwDfDQt9qJboqodrkA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -837,6 +837,17 @@ th.num .th-sort{flex-direction:row-reverse}
 .sort-sel{display:inline-flex;align-items:center;gap:6px;margin:0}
 .sort-sel select{width:auto;min-width:0;padding-top:6px;padding-bottom:6px}
 @media print{.sort-ind{display:none}}
+/* Packliste: Unterreiter Packliste / Rücknahme, Zustand */
+.otabs.sub{margin-top:-6px}
+.otabs button{all:unset;cursor:pointer;padding:10px 14px;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;border-radius:8px 8px 0 0}
+.otabs button:hover{color:var(--text);background:var(--panel)}
+.otabs button.active{color:var(--gold);border-bottom-color:var(--gold)}
+.otabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.count.warn{background:var(--orange,#e8a23a);color:#111}
+table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10%,transparent)}
+.unit-conds{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
+.unit-conds label{display:inline-flex;align-items:center;gap:6px;margin:0}
+.unit-conds select{width:auto;padding:4px 8px;font-size:13px}
 </style>
 </head>
 <body class="gated">
@@ -860,7 +871,7 @@ th.num .th-sort{flex-direction:row-reverse}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.28', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.29', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -998,6 +1009,8 @@ async function unseal(v) {
   try { return await aesDecrypt(dek, v.iv, v.ct); } catch { throw new Error('Datensatz konnte nicht entschlüsselt werden (beschädigt oder falscher Schlüssel).'); }
 }
 
+// Entfernung zum Einsatzort (einfache Strecke, km, eine Nachkommastelle)
+const kmOf = v => { const n = Number(String(v == null ? '' : v).replace(',', '.')); return n > 0 ? Math.min(20000, Math.round(n * 10) / 10) : 0; };
 const emptyState = () => ({ schema: 2, settings: { company: '', owner: '', street: '', zip: '', city: '', zipCity: '', phone: '', email: '', autoLockMin: 10, backupDays: 7, lastBackupAt: '', ...sanSettingsExtras({}) }, customers: [], orders: [], tasks: [], photos: [], seq: {}, audit: [], catalog: defaultCatalog(), employees: [], time: [], timers: [], offerSeq: {}, invoiceSeq: {}, asks: [], avail: [] });
 const cust = id => state.customers.find(c => c.id === id);
 const ord = id => state.orders.find(o => o.id === id);
@@ -1047,7 +1060,7 @@ function sanitizeState(o) {
   st.settings = { company: S(s.company), owner: S(s.owner), street: S(s.street), ...sanZipCity(s), phone: S(s.phone, 50), email: S(s.email, 120), autoLockMin: AUTOLOCK.includes(s.autoLockMin) ? s.autoLockMin : 10, backupDays: [0, 3, 7, 14, 30].includes(s.backupDays) ? s.backupDays : 7, lastBackupAt: s.lastBackupAt ? TS(s.lastBackupAt) : '', featOff: sanFeatOff(s.featOff), profile: ['dj', 'technik', 'beides'].includes(s.profile) ? s.profile : '', datev: sanDatev(s.datev), ...sanSettingsExtras(s) };
   st.customers = arr(o.customers).filter(c => c && typeof c === 'object').slice(0, 20000).map(c => ({ id: uniq(c.id), name: S(c.name).trim() || 'Unbenannt', contact: S(c.contact), phone: S(c.phone, 50), email: S(c.email, 120), street: S(c.street, 300), zip: S(c.zip, 10), city: S(c.city), business: c.business === true, vatId: S(c.vatId, 20).replace(/\s+/g, '').toUpperCase(), buyerRef: S(c.buyerRef, 100), notes: S(c.notes, LIMITS.long), createdAt: TS(c.createdAt), updatedAt: TS(c.updatedAt) }));
   const cids = new Set(st.customers.map(c => c.id));
-  st.orders = arr(o.orders).filter(x => x && typeof x === 'object').slice(0, 50000).map(x => ({ id: uniq(x.id), number: S(x.number, 30).trim(), customerId: cids.has(x.customerId) ? x.customerId : '', title: S(x.title).trim() || 'Ohne Bezeichnung', type: E(x.type, TYPES, 'Sonstiges'), priority: E(x.priority, PRIO, 'Normal'), status: E(x.status, STATUS, 'Angebot'), address: S(x.address, 300), start: D(x.start), end: D(x.end), description: S(x.description, LIMITS.long), value: N(x.value), checklist: sanChecklist(x.checklist), createdAt: TS(x.createdAt), updatedAt: TS(x.updatedAt), ...sanOrderExtras(x) }));
+  st.orders = arr(o.orders).filter(x => x && typeof x === 'object').slice(0, 50000).map(x => ({ id: uniq(x.id), number: S(x.number, 30).trim(), customerId: cids.has(x.customerId) ? x.customerId : '', title: S(x.title).trim() || 'Ohne Bezeichnung', type: E(x.type, TYPES, 'Sonstiges'), priority: E(x.priority, PRIO, 'Normal'), status: E(x.status, STATUS, 'Angebot'), address: S(x.address, 300), start: D(x.start), end: D(x.end), description: S(x.description, LIMITS.long), value: N(x.value), km: kmOf(x.km), checklist: sanChecklist(x.checklist), createdAt: TS(x.createdAt), updatedAt: TS(x.updatedAt), ...sanOrderExtras(x) }));
   const seq = o.seq && typeof o.seq === 'object' ? o.seq : {};
   for (const k of Object.keys(seq)) if (/^\d{4}$/.test(k) && Number.isInteger(seq[k]) && seq[k] >= 0) st.seq[k] = seq[k];
   for (const x of st.orders) if (!x.number) x.number = nextNumberFor(st);
@@ -1954,6 +1967,8 @@ async function orderForm(o, preset = {}) {
     <div><label for="f-status">Status</label><select id="f-status" name="status">${STATUS.map(t => html`<option ${t === base.status ? 'selected' : ''}>${t}</option>`)}</select></div>
     <div><label for="f-value">Auftragswert netto (€)</label><input id="f-value" name="value" type="number" min="0" step="0.01" value="${base.value || ''}" inputmode="decimal"></div>
     <div class="full"><label for="f-addr">Veranstaltungsort</label><input id="f-addr" name="address" maxlength="300" value="${base.address}" placeholder="Straße, PLZ, Ort"></div>
+    <div><label for="f-km">Entfernung (km, einfache Strecke)</label><input id="f-km" name="km" type="number" min="0" max="20000" step="0.1" inputmode="decimal" value="${base.km || ''}" placeholder="z. B. 45"></div>
+    <div class="kvbox"><span class="muted small">Hin und zurück wird automatisch verdoppelt. Leistungen mit der Einheit „km“ übernehmen die Strecke ins Angebot.</span></div>
     <div class="full"><label for="f-desc">Leistungsumfang / Beschreibung</label><textarea id="f-desc" name="description" maxlength="${LIMITS.long}">${base.description}</textarea></div></div>`;
   const r = await modal({ title: isNew ? 'Neuer Auftrag' : `Auftrag ${o.number} bearbeiten`, body, wide: true, submit: isNew ? 'Auftrag anlegen' : 'Änderungen speichern',
     validate: d => {
@@ -1962,6 +1977,7 @@ async function orderForm(o, preset = {}) {
       if (!d.title.trim()) throw new Error('Bitte eine Auftragsbezeichnung eingeben.');
       if (d.start && d.end && d.end < d.start) throw new Error('Das geplante Ende liegt vor dem Start.');
       if (d.value && !(Number(d.value) >= 0)) throw new Error('Bitte einen gültigen Auftragswert eingeben.');
+      if (d.km && !(Number(String(d.km).replace(',', '.')) >= 0)) throw new Error('Bitte eine gültige Entfernung in km eingeben.');
       return d;
     } });
   if (!r) return;
@@ -1971,7 +1987,7 @@ async function orderForm(o, preset = {}) {
     const existing = state.customers.find(c => c.name.toLowerCase() === name.toLowerCase());
     if (existing) cid = existing.id; else { const c = newCustomer({ name }); state.customers.push(c); cid = c.id; audit('Kunde angelegt'); }
   }
-  const data = { customerId: cid, title: S(r.title).trim(), type: E(r.type, TYPES, 'Sonstiges'), priority: E(r.priority, PRIO, 'Normal'), status: E(r.status, STATUS, 'Aktiv'), address: S(r.address, 300).trim(), start: D(r.start), end: D(r.end), description: S(r.description, LIMITS.long), value: N(r.value), updatedAt: nowISO() };
+  const data = { customerId: cid, title: S(r.title).trim(), type: E(r.type, TYPES, 'Sonstiges'), priority: E(r.priority, PRIO, 'Normal'), status: E(r.status, STATUS, 'Aktiv'), address: S(r.address, 300).trim(), start: D(r.start), end: D(r.end), description: S(r.description, LIMITS.long), value: N(r.value), km: kmOf(r.km), updatedAt: nowISO() };
   if (isNew) {
     const no = { id: uid(), number: nextNumber(), checklist: null, createdAt: nowISO(), ...data };
     Object.assign(no, sanOrderExtras(no)); state.orders.push(no); audit('Auftrag angelegt', no.number); persist(); toast(`Auftrag ${no.number} angelegt.`); go('#/order/' + no.id);
@@ -2778,6 +2794,7 @@ function orderOverview(o) {
   return html`<div class="grid2">
     <section class="card"><h2>Auftragsdaten</h2><dl class="dl"><dt>Kunde</dt><dd>${c ? html`<a href="#/customer/${c.id}">${c.name}</a>${c.phone ? html` · <a href="${telHref(c.phone)}">${c.phone}</a>` : ''}` : o.cName ? html`${o.cName}${o.cPhone ? html` · <a href="${telHref(o.cPhone)}">${o.cPhone}</a>` : ''}` : '–'}</dd><dt>Ort</dt><dd>${o.address || '–'}</dd><dt>Zeitraum</dt><dd>${o.start ? fmtD(o.start) : 'offen'} – ${o.end ? fmtD(o.end) : 'offen'}</dd><dt>Priorität</dt><dd>${o.priority}</dd>${isWorker() ? '' : html`<dt>Auftragswert netto</dt><dd>${o.value ? eur(o.value) : '–'}</dd>`}<dt>Leistungsumfang</dt><dd class="prewrap">${o.description || '–'}</dd><dt>Angelegt</dt><dd>${fmtDT(o.createdAt)}</dd></dl></section>
     <section class="card"><h2>Auf einen Blick</h2>
+      ${o.km ? html`<div class="kv"><span>Entfernung</span><span>${fmtN(o.km, 1)} km einfach · ${fmtN(o.km * 2, 1)} km hin & zurück</span></div>` : ''}
       ${!can('prices') ? '' : html`<div class="kv"><span>Angebot</span><a href="#/order/${o.id}/angebot">${o.offer ? `${o.offer.number} · ${o.offer.status} · ${eur(oc.net)} netto` : 'noch nicht erstellt'}</a></div>`}
       <div class="kv"><span>Stunden (Ist / Plan)</span><a href="#/order/${o.id}/zeiten">${fmtH(ist)}${plan ? ' / ' + fmtH(plan) : ''}</a></div>
       ${plan ? progress(pct(ist, plan), ist > plan ? '' : 'gold') : ''}
@@ -2882,7 +2899,7 @@ ACTIONS['offer-catalog'] = async d => {
     ${groups.filter(([g]) => tradeMine(g) || g === tr).map(grp)}${other.length ? html`<details class="cat-group cat-more"><summary>Weitere Bereiche <span class="count">${other.length}</span></summary>${other.map(grp)}</details>` : ''}`,
     validate: dd => { const ids = Object.keys(dd).filter(k => k.startsWith('s_')).map(k => k.slice(2)); if (!ids.length) throw new Error('Bitte mindestens eine Leistung auswählen.'); return ids; } });
   if (!r) return;
-  for (const id of r) { const s = state.catalog.services.find(x => x.id === id); if (!s) continue; o.offer.items.push({ id: uid(), title: s.title, unit: s.unit, qty: s.basis === 'manual' ? 1 : t[s.basis], price: s.price, basis: s.basis, mats: s.mats.map(m => [...m]) }); }
+  for (const id of r) { const s = state.catalog.services.find(x => x.id === id); if (!s) continue; o.offer.items.push({ id: uid(), title: s.title, unit: s.unit, qty: s.basis !== 'manual' ? t[s.basis] : s.unit === 'km' && o.km ? Math.round(o.km * 2 * 10) / 10 : 1, price: s.price, basis: s.basis, mats: s.mats.map(m => [...m]) }); }
   persist(); rerender(); toast(`${r.length} Position(en) übernommen.`);
 };
 ACTIONS['offer-free'] = d => { const o = ord(d.order); if (!o || !o.offer) return; const it = { id: uid(), title: '', unit: 'Stk', qty: 1, price: 0, basis: 'manual', mats: [] }; o.offer.items.push(it); persist(); rerender(); const el = document.getElementById(`oi-${it.id}-title`); if (el) el.focus(); };
@@ -3449,16 +3466,23 @@ const needCompany = () => { if (!canCompany()) throw new Error('Nur der Chef kan
 // ohne Recht liefert er die Datensätze gar nicht erst aus – Preise stehen in eigenen Datensätzen.
 const PERMS = [
   ['orders_all', 'Alle Aufträge sehen', 'sonst nur die zugewiesenen'],
-  ['edit', 'Aufträge bearbeiten', 'Eckdaten, Ablauf, Packliste, Technik ändern – sonst nur abhaken, Zeiten, Fotos, Notizen'],
   ['customers', 'Kunden & Ansprechpartner', 'Kundenliste mit Telefon, E-Mail und Adresse (nur ansehen)'],
   ['prices', 'Preise, Angebote & Rechnungen', 'Beträge, Mietpreise, Angebote und Rechnungen (nur ansehen)'],
-  ['gear', 'Mietpark & Inventar', 'Bestand, Verfügbarkeit, Inventarnummern (nur ansehen; Preise nur mit „Preise“)']
+  ['gear', 'Mietpark & Inventar', 'Bestand, Verfügbarkeit, Inventarnummern (nur ansehen; Preise nur mit „Preise“)'],
+  ['pack_add', 'Equipment nachtragen', 'Geräte aus dem Mietpark oder nachträglich besorgtes / zugemietetes Material auf die Packliste setzen'],
+  ['pack_edit', 'Packliste bearbeiten', 'Mengen ändern, Positionen entfernen, Sets hinzufügen, Mietzeitraum'],
+  ['show', 'Ablauf & Acts bearbeiten', 'Zeitplan, Eckdaten vor Ort, Acts, Kanallisten, Rider einlesen'],
+  ['tech', 'Traversen, Strom & DMX bearbeiten', 'Hängepunkte, Lasten, Phasen, DMX-Adressen und Pult-Belegung'],
+  ['edit', 'Alles im Auftrag bearbeiten', 'schließt die drei Bearbeiten-Rechte darüber ein']
 ];
+// Verladen, Rücknahme mit Zustand, Abhaken, Zeiten, Fotos und Notizen darf jeder Mitarbeiter (Grundrechte)
 const PERM_KEYS = PERMS.map(p => p[0]);
 // Anzeige-Rolle: ein Chef kann als „Büro“ geführt werden (volle Rechte, angezeigt wird Büro) – perms.title = 'buero'
 const roleName = m => ROLES[m && m.role === 'chef' && m.title === 'buero' ? 'buero' : m && m.role] || '';
 const sanPerms = v => Object.fromEntries(PERM_KEYS.filter(k => v && v[k] === true).map(k => [k, true]));
 const can = k => !isWorker() || !!(cloud && cloud.perms && cloud.perms[k]);
+// Bearbeiten-Rechte: „Alles im Auftrag bearbeiten“ (edit) schließt die einzelnen Bereiche ein
+const canDo = k => can('edit') || can(k);
 const WORKER_HIDDEN = new Set(['offers', 'gear', 'customers', 'customer', 'catalog', 'exports', 'backup', 'invoices']);
 const WORKER_NEEDS = { offers: 'prices', catalog: 'prices', invoices: 'prices', customers: 'customers', customer: 'customers', gear: 'gear', angebot: 'prices', rechnung: 'prices', material: 'prices' };
 const workerMay = name => !WORKER_NEEDS[name] || can(WORKER_NEEDS[name]);
@@ -3595,7 +3619,7 @@ function cloudForget() { cloud = null; cdkKey = null; clearTimeout(syncTimer); s
 
 // ---------- Abbildung: lokaler Zustand <-> Server-Datensätze ----------
 const DEVICE_SETTINGS = ['autoLockMin', 'backupDays', 'lastBackupAt'];
-const CORE = ['id', 'number', 'title', 'type', 'status', 'priority', 'address', 'start', 'end', 'description', 'checklist', 'plannedHours', 'rooms', 'diary', 'defects', 'timesheets', 'apptTime', 'remindedFor', 'confirmedAt', 'event', 'runsheet', 'acts', 'dj', 'pack', 'rig', 'patch', 'createdAt', 'updatedAt'];
+const CORE = ['id', 'number', 'title', 'type', 'status', 'priority', 'address', 'km', 'start', 'end', 'description', 'checklist', 'plannedHours', 'rooms', 'diary', 'defects', 'timesheets', 'apptTime', 'remindedFor', 'confirmedAt', 'event', 'runsheet', 'acts', 'dj', 'pack', 'rig', 'patch', 'createdAt', 'updatedAt'];
 const OFFICE = ['customerId', 'value', 'offer', 'materials', 'bought', 'acceptance', 'invoices', 'crew', 'packRates'];
 const KORD = { settings: 0, catalog: 1, customer: 2, order: 3, office: 4, task: 5, time: 6, photo: 7, ask: 8, avail: 9, ledger: 10, gearpub: 11 };
 // Für Mitarbeiter nur lesbar (je nach Recht): nie hochladen, nie als „hier gelöscht“ werten
@@ -3667,7 +3691,7 @@ function applyPut(kind, d) {
       const ex = ord(s.id);
       const rates = ex && ex.pack ? Object.fromEntries(ex.pack.rows.map(x => [x.id, x.rate])) : {};
       if (ex) { for (const k of [...CORE, 'cName', 'cPhone']) ex[k] = s[k]; } else state.orders.push(s);
-      const o2 = ex || s; if (o2.pack) for (const x of o2.pack.rows) if (!x.rate && rates[x.id]) x.rate = rates[x.id];
+      const o2 = ex || s; if (o2.pack) for (const x of o2.pack.rows) { if (!x.rate && rates[x.id]) x.rate = rates[x.id]; else if (!x.rate && x.gearId && isOffice()) { const g = gearById(x.gearId); if (g && g.rate) x.rate = g.rate; } } // von Mitarbeitern nachgetragene Positionen bekommen die Tagesmiete aus dem Mietpark
       return true;
     }
     case 'office': {
@@ -6129,7 +6153,7 @@ const catMatch = v => { const t = String(v || '').trim().toLowerCase(); return t
 // Zeilen nach Kategorie gruppieren (auch Kategorien, die es nicht mehr gibt, gehen nicht verloren)
 const byCats = rows => gearCats(rows.map(x => x.cat)).map(c => [c, rows.filter(x => x.cat === c)]).filter(([, l]) => l.length);
 // Stromanschluss am Gerät (für die Kabelliste) – Kaution je Stück für Vermietungen
-const PLUGS = ['Kaltgeräte (IEC C13)', 'Kaltgeräte warm (IEC C15)', 'powerCON (blau)', 'powerCON TRUE1', 'Schuko', 'CEE 16 A blau (230 V)', 'CEE 16 A rot (400 V)', 'CEE 32 A rot (400 V)', 'CEE 63 A rot (400 V)', 'Akku / ohne Netzanschluss'];
+const PLUGS = ['Kaltgeräte (IEC C13)', 'Kaltgeräte warm (IEC C15)', 'powerCON (blau)', 'powerCON TRUE1', 'Schuko', 'CEE 16 A blau (230 V)', 'CEE 16 A rot (400 V)', 'CEE 32 A rot (400 V)', 'CEE 63 A rot (400 V)', 'Cameo IP65 3-pol. Schraubstecker (IP-Serie)', 'powerCON TRUE1 TOP (IP65)', 'Seetronic Powerkon IP65', 'Akku / ohne Netzanschluss'];
 const plugOf = v => { const t = String(v || '').toLowerCase().replace(/\s+/g, ''); if (!t) return '';
   const ex = PLUGS.find(p => p.toLowerCase().replace(/\s+/g, '') === t); if (ex) return ex;
   if (/true1|true-1/.test(t)) return 'powerCON TRUE1'; if (/powercon|nac3/.test(t)) return 'powerCON (blau)'; if (/c15|warm/.test(t)) return 'Kaltgeräte warm (IEC C15)'; if (/kalt|c13|iec/.test(t)) return 'Kaltgeräte (IEC C13)'; if (/schuko/.test(t)) return 'Schuko';
@@ -6157,9 +6181,15 @@ const gearSan = g => ({
   store: S(g.store, 100), units: arr(g.units).filter(u => u && typeof u === 'object').slice(0, 2000).map(unitSan), checkType: g.checkType ? E(g.checkType, CHECK_TYPES, 'Sonstige') : '', plug: plugOf(g.plug), deposit: num(g.deposit), dmx: Math.round(num(g.dmx, 512)), dmxMode: S(g.dmxMode, 40), spk: E(g.spk, ['', ...SPK], ''), checkDue: D(g.checkDue) || '', interval: Math.round(num(g.interval, 120)) || 12, notes: S(g.notes, 2000)
 });
 const kitSan = k => ({ id: ID(k.id) || uid(), name: S(k.name, 200).trim() || 'Set', items: arr(k.items).filter(i => Array.isArray(i) && ID(i[0])).slice(0, 500).map(i => [i[0], Math.max(1, Math.round(num(i[1], 10000)))]) });
+// Zustand bei der Rücknahme: Anzahl defekt / verdreckt / zu prüfen (Rest = in Ordnung); ucond je Inventarnummer
+const COND = [['bad', 'Defekt', 'Defekt'], ['dirty', 'Verdreckt', 'Reinigung'], ['check', 'Zu prüfen', 'Zu prüfen']];
+const COND_KEYS = COND.map(c => c[0]);
+const condSan = v => Object.fromEntries(COND_KEYS.map(k => [k, Math.max(0, Math.round(num(v && v[k], 100000)))]));
+const condSum = c => c ? COND_KEYS.reduce((a, k) => a + (c[k] || 0), 0) : 0;
 const packRowSan = r => ({
   id: ID(r.id) || uid(), gearId: ID(r.gearId) || '', name: S(r.name, 200).trim() || 'Position', cat: catName(r.cat) || 'Sonstiges', qty: Math.max(0, Math.round(num(r.qty, 100000))),
-  weight: num(r.weight, 100000), power: Math.round(num(r.power, 1000000)), rate: num(r.rate), out: Math.round(num(r.out, 100000)), back: Math.round(num(r.back, 100000)), note: S(r.note, 300), units: arr(r.units).filter(x => typeof x === 'string').slice(0, 2000).map(x => S(x, 40)), dmx: Math.round(num(r.dmx, 512)), truss: ID(r.truss) || '', feed: ID(r.feed) || '', phase: E(r.phase, ['', 'L1', 'L2', 'L3'], '')
+  weight: num(r.weight, 100000), power: Math.round(num(r.power, 1000000)), rate: num(r.rate), out: Math.round(num(r.out, 100000)), back: Math.round(num(r.back, 100000)), note: S(r.note, 300), units: arr(r.units).filter(x => typeof x === 'string').slice(0, 2000).map(x => S(x, 40)), dmx: Math.round(num(r.dmx, 512)), truss: ID(r.truss) || '', feed: ID(r.feed) || '', phase: E(r.phase, ['', 'L1', 'L2', 'L3'], ''),
+  cond: condSan(r.cond), sent: condSan(r.sent), ucond: Object.fromEntries(Object.entries(r.ucond && typeof r.ucond === 'object' ? r.ucond : {}).filter(([k, v]) => typeof k === 'string' && COND_KEYS.includes(v)).slice(0, 2000).map(([k, v]) => [S(k, 40), v])), added: S(r.added, 120), cnote: S(r.cnote, 300)
 });
 function sanPack(v) {
   const p = v && typeof v === 'object' ? v : {};
@@ -6169,7 +6199,9 @@ function sanPack(v) {
 // ---------- Hilfen ----------
 const gearList = () => (state.catalog.gear || []);
 const gearById = id => gearList().find(g => g.id === id);
-const packOf = o => o.pack || (o.pack = sanPack());
+// Zeilen ohne Zustandsfelder (ältere Daten, direkt angelegte Zeilen) ergänzen
+const rowC = r => { if (!r.cond) r.cond = condSan({}); if (!r.sent) r.sent = condSan({}); if (!r.ucond) r.ucond = {}; if (!r.units) r.units = []; return r; };
+const packOf = o => { const p = o.pack || (o.pack = sanPack()); p.rows.forEach(rowC); return p; };
 const packRange = o => { const p = packOf(o), from = p.from || o.start || '', to = p.to || o.end || from; return from ? { from, to: to < from ? from : to } : null; };
 const daysIn = r => r ? Math.round((new Date(r.to + 'T12:00:00') - new Date(r.from + 'T12:00:00')) / 86400000) + 1 : 1;
 const overlaps = (a, b) => a && b && a.from <= b.to && b.from <= a.to;
@@ -6212,14 +6244,15 @@ function addToPack(o, g, qty) {
 // ---------- Reiter „Packliste“ im Auftrag ----------
 OTAB_COUNT.pack = o => o.pack ? o.pack.rows.length : 0;
 OTAB_VIEW.pack = o => {
-  const p = packOf(o), t = packTotals(o), r = packRange(o), conf = packConflicts(o), worker = !can('edit'), np = !can('prices'), days = daysIn(r);
+  if (ui.packView === 'back') return packBackTpl(o);
+  const p = packOf(o), t = packTotals(o), r = packRange(o), conf = packConflicts(o), worker = !canDo('pack_edit'), adder = canDo('pack_add') || !worker, np = !can('prices'), days = daysIn(r);
   const byCat = byCats(p.rows);
   const availBadge = row => { const a = rowAvail(o, row); if (!a) return ''; if (a.unknown) return html`<span class="badge">Datum fehlt</span>`;
     if (a.free < 0) return html`<span class="badge danger" title="${a.who.map(w => w.o.number + ' ' + w.o.title + ': ' + w.n).join('\n')}">${-a.free} zu wenig</span>`;
     if (a.freeSoft < 0) return html`<span class="badge warn" title="Angefragt in: ${a.who.filter(w => w.soft).map(w => w.o.number).join(', ')}">knapp (Angebote)</span>`;
     return html`<span class="badge ok">frei ${a.free}</span>`; };
-  return html`<section class="card"><div class="card-head"><h2>${icon('box')} Packliste</h2>
-    ${worker ? '' : html`<div class="actions"><button class="btn primary" data-act="pack-add" data-order="${o.id}">${icon('plus')} Equipment</button><button class="btn" data-act="pack-kit" data-order="${o.id}">Set hinzufügen</button></div>`}</div>
+  return html`${packNav(o)}<section class="card"><div class="card-head"><h2>${icon('box')} Packliste</h2>
+    ${adder ? html`<div class="actions"><button class="btn primary" data-act="pack-add" data-order="${o.id}">${icon('plus')} Equipment</button>${worker ? '' : html`<button class="btn" data-act="pack-kit" data-order="${o.id}">Set hinzufügen</button>`}</div>` : ''}</div>
     <div class="fields three"><div><label for="pk-f">Mietzeitraum von</label><input type="date" id="pk-f" value="${p.from || o.start}" data-change="pack-date" data-order="${o.id}" data-k="from" ${worker ? 'disabled' : ''}></div>
       <div><label for="pk-t">bis</label><input type="date" id="pk-t" value="${p.to || o.end || p.from || o.start}" data-change="pack-date" data-order="${o.id}" data-k="to" ${worker ? 'disabled' : ''}></div>
       <div class="kvbox"><span class="muted small">${r ? `${days} Tag${days > 1 ? 'e' : ''}` : 'Kein Datum – Verfügbarkeit wird nicht geprüft'}</span></div></div>
@@ -6227,51 +6260,118 @@ OTAB_VIEW.pack = o => {
     ${conf.length ? html`<div class="alert danger"><p><strong>Nicht genug Bestand:</strong> ${conf.map(([row, a]) => `${row.name} (${-a.free} fehlen)`).join(', ')}. Andere Aufträge im selben Zeitraum belegen diese Geräte. Zumieten, tauschen oder Menge anpassen.</p></div>` : ''}
     <div class="metrics small-metrics">${[['Positionen', p.rows.length], ['Stück', t.pcs], ['Gewicht', fmtN(t.kg, 0) + ' kg'], ['Anschlussleistung', fmtN(t.w / 1000, 1) + ' kW'], ...(np ? [] : [['Mietwert je Tag', eur(t.rate)]]), ...(!np && t.deposit ? [['Kaution', eur(t.deposit)]] : [])].map(([l, v]) => html`<div class="metric static"><span class="muted small">${l}</span><strong>${v}</strong></div>`)}</div>
     ${t.plugs.length ? html`<p class="small"><strong>Stromanschlüsse an den Geräten:</strong> ${plugLine(t.plugs)} <span class="muted">– passende Kabel einpacken</span></p>` : ''}
-    ${p.rows.length ? html`<div class="row-actions"><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="out">Alles verladen ✓</button><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="back">Alles zurück ✓</button><button class="btn small" data-act="pack-print" data-order="${o.id}">${icon('printer')} Packliste drucken</button>${worker || !featOn('offers') ? '' : html`<button class="btn small" data-act="pack-offer" data-order="${o.id}">${icon('euro')} Ins Angebot übernehmen</button>`}</div>
+    ${p.rows.length ? html`<div class="row-actions"><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="out">Alles verladen ✓</button><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="back">Alles zurück ✓</button><button class="btn small" data-act="pack-print" data-order="${o.id}">${icon('printer')} Packliste drucken</button>${isWorker() || !featOn('offers') ? '' : html`<button class="btn small" data-act="pack-offer" data-order="${o.id}">${icon('euro')} Ins Angebot übernehmen</button>`}</div>
     <div class="table-wrap"><table class="calc pack"><thead><tr><th>Gerät</th><th class="num">Menge</th><th>Verfügbar</th><th class="num">Verladen</th><th class="num">Zurück</th><th class="num">kg</th>${np ? '' : html`<th class="num">Tagesmiete</th>`}<th></th></tr></thead>
     ${byCat.map(([c, list]) => html`<tbody><tr class="grp"><th colspan="${np ? 7 : 8}">${c}</th></tr>${list.map(row => { const miss = row.out > 0 && row.back < Math.min(row.out, row.qty); return html`<tr class="${row.back >= row.qty && row.qty ? 'done' : ''}">
-      <td>${row.name}${row.note ? html`<br><span class="small muted">${row.note}</span>` : ''}${miss && t.back ? html` <span class="badge danger">fehlt ${Math.min(row.out, row.qty) - row.back}</span>` : ''}</td>
+      <td>${row.name}${row.gearId ? '' : html` <span class="badge" title="nicht aus dem Mietpark">extern</span>`}${row.added ? html`<br><span class="small warn-text">nachgetragen: ${row.added}</span>` : ''}${row.note ? html`<br><span class="small muted">${row.note}</span>` : ''}${condSum(row.cond) ? html`<br><span class="small">${condLine(row)}</span>` : ''}${miss && t.back ? html` <span class="badge danger">fehlt ${Math.min(row.out, row.qty) - row.back}</span>` : ''}</td>
       <td class="num"><input class="qty" type="number" min="0" inputmode="numeric" value="${row.qty}" data-change="pack-num" data-order="${o.id}" data-id="${row.id}" data-k="qty" aria-label="Menge ${row.name}" ${worker ? 'disabled' : ''}></td>
       <td>${availBadge(row)}</td>
       <td class="num"><input class="qty" type="number" min="0" inputmode="numeric" value="${row.out}" data-change="pack-num" data-order="${o.id}" data-id="${row.id}" data-k="out" aria-label="Verladen ${row.name}"></td>
       <td class="num"><input class="qty" type="number" min="0" inputmode="numeric" value="${row.back}" data-change="pack-num" data-order="${o.id}" data-id="${row.id}" data-k="back" aria-label="Zurück ${row.name}"></td>
       <td class="num">${fmtN(row.qty * row.weight, 1)}</td>${np ? '' : html`<td class="num nowrap">${eur(row.rate)}</td>`}
-      <td class="nowrap">${worker ? '' : html`<button class="icon-btn" data-act="pack-note" data-order="${o.id}" data-id="${row.id}" aria-label="Notiz zu ${row.name}">${icon('edit')}</button><button class="icon-btn" data-act="pack-del" data-order="${o.id}" data-id="${row.id}" aria-label="${row.name} entfernen">${icon('trash')}</button>`}</td></tr>`; })}</tbody>`)}
+      <td class="nowrap">${adder ? html`<button class="icon-btn" data-act="pack-note" data-order="${o.id}" data-id="${row.id}" aria-label="Notiz zu ${row.name}">${icon('edit')}</button>` : ''}${worker ? '' : html`<button class="icon-btn" data-act="pack-del" data-order="${o.id}" data-id="${row.id}" aria-label="${row.name} entfernen">${icon('trash')}</button>`}</td></tr>`; })}</tbody>`)}
     </table></div>
     <p class="small muted">Verladen: ${t.out} von ${t.pcs} · Zurück: ${t.back} von ${t.pcs}${t.missing.length && t.back ? html` · <strong class="warn-text">${t.missing.length} Position(en) unvollständig zurück</strong> <button class="link-btn" data-act="pack-damage" data-order="${o.id}">als Schaden/Verlust notieren</button>` : ''}</p>`
-    : empty('Noch nichts auf der Packliste.', worker ? '' : 'Fügen Sie Geräte aus dem Mietpark oder ein fertiges Set hinzu. Die App prüft, ob im Zeitraum genug frei ist.')}</section>`;
+    : empty('Noch nichts auf der Packliste.', !adder ? '' : 'Fügen Sie Geräte aus dem Mietpark oder ein fertiges Set hinzu. Die App prüft, ob im Zeitraum genug frei ist.')}</section>`;
 };
-CHANGES['pack-date'] = el => { const o = ord(el.dataset.order); if (!o || !can('edit')) return; packOf(o)[el.dataset.k] = D(el.value) || ''; persist(); rerender(); };
-CHANGES['pack-num'] = el => {
-  const o = ord(el.dataset.order), row = o && packOf(o).rows.find(r => r.id === el.dataset.id); if (!row) return;
-  const k = el.dataset.k; if (k === 'qty' && !can('edit')) return;
-  row[k] = Math.max(0, Math.round(num(el.value, 100000))); if (k !== 'qty') row[k] = Math.min(row[k], row.qty);
+// ---------- Rücknahme: Zustand der zurückgekommenen Geräte ----------
+const condLine = r => COND.filter(([k]) => r.cond[k]).map(([k, l]) => `${r.cond[k]}× ${l.toLowerCase()}`).join(' · ');
+// Zustände dürfen zusammen nicht mehr sein als zurückgekommen ist
+function condFit(r) { let over = condSum(r.cond) - r.back; for (const k of [...COND_KEYS].reverse()) { if (over <= 0) break; const d = Math.min(over, r.cond[k]); r.cond[k] -= d; over -= d; } }
+const condFromUnits = r => { if (!r.units.length) return; const c = condSan({}); for (const inv of r.units) { const v = r.ucond[inv]; if (v) c[v]++; } r.cond = c; };
+const packIssues = o => packOf(o).rows.reduce((a, r) => a + condSum(r.cond), 0);
+const packNav = o => { const n = packIssues(o), t = packTotals(o); return html`<nav class="otabs sub" aria-label="Packliste">
+  <button type="button" class="${ui.packView === 'back' ? '' : 'active'}" data-act="pack-view" data-v="">Packliste</button>
+  <button type="button" class="${ui.packView === 'back' ? 'active' : ''}" data-act="pack-view" data-v="back">Rücknahme${t.out ? ` ${t.back}/${t.out}` : ''}${n ? html` <span class="count warn">${n}</span>` : ''}</button></nav>`; };
+ACTIONS['pack-view'] = d => { ui.packView = d.v === 'back' ? 'back' : ''; rerender(); };
+function packBackTpl(o) {
+  const p = packOf(o), rows = p.rows.filter(r => r.qty), office = !isWorker(), issues = packIssues(o);
+  const open = rows.reduce((a, r) => a + COND_KEYS.reduce((b, k) => b + Math.max(0, r.cond[k] - r.sent[k]), 0), 0);
+  const ci = (r, k) => html`<input class="qty" type="number" min="0" inputmode="numeric" value="${r.cond[k] || ''}" placeholder="0" data-change="pack-cond" data-order="${o.id}" data-id="${r.id}" data-k="${k}" aria-label="${COND.find(c => c[0] === k)[1]}: ${r.name}" ${r.units.length && office ? 'disabled title="über die Inventarnummern unten"' : ''}>`;
+  return html`${packNav(o)}<section class="card"><div class="card-head"><h2>${icon('box')} Rücknahme</h2>${rows.length ? html`<div class="actions"><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="back">Alles zurück ✓</button></div>` : ''}</div>
+    <p class="muted small">Tragen Sie ein, was zurückgekommen ist und in welchem Zustand. Was nicht als defekt, verdreckt oder zu prüfen markiert ist, gilt als in Ordnung.${office && allUnits().length ? ' Stücke mit Inventarnummer bekommen den Zustand direkt im Mietpark (Status Defekt, Reinigung oder Zu prüfen) und sind bis zur Freigabe nicht verfügbar.' : ''}</p>
+    ${packScanTpl(o)}
+    ${rows.length ? html`<div class="table-wrap"><table class="calc pack pack-back"><thead><tr><th>Gerät</th><th class="num">Verladen</th><th class="num">Zurück</th>${COND.map(([, l]) => html`<th class="num">${l}</th>`)}<th class="num">In Ordnung</th><th></th></tr></thead>
+    ${byCats(rows).map(([c, list]) => html`<tbody><tr class="grp"><th colspan="8">${c}</th></tr>${list.map(r => { const ok = Math.max(0, r.back - condSum(r.cond)), miss = r.out > 0 && r.back < Math.min(r.out, r.qty); return html`<tr class="${condSum(r.cond) ? 'cond-warn' : r.back >= r.qty ? 'done' : ''}">
+      <td>${r.name}${miss ? html` <span class="badge danger">fehlt ${Math.min(r.out, r.qty) - r.back}</span>` : ''}${r.cnote ? html`<br><span class="small muted">${r.cnote}</span>` : ''}
+        ${office && r.units.length ? html`<div class="unit-conds">${r.units.map(inv => html`<label class="small"><span class="mono">${inv}</span><select data-change="pack-ucond" data-order="${o.id}" data-id="${r.id}" data-inv="${inv}" aria-label="Zustand ${inv}"><option value="">in Ordnung</option>${COND.map(([k, l]) => html`<option value="${k}" ${r.ucond[inv] === k ? 'selected' : ''}>${l}</option>`)}</select></label>`)}</div>` : ''}</td>
+      <td class="num">${r.out}</td>
+      <td class="num"><input class="qty" type="number" min="0" inputmode="numeric" value="${r.back}" data-change="pack-num" data-order="${o.id}" data-id="${r.id}" data-k="back" aria-label="Zurück ${r.name}"></td>
+      ${COND_KEYS.map(k => html`<td class="num">${ci(r, k)}</td>`)}<td class="num">${ok}</td>
+      <td><button class="icon-btn" data-act="pack-cnote" data-order="${o.id}" data-id="${r.id}" aria-label="Zustand beschreiben: ${r.name}" title="Was ist kaputt / verdreckt?">${icon('edit')}</button></td></tr>`; })}</tbody>`)}</table></div>
+    <p class="small muted">${issues ? `${issues} Stück mit Nacharbeit: ${COND.map(([k, l]) => [l, rows.reduce((a, r) => a + r.cond[k], 0)]).filter(x => x[1]).map(([l, n]) => `${n}× ${l.toLowerCase()}`).join(' · ')}` : 'Bisher alles in Ordnung.'}</p>
+    ${open ? html`<div class="row-actions"><button class="btn primary" data-act="pack-cond-apply" data-order="${o.id}">${icon('check')} Nacharbeit anlegen (${open})</button><span class="small muted">Defektes kommt unter „Schäden & Übergabe“, Reinigen und Prüfen als Aufgaben.</span></div>` : ''}`
+    : empty('Noch nichts auf der Packliste.')}</section>`;
+}
+CHANGES['pack-cond'] = el => {
+  const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id); if (!r || !COND_KEYS.includes(el.dataset.k)) return;
+  r.cond[el.dataset.k] = Math.max(0, Math.round(num(el.value, 100000)));
+  if (condSum(r.cond) > r.back) { if (r.back < r.qty) r.back = Math.min(r.qty, condSum(r.cond)); if (condSum(r.cond) > r.back) { r.cond[el.dataset.k] -= condSum(r.cond) - r.back; toast('Mehr als zurückgekommen ist geht nicht.', 'info'); } }
   persist(); rerender();
 };
-ACTIONS['pack-all'] = d => { const o = ord(d.order); if (!o) return; for (const r of packOf(o).rows) { r[d.k] = r.qty; if (d.k === 'back' && !isWorker()) for (const inv of r.units) { const f = findUnit(inv); if (f && f.u.status === 'Unterwegs') { f.u.status = 'Lager'; unitLog(f.u, `Zurück von ${o.number}`); syncGearQty(f.g); } } } audit(d.k === 'out' ? 'Packliste verladen' : 'Rücknahme vollständig', o.number); persist(); rerender(); };
-ACTIONS['pack-del'] = d => { const o = ord(d.order); if (!o) return; const p = packOf(o); p.rows = p.rows.filter(r => r.id !== d.id); persist(); rerender(); };
+CHANGES['pack-ucond'] = el => {
+  const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id), inv = el.dataset.inv; if (!r || !r.units.includes(inv) || isWorker()) return;
+  const v = COND_KEYS.includes(el.value) ? el.value : ''; if (v) r.ucond[inv] = v; else delete r.ucond[inv];
+  const f = findUnit(inv); if (f) { const st = v ? COND.find(c => c[0] === v)[2] : (f.u.status === 'Unterwegs' ? 'Unterwegs' : 'Lager'); if (f.u.status !== st) { f.u.status = st; unitLog(f.u, `Rücknahme ${o.number}: ${v ? COND.find(c => c[0] === v)[1] : 'in Ordnung'}`); syncGearQty(f.g); } }
+  if (v && r.back < r.qty && !r.units.slice(0, r.back).includes(inv)) r.back = Math.min(r.qty, r.back + 1);
+  condFromUnits(r); persist(); rerender();
+};
+ACTIONS['pack-cnote'] = async d => {
+  const o = ord(d.order), r = o && packOf(o).rows.find(x => x.id === d.id); if (!r) return;
+  const v = await modal({ title: 'Zustand: ' + r.name, body: html`<label for="pc-n">Was ist defekt, verdreckt oder zu prüfen?</label><input id="pc-n" name="t" maxlength="300" value="${r.cnote}" placeholder="z. B. Lüfter laut, Linse verschmiert, Gaffa-Reste am Case">` });
+  if (!v) return; r.cnote = S(v.t, 300).trim(); persist(); rerender();
+};
+ACTIONS['pack-cond-apply'] = d => {
+  const o = ord(d.order); if (!o) return; const L = { bad: [], dirty: [], check: [] };
+  for (const r of packOf(o).rows) { for (const k of COND_KEYS) { const n = r.cond[k] - r.sent[k]; if (n > 0) L[k].push(`${n}× ${r.name}${r.units.length ? ` (${r.units.filter(i => r.ucond[i] === k).join(', ')})` : ''}${r.cnote ? ' – ' + r.cnote : ''}`); } r.sent = { ...r.cond }; }
+  for (const x of L.bad) o.defects.push({ id: uid(), text: S('Defekt nach Rücknahme: ' + x, 500), done: false, createdAt: nowISO() });
+  const due = addDays(todayISO(), 2), mk = (pre, l) => l.length && state.tasks.push({ id: uid(), orderId: o.id, text: S(`${pre}: ${l.join(' · ')}`, 500), priority: 'Normal', due, done: false, createdAt: nowISO() });
+  mk('Reinigen', L.dirty); mk('Prüfen', L.check);
+  audit('Rücknahme-Nacharbeit angelegt', `${o.number}: ${L.bad.length} defekt, ${L.dirty.length} reinigen, ${L.check.length} prüfen`);
+  persist(); rerender(); toast(`Angelegt: ${L.bad.length ? L.bad.length + ' Schaden-Eintrag/Einträge' : ''}${L.bad.length && (L.dirty.length || L.check.length) ? ', ' : ''}${[L.dirty.length ? 'Aufgabe Reinigen' : '', L.check.length ? 'Aufgabe Prüfen' : ''].filter(Boolean).join(', ')}.`);
+};
+CHANGES['pack-date'] = el => { const o = ord(el.dataset.order); if (!o || !canDo('pack_edit')) return; packOf(o)[el.dataset.k] = D(el.value) || ''; persist(); rerender(); };
+CHANGES['pack-num'] = el => {
+  const o = ord(el.dataset.order), row = o && packOf(o).rows.find(r => r.id === el.dataset.id); if (!row) return;
+  const k = el.dataset.k; if (k === 'qty' && !canDo('pack_edit')) return;
+  row[k] = Math.max(0, Math.round(num(el.value, 100000))); if (k !== 'qty') row[k] = Math.min(row[k], row.qty);
+  if (k === 'back') condFit(row);
+  persist(); rerender();
+};
+ACTIONS['pack-all'] = d => { const o = ord(d.order); if (!o) return; for (const r of packOf(o).rows) { r[d.k] = r.qty; if (d.k === 'back' && !isWorker()) for (const inv of r.units) { const f = findUnit(inv), c = COND.find(x => x[0] === r.ucond[inv]); if (f && f.u.status === 'Unterwegs') { f.u.status = c ? c[2] : 'Lager'; unitLog(f.u, `Zurück von ${o.number}${c ? ': ' + c[1] : ''}`); syncGearQty(f.g); } } } audit(d.k === 'out' ? 'Packliste verladen' : 'Rücknahme vollständig', o.number); persist(); rerender(); };
+ACTIONS['pack-del'] = d => { const o = ord(d.order); if (!o || !canDo('pack_edit')) return; const p = packOf(o); p.rows = p.rows.filter(r => r.id !== d.id); persist(); rerender(); };
 ACTIONS['pack-note'] = async d => {
-  const o = ord(d.order), row = o && packOf(o).rows.find(r => r.id === d.id); if (!row) return;
+  const o = ord(d.order), row = o && packOf(o).rows.find(r => r.id === d.id); if (!row || !(canDo('pack_add') || canDo('pack_edit'))) return;
   const r = await modal({ title: 'Notiz: ' + row.name, body: html`<label for="pn">Notiz (z. B. Seriennummer, Case, zugemietet bei …)</label><input id="pn" name="note" maxlength="300" value="${row.note}">` });
   if (!r) return; row.note = S(r.note, 300).trim(); persist(); rerender();
 };
 ACTIONS['pack-add'] = async d => {
-  const o = ord(d.order); if (!o) return;
-  if (!gearList().length) { if (await confirmDlg({ title: 'Mietpark ist leer', message: 'Legen Sie zuerst Ihr Equipment im Mietpark an (einzeln oder per CSV-Import).', confirm: 'Zum Mietpark', danger: false })) go('#/gear'); return; }
-  const r0 = packRange(o);
+  const o = ord(d.order); if (!o || !(canDo('pack_add') || canDo('pack_edit'))) return;
+  if (!gearList().length && !isWorker() && !await confirmDlg({ title: 'Mietpark ist leer', message: 'Ihr Equipment legen Sie im Mietpark an (einzeln oder per CSV-Import). Jetzt nur eine freie Position eintragen?', confirm: 'Freie Position', cancel: 'Abbrechen', danger: false })) return;
+  const r0 = packRange(o), gl = gearList();
   const r = await modal({ title: 'Equipment hinzufügen', wide: true, submit: 'Hinzufügen',
-    body: html`<input type="search" id="pa-q" placeholder="Suchen …" aria-label="Equipment suchen" data-input="pa-filter">
-      ${byCats(gearList()).map(([c, l]) => html`<details class="cat-group" open><summary>${c} <span class="count">${l.length}</span></summary>
+    body: html`${gl.length ? html`<input type="search" id="pa-q" placeholder="Suchen …" aria-label="Equipment suchen" data-input="pa-filter">
+      ${byCats(gl).map(([c, l]) => html`<details class="cat-group" open><summary>${c} <span class="count">${l.length}</span></summary>
       ${l.map(g => { const b = gearBooked(g.id, r0, o.id), here = packOf(o).rows.filter(x => x.gearId === g.id).reduce((a, x) => a + x.qty, 0), free = gearStock(g) - b.hard - here;
-        return html`<div class="pick-line" data-name="${(g.name + ' ' + c).toLowerCase()}"><label for="pa-${g.id}"><strong>${g.name}</strong><span class="small muted"> · Bestand ${g.qty}${r0 ? ` · frei ${free}` : ''}${b.soft ? ` · angefragt ${b.soft}` : ''}${here ? ` · schon ${here} auf der Liste` : ''}</span></label><input id="pa-${g.id}" class="qty" type="number" min="0" inputmode="numeric" name="g_${g.id}" placeholder="0"></div>`; })}</details>`)}`,
-    validate: dd => { const l = Object.entries(dd).filter(([k, v]) => k.startsWith('g_') && num(v) > 0).map(([k, v]) => [k.slice(2), Math.round(num(v, 100000))]); if (!l.length) throw new Error('Bitte bei mindestens einem Gerät eine Menge eintragen.'); return l; } });
+        return html`<div class="pick-line" data-name="${(g.name + ' ' + c).toLowerCase()}"><label for="pa-${g.id}"><strong>${g.name}</strong><span class="small muted"> · Bestand ${g.qty}${r0 ? ` · frei ${free}` : ''}${b.soft ? ` · angefragt ${b.soft}` : ''}${here ? ` · schon ${here} auf der Liste` : ''}</span></label><input id="pa-${g.id}" class="qty" type="number" min="0" inputmode="numeric" name="g_${g.id}" placeholder="0"></div>`; })}</details>`)}` : ''}
+      <details class="cat-group" ${gl.length ? '' : raw('open')}><summary>Nicht im Mietpark – nachträglich besorgt, gekauft oder zugemietet</summary>
+        <div class="fields"><div class="full"><label for="pa-fn">Bezeichnung</label><input id="pa-fn" name="fname" maxlength="200" placeholder="z. B. 2× Schuko-Verlängerung 25 m (Baumarkt)"></div>
+        <div><label for="pa-fq">Menge</label><input id="pa-fq" name="fqty" type="number" min="1" inputmode="numeric" value="1"></div>
+        <div><label for="pa-fc">Bereich</label><select id="pa-fc" name="fcat">${gearCats().map(c => html`<option>${c}</option>`)}</select></div>
+        <div class="full"><label for="pa-fo">Notiz (woher, Kosten, zurückgeben an …)</label><input id="pa-fo" name="fnote" maxlength="300"></div></div></details>
+      ${isWorker() ? html`<p class="hint">Nachgetragene Positionen werden mit Ihrem Namen markiert, damit das Büro sie sieht.</p>` : ''}`,
+    validate: dd => { const l = Object.entries(dd).filter(([k, v]) => k.startsWith('g_') && num(v) > 0).map(([k, v]) => [k.slice(2), Math.round(num(v, 100000))]);
+      const free = S(dd.fname, 200).trim(); if (!l.length && !free) throw new Error('Bitte bei einem Gerät eine Menge eintragen oder eine freie Position benennen.'); return { l, free, fq: Math.max(1, Math.round(num(dd.fqty, 100000)) || 1), fc: dd.fcat, fn: S(dd.fnote, 300).trim() }; } });
   if (!r) return;
-  for (const [id, n] of r) { const g = gearById(id); if (g) addToPack(o, g, n); }
-  persist(); rerender(); toast(`${r.length} Position(en) auf die Packliste.`);
+  const tag = isWorker() ? `${(cloud && cloud.name) || 'Mitarbeiter'}, ${fmtD(todayISO())}` : '', p = packOf(o);
+  for (const [id, n] of r.l) { const g = gearById(id); if (!g) continue; const ex = p.rows.find(x => x.gearId === g.id); addToPack(o, g, n); if (tag) (ex || p.rows[p.rows.length - 1]).added = tag; }
+  if (r.free) p.rows.push(packRowSan({ name: r.free, cat: r.fc, qty: r.fq, note: r.fn, added: tag }));
+  const n = r.l.length + (r.free ? 1 : 0); audit('Packliste ergänzt', `${o.number}: ${n} Position(en)${tag ? ' (nachgetragen)' : ''}`);
+  persist(); rerender(); toast(`${n} Position(en) auf die Packliste.`);
 };
 INPUTS['pa-filter'] = el => { const q = el.value.trim().toLowerCase(); el.closest('form').querySelectorAll('.pick-line').forEach(l => { l.hidden = !!q && !l.dataset.name.includes(q); }); };
 ACTIONS['pack-kit'] = async d => {
-  const o = ord(d.order); if (!o) return; const kits = state.catalog.kits || [];
+  const o = ord(d.order); if (!o || !canDo('pack_edit')) return; const kits = state.catalog.kits || [];
   if (!kits.length) { if (await confirmDlg({ title: 'Noch keine Sets', message: 'Sets sind fertige Zusammenstellungen, z. B. „DJ Hochzeit Basis“ oder „PA mittel“. Legen Sie sie im Mietpark unter „Sets“ an.', confirm: 'Zu den Sets', danger: false })) go('#/gear/kits'); return; }
   const r = await modal({ title: 'Set hinzufügen', body: html`<label for="pk-k">Set</label><select id="pk-k" name="kit">${kits.map(k => html`<option value="${k.id}">${k.name} (${k.items.length} Positionen)</option>`)}</select><label for="pk-n">Anzahl</label><input id="pk-n" name="n" type="number" min="1" value="1" inputmode="numeric">` });
   if (!r) return; const k = kits.find(x => x.id === r.kit), n = Math.max(1, Math.round(num(r.n, 100))); if (!k) return;
@@ -6465,7 +6565,7 @@ const qrPng = (text, px = 4) => {
 };
 
 // ---------- Datenmodell ----------
-const UNIT_STATUS = ['Lager', 'Unterwegs', 'Defekt', 'Reparatur', 'Vermisst', 'Ausgemustert'];
+const UNIT_STATUS = ['Lager', 'Unterwegs', 'Defekt', 'Reparatur', 'Reinigung', 'Zu prüfen', 'Vermisst', 'Ausgemustert'];
 const UNIT_USABLE = new Set(['Lager', 'Unterwegs']);
 function unitSan(u) {
   return { id: ID(u.id) || uid(), inv: S(u.inv, 40).trim(), serial: S(u.serial, 100), status: E(u.status, UNIT_STATUS, 'Lager'), note: S(u.note, 500), bought: D(u.bought) || '', price: num(u.price),
@@ -6498,7 +6598,7 @@ function invRefs(oldInv, newInv) {
 // Stück unterwegs (ohne Einzelstücke): verladen, aber noch nicht zurück
 const gearOut = g => (g.units && g.units.length) ? g.units.filter(u => u.status === 'Unterwegs').length
   : state.orders.reduce((a, o) => a + (o.pack ? o.pack.rows.filter(r => r.gearId === g.id).reduce((b, r) => b + Math.max(0, Math.min(r.out, r.qty) - r.back), 0) : 0), 0);
-const unitBadge = s => html`<span class="badge ${s === 'Lager' ? 'ok' : s === 'Unterwegs' ? 'info' : s === 'Ausgemustert' ? '' : 'danger'}">${s}</span>`;
+const unitBadge = s => html`<span class="badge ${s === 'Lager' ? 'ok' : s === 'Unterwegs' ? 'info' : s === 'Ausgemustert' ? '' : s === 'Reinigung' || s === 'Zu prüfen' ? 'warn' : 'danger'}">${s}</span>`;
 
 // ---------- Seite: Inventar (Mietpark → Inventar) ----------
 GEAR_TABS.push(['count', 'Inventur']);
@@ -6636,13 +6736,17 @@ ACTIONS['pack-scan'] = d => {
   } else {
     if (!row || !row.units.includes(u.inv)) { toast(`${u.inv} ist nicht auf dieser Packliste verladen.`, 'error'); return; }
     if (u.status !== 'Unterwegs') { toast(`${u.inv} ist bereits zurück.`, 'info'); return; }
-    row.back = Math.min(row.qty, row.back + 1); u.status = 'Lager'; unitLog(u, `Zurück von ${o.number}`);
+    const ck = COND_KEYS.includes(ui.scanCond) ? ui.scanCond : '', cl = ck ? COND.find(c => c[0] === ck) : null;
+    row.back = Math.min(row.qty, row.back + 1); u.status = cl ? cl[2] : 'Lager'; unitLog(u, `Zurück von ${o.number}${cl ? ': ' + cl[1] : ''}`);
+    if (ck) row.ucond[u.inv] = ck; else delete row.ucond[u.inv]; condFromUnits(row);
   }
   syncGearQty(g); persist(); rerender(); toast(`${u.inv} · ${g.name}: ${mode === 'out' ? 'verladen' : 'zurück'} ✓`);
 };
+CHANGES['scan-cond'] = el => { ui.scanCond = COND_KEYS.includes(el.value) ? el.value : ''; rerender(); };
 CHANGES['scan-mode'] = el => { ui.scanMode = el.value === 'back' ? 'back' : 'out'; rerender(); };
 const packScanTpl = o => isWorker() || !allUnits().length ? '' : html`<details class="adv scan-pack" ${ui.scanOpen ? 'open' : ''} data-toggle-ui="scanOpen"><summary>${icon('camera')} Einzelstücke scannen</summary>
   <div class="scan-modes"><label><input type="radio" name="scan-mode" value="out" data-change="scan-mode" ${ui.scanMode !== 'back' ? 'checked' : ''}> Verladen</label><label><input type="radio" name="scan-mode" value="back" data-change="scan-mode" ${ui.scanMode === 'back' ? 'checked' : ''}> Rücknahme</label></div>
+  ${ui.scanMode === 'back' ? html`<div class="scan-modes"><span class="small muted">Zustand:</span><label><input type="radio" name="scan-cond" value="" data-change="scan-cond" ${ui.scanCond ? '' : 'checked'}> in Ordnung</label>${COND.map(([k, l]) => html`<label><input type="radio" name="scan-cond" value="${k}" data-change="scan-cond" ${ui.scanCond === k ? 'checked' : ''}> ${l}</label>`)}</div>` : ''}
   ${scanBoxOrder(o)}</details>`;
 const scanBoxOrder = o => html`<div class="scanbox"><label for="scan-in">${ui.scanMode === 'back' ? 'Zurückgekommenes Gerät scannen' : 'Verladenes Gerät scannen'}</label><div class="inline-form"><input id="scan-in" autocomplete="off" autocapitalize="characters" placeholder="Inventarnummer" data-enter="pack-scan" data-order="${o.id}">
   ${'BarcodeDetector' in window ? html`<button type="button" class="btn" data-act="scan-cam" data-then="pack-scan" data-order="${o.id}">${icon('camera')} Kamera</button>` : ''}</div><p class="hint">Jedes Stück wird mit Auftrag und Zeit in seiner Historie vermerkt.</p></div>`;
@@ -6772,7 +6876,7 @@ ACTIONS['license-check'] = async () => {
   rerender(); toast(cloud.license ? `Freigeschaltet: ${PLAN_NAME[cloud.license]} ✓` : 'Noch keine Lizenz hinterlegt.', cloud.license ? 'success' : 'info');
 };
 // Sperre nach Ablauf: alles, was Daten ändert, wird abgefangen (Erfassungsphase, vor den normalen Handlern)
-const LIC_OK_ACT = /^(nav-|list-sort|license-|cloud-logout|cloud-switch|lock|unlock|theme|tone|account-delete|company-delete|backup|export|restore-file|pv-|pdf|print|search|help|demo-|order-tab|gear-csv-out|inv-labels|inv-scan|count-print|scan-cam)|-(print|pdf|csv-out|export|close|more|toggle)$/;
+const LIC_OK_ACT = /^(nav-|list-sort|pack-view|license-|cloud-logout|cloud-switch|lock|unlock|theme|tone|account-delete|company-delete|backup|export|restore-file|pv-|pdf|print|search|help|demo-|order-tab|gear-csv-out|inv-labels|inv-scan|count-print|scan-cam)|-(print|pdf|csv-out|export|close|more|toggle)$/;
 const LIC_OK_CHANGE = /(-q|-cat|-s|-filter|-sort|-tab|-view|tone|theme)$/;
 const licBlock = (e, name, re) => {
   if (!licLocked() || !name || re.test(name)) return;
@@ -6836,18 +6940,18 @@ function listOf(d) {
 const SAN_ROW = { runsheet: runSan, inputs: inputSan, monitors: monSan };
 CHANGES['row-set'] = el => {
   const d = el.dataset, L = listOf(d), row = L && L.find(r => r.id === d.id); if (!row) return;
-  if (!can('edit') && !(d.list === 'runsheet' && d.k === 'done')) return;
+  if (!canDo('show') && !(d.list === 'runsheet' && d.k === 'done')) return;
   row[d.k] = el.type === 'checkbox' ? el.checked : el.value; Object.assign(row, SAN_ROW[d.list](row));
   if (d.k === 'mic' && /kondensator|di aktiv/i.test(row.mic)) row.p48 = true;
   persist(); if (d.k === 'time' || d.k === 'date' || d.k === 'done' || d.k === 'mic') rerender();
 };
-ACTIONS['row-add'] = d => { const L = listOf(d); if (!L || !can('edit')) return; const o0 = d.list === 'runsheet' ? ord(d.order) : null, last = o0 ? runSorted(o0).pop() : null; L.push(SAN_ROW[d.list](o0 ? { date: (last && last.date) || o0.start || '' } : {})); persist(); rerender(); setTimeout(() => { const ins = document.querySelectorAll(`[data-list="${d.list}"][data-k="${d.list === 'runsheet' ? 'title' : d.list === 'inputs' ? 'src' : 'who'}"]`); if (ins.length) ins[ins.length - 1].focus(); }, 30); };
-ACTIONS['row-del'] = d => { const L = listOf(d); if (!L || !can('edit')) return; const i = L.findIndex(r => r.id === d.id); if (i >= 0) L.splice(i, 1); persist(); rerender(); };
-ACTIONS['row-up'] = d => { const L = listOf(d); if (!L || !can('edit')) return; const i = L.findIndex(r => r.id === d.id); if (i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]]; persist(); rerender(); };
+ACTIONS['row-add'] = d => { const L = listOf(d); if (!L || !canDo('show')) return; const o0 = d.list === 'runsheet' ? ord(d.order) : null, last = o0 ? runSorted(o0).pop() : null; L.push(SAN_ROW[d.list](o0 ? { date: (last && last.date) || o0.start || '' } : {})); persist(); rerender(); setTimeout(() => { const ins = document.querySelectorAll(`[data-list="${d.list}"][data-k="${d.list === 'runsheet' ? 'title' : d.list === 'inputs' ? 'src' : 'who'}"]`); if (ins.length) ins[ins.length - 1].focus(); }, 30); };
+ACTIONS['row-del'] = d => { const L = listOf(d); if (!L || !canDo('show')) return; const i = L.findIndex(r => r.id === d.id); if (i >= 0) L.splice(i, 1); persist(); rerender(); };
+ACTIONS['row-up'] = d => { const L = listOf(d); if (!L || !canDo('show')) return; const i = L.findIndex(r => r.id === d.id); if (i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]]; persist(); rerender(); };
 
 // Kanalliste & Monitore (für Act im Auftrag oder Band in der Datenbank)
 function riderTpl(d, rider) {
-  const w = !can('edit'), dd = l => ({ ...d, list: l }), attr = l => raw(`data-order="${d.order || ''}" data-band="${d.band || ''}" data-actid="${d.act || ''}" data-list="${l}"`);
+  const w = !canDo('show'), dd = l => ({ ...d, list: l }), attr = l => raw(`data-order="${d.order || ''}" data-band="${d.band || ''}" data-actid="${d.act || ''}" data-list="${l}"`);
   const inp = (r, k, extra = '') => html`<input value="${r[k]}" data-change="row-set" ${attr('inputs')} data-id="${r.id}" data-k="${k}" ${raw(extra)} ${w ? 'disabled' : ''}>`;
   const mon = (r, k) => html`<input value="${r[k]}" data-change="row-set" ${attr('monitors')} data-id="${r.id}" data-k="${k}" ${w ? 'disabled' : ''}>`;
   return html`<h3>Kanalliste (${rider.inputs.length} Inputs${rider.inputs.filter(i => i.p48).length ? `, ${rider.inputs.filter(i => i.p48).length}× 48 V` : ''})</h3>
@@ -6866,9 +6970,9 @@ function riderTpl(d, rider) {
 }
 // data-act wird für Aktionen gebraucht – Act-ID daher in data-actid
 const riderOf = d => { if (d.band) { const b = bandsList().find(x => x.id === d.band); return b && b.rider; } const o = ord(d.order), a = o && o.acts.find(x => x.id === d.actid); return a && a.rider; };
-CHANGES['rider-field'] = el => { if (!can('edit')) return; const r = riderOf(el.dataset); if (!r) return; r[el.dataset.k] = S(el.value, el.dataset.k === 'power' ? 500 : el.dataset.k === 'notes' ? 4000 : 2000); persist(); };
+CHANGES['rider-field'] = el => { if (!canDo('show')) return; const r = riderOf(el.dataset); if (!r) return; r[el.dataset.k] = S(el.value, el.dataset.k === 'power' ? 500 : el.dataset.k === 'notes' ? 4000 : 2000); persist(); };
 ACTIONS['rider-preset'] = async d => {
-  const r = riderOf(d); if (!r || !can('edit')) return;
+  const r = riderOf(d); if (!r || !canDo('show')) return;
   const v = await modal({ title: 'Kanalliste aus Vorlage', submit: 'Einfügen', body: html`<label for="rp">Vorlage</label><select id="rp" name="p">${Object.keys(INPUT_PRESETS).map(k => html`<option>${k}</option>`)}</select><p class="hint">Die Kanäle werden unten angehängt und lassen sich danach anpassen.</p>` });
   if (!v) return; for (const [src, mic, stand] of INPUT_PRESETS[v.p] || []) r.inputs.push(inputSan({ src, mic, stand, p48: /kondensator|di aktiv/i.test(mic) }));
   persist(); rerender();
@@ -6882,7 +6986,7 @@ function riderNeeds(o) {
 const gearMatch = label => { const l = label.toLowerCase().replace(/\s*\(.*\)$/, ''), words = l.split(/\s+/).filter(w => w.length > 1);
   return gearList().find(g => g.name.toLowerCase().includes(l)) || gearList().find(g => words.every(w => g.name.toLowerCase().includes(w))) || null; };
 ACTIONS['rider-pack'] = async d => {
-  const o = ord(d.order); if (!o || !can('edit')) return; const needs = riderNeeds(o); if (!needs.length) { toast('In den Kanallisten stehen noch keine Mikrofone oder Stative.', 'info'); return; }
+  const o = ord(d.order); if (!o || !canDo('show')) return; const needs = riderNeeds(o); if (!needs.length) { toast('In den Kanallisten stehen noch keine Mikrofone oder Stative.', 'info'); return; }
   const rows = needs.map(([k, n]) => [k, n, gearMatch(k)]);
   const r = await modal({ title: 'Mikrofone & Stative auf die Packliste', wide: true, submit: 'Auf die Packliste', body: html`<p class="muted small">Aus ${o.acts.length} Kanalliste(n) gezählt. Für jedes Teil können Sie das passende Gerät aus dem Mietpark wählen; die Menge lässt sich anpassen (z. B. Reserve).</p>
     <div class="table-wrap"><table class="calc"><thead><tr><th>Aus dem Rider</th><th class="num">Menge</th><th>Gerät im Mietpark</th></tr></thead><tbody>${rows.map(([k, n, g], i) => html`<tr><td>${k}</td><td class="num"><input class="qty" type="number" min="0" name="n_${i}" value="${n}"></td>
@@ -6902,7 +7006,7 @@ const evDay = (o, k) => { const ev = o.event || {}; return k === 'getIn' ? ev.ge
 const evWhen = (o, k) => { const ev = o.event || {}, t = ev[k], d = evDay(o, k); if (!t && !ev[EV_DATE[k]]) return ''; const other = d && d !== o.start;
   return [other ? new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '', t].filter(Boolean).join(' '); };
 OTAB_VIEW.ablauf = o => {
-  const w = !can('edit'), ev = o.event || eventSan({}), run = runSorted(o), isWed = /Hochzeit|Geburtstag|Firmen|Club/.test(o.type), dj = o.dj || djSan({});
+  const w = !canDo('show'), ev = o.event || eventSan({}), run = runSorted(o), isWed = /Hochzeit|Geburtstag|Firmen|Club/.test(o.type), dj = o.dj || djSan({});
   const ra = r => raw(`data-order="${o.id}" data-list="runsheet" data-id="${r.id}"`), days = runDays(o);
   return html`<section class="card"><div class="card-head"><h2>Eckdaten</h2>${w ? '' : html`<button class="btn small" data-act="run-print" data-order="${o.id}">${icon('printer')} Ablaufplan drucken</button>`}</div>
     <div class="fields three">${evF.map(([k, l, t]) => { const dk = EV_DATE[k];
@@ -6929,10 +7033,10 @@ OTAB_VIEW.ablauf = o => {
     <p class="hint">Songs für Einzug, Eröffnungstanz usw. tragen Sie direkt im Ablaufplan in der Spalte „Musik / Song“ ein.</p></section>` : ''}`;
 };
 document.addEventListener('toggle', e => { const el = e.target; if (el && el.dataset && el.dataset.actOpen) { if (el.open) ui.actOpen = el.dataset.actOpen; else if (ui.actOpen === el.dataset.actOpen) ui.actOpen = ''; } }, true);
-CHANGES['ev-field'] = el => { const o = ord(el.dataset.order); if (!o || !can('edit')) return; o.event = eventSan({ ...(o.event || {}), [el.dataset.k]: el.value }); persist(); };
-CHANGES['dj-field'] = el => { const o = ord(el.dataset.order); if (!o || !can('edit')) return; o.dj = djSan({ ...(o.dj || {}), [el.dataset.k]: el.value }); persist(); };
-CHANGES['act-field'] = el => { const o = ord(el.dataset.order), a = o && o.acts.find(x => x.id === el.dataset.actid); if (!a || !can('edit')) return; a[el.dataset.k] = el.value; Object.assign(a, actSan(a)); persist(); if (['name', 'status', 'date', 'start', 'end', 'check'].includes(el.dataset.k)) rerender(); };
-ACTIONS['run-tpl'] = d => { const o = ord(d.order); if (!o || !can('edit')) return; for (const [time, title, extra] of RUN_TEMPLATES[runTplFor(o.type)]) o.runsheet.push(runSan({ date: o.start || '', time, title, note: extra || '' })); persist(); rerender(); toast('Vorlage eingefügt – Zeiten und Punkte anpassen.'); };
+CHANGES['ev-field'] = el => { const o = ord(el.dataset.order); if (!o || !canDo('show')) return; o.event = eventSan({ ...(o.event || {}), [el.dataset.k]: el.value }); persist(); };
+CHANGES['dj-field'] = el => { const o = ord(el.dataset.order); if (!o || !canDo('show')) return; o.dj = djSan({ ...(o.dj || {}), [el.dataset.k]: el.value }); persist(); };
+CHANGES['act-field'] = el => { const o = ord(el.dataset.order), a = o && o.acts.find(x => x.id === el.dataset.actid); if (!a || !canDo('show')) return; a[el.dataset.k] = el.value; Object.assign(a, actSan(a)); persist(); if (['name', 'status', 'date', 'start', 'end', 'check'].includes(el.dataset.k)) rerender(); };
+ACTIONS['run-tpl'] = d => { const o = ord(d.order); if (!o || !canDo('show')) return; for (const [time, title, extra] of RUN_TEMPLATES[runTplFor(o.type)]) o.runsheet.push(runSan({ date: o.start || '', time, title, note: extra || '' })); persist(); rerender(); toast('Vorlage eingefügt – Zeiten und Punkte anpassen.'); };
 ACTIONS['act-add'] = async d => {
   const o = ord(d.order); if (!o) return; const bl = bandsList();
   const r = await modal({ title: 'Act hinzufügen', body: html`${bl.length ? html`<label for="aa-b">Aus der Banddatenbank</label><select id="aa-b" name="band"><option value="">– neuer Act –</option>${bl.map(b => html`<option value="${b.id}">${b.name}${b.genre ? ' · ' + b.genre : ''} (${b.rider.inputs.length} Kanäle)</option>`)}</select>` : ''}
@@ -7021,7 +7125,7 @@ CHANGES['band-imgs'] = async el => {
 };
 CHANGES['act-imgs'] = async el => {
   const o = ord(el.dataset.order), a = o && o.acts.find(x => x.id === el.dataset.actid), files = [...(el.files || [])].slice(0, 20); el.value = '';
-  if (!a || !files.length || !can('edit')) return;
+  if (!a || !files.length || !canDo('show')) return;
   const ok = [], fails = [];
   for (const f of files) {
     if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)) { fails.push(`${f.name}: keine Bilddatei`); continue; }
@@ -7168,7 +7272,7 @@ const sev = w => w.some(x => x[0] === 'danger') ? 'danger' : w.length ? 'warn' :
 const warnList = w => w.length ? html`<ul class="rig-warn">${w.map(([c, t]) => html`<li class="${c}-text">${t}</li>`)}</ul>` : '';
 const bar = (v, max, label) => { const u = max ? v / max : 0; return html`<div class="phase-bar" title="${label}"><span class="pb-l">${label}</span><span class="pb-track"><span class="pb-fill ${u > 1 ? 'danger' : u > 0.8 ? 'warn' : 'ok'} w${Math.min(20, Math.ceil(u * 20)) * 5}"></span></span><span class="pb-v">${fmtN(v, 1)} A</span></div>`; };
 OTAB_VIEW.technik = o => {
-  const w = !can('edit'), rig = rigOf(o), pw = powerCalc(o), consAll = consumers(o, true), due = rigDue(o), pack = packOf(o).rows;
+  const w = !canDo('tech'), rig = rigOf(o), pw = powerCalc(o), consAll = consumers(o, true), due = rigDue(o), pack = packOf(o).rows;
   const ra = (list, x) => raw(`data-order="${o.id}" data-list="${list}" data-id="${x.id}"`);
   const fIn = (list, x, k, t = 'text', extra = '') => html`<input ${raw(t === 'num' ? 'type="number" min="0" step="any" inputmode="decimal" class="qty"' : '')} value="${t === 'num' ? (x[k] || '') : x[k]}" data-change="rig-set" ${ra(list, x)} data-k="${k}" aria-label="${k}" ${raw(extra)} ${w ? 'disabled' : ''}>`;
   const sel = (list, x, k, opts, lab = v => v) => html`<select data-change="rig-set" ${ra(list, x)} data-k="${k}" aria-label="${k}" ${w ? 'disabled' : ''}>${opts.map(v => html`<option value="${v}" ${String(x[k]) === String(v) ? 'selected' : ''}>${lab(v)}</option>`)}</select>`;
@@ -7204,24 +7308,24 @@ OTAB_VIEW.technik = o => {
     <label for="rg-n">Notizen (Hängepunkte Haus, Ansprechpartner Elektrik, Besonderheiten)</label><textarea id="rg-n" rows="3" data-change="rig-notes" data-order="${o.id}" ${w ? 'disabled' : ''}>${rig.notes}</textarea></section>`;
 };
 CHANGES['rig-set'] = el => {
-  if (!can('edit')) return; const o = ord(el.dataset.order), d = el.dataset; if (!o) return;
+  if (!canDo('tech')) return; const o = ord(el.dataset.order), d = el.dataset; if (!o) return;
   const L = rigOf(o)[d.list], i = L ? L.findIndex(x => x.id === d.id) : -1; if (i < 0) return;
   const x = { ...L[i], [d.k]: el.value };
   if (d.list === 'truss' && d.k === 'type' && el.value === 'Ground-Support' && !L[i].points) x.points = 4;
   L[i] = RIG_SAN[d.list](x); persist(); rerender();
 };
 CHANGES['rig-assign'] = el => {
-  if (!can('edit')) return; const o = ord(el.dataset.order); if (!o) return;
+  if (!canDo('tech')) return; const o = ord(el.dataset.order); if (!o) return;
   const obj = el.dataset.src === 'pack' ? packOf(o).rows.find(r => r.id === el.dataset.id) : rigOf(o).loads.find(l => l.id === el.dataset.id); if (!obj) return;
   const [f, p] = el.value.split(':'); obj.feed = ID(f) || ''; obj.phase = PHASES.includes(p) ? p : ''; persist(); rerender();
 };
-CHANGES['rig-truss'] = el => { if (!can('edit')) return; const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id); if (!r) return; r.truss = rigOf(o).truss.some(t => t.id === el.value) ? el.value : ''; persist(); rerender(); };
+CHANGES['rig-truss'] = el => { if (!canDo('tech')) return; const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id); if (!r) return; r.truss = rigOf(o).truss.some(t => t.id === el.value) ? el.value : ''; persist(); rerender(); };
 CHANGES['rig-check'] = el => { const o = ord(el.dataset.order); if (!o) return; rigOf(o).checks[el.dataset.i] = el.checked; persist(); };
-CHANGES['rig-notes'] = el => { if (!can('edit')) return; const o = ord(el.dataset.order); if (!o) return; rigOf(o).notes = S(el.value, 3000); persist(); };
+CHANGES['rig-notes'] = el => { if (!canDo('tech')) return; const o = ord(el.dataset.order); if (!o) return; rigOf(o).notes = S(el.value, 3000); persist(); };
 const RIG_NEW = { truss: n => ({ name: 'Traverse ' + n, type: '3-Punkt', len: 6, kgm: 5, points: 2, hoist: 500 }), feeds: n => ({ name: n === 1 ? 'Hauptanschluss' : 'Anschluss ' + n, conn: 'CEE 32 A rot' }), loads: () => ({ name: '', w: 0 }) };
-ACTIONS['rig-add'] = d => { const o = ord(d.order); if (!o || !can('edit')) return; const L = rigOf(o)[d.list]; L.push(RIG_SAN[d.list](RIG_NEW[d.list](L.length + 1))); persist(); rerender(); };
+ACTIONS['rig-add'] = d => { const o = ord(d.order); if (!o || !canDo('tech')) return; const L = rigOf(o)[d.list]; L.push(RIG_SAN[d.list](RIG_NEW[d.list](L.length + 1))); persist(); rerender(); };
 ACTIONS['rig-del'] = async d => {
-  const o = ord(d.order); if (!o || !can('edit')) return; const rig = rigOf(o), L = rig[d.list], x = L.find(y => y.id === d.id); if (!x) return;
+  const o = ord(d.order); if (!o || !canDo('tech')) return; const rig = rigOf(o), L = rig[d.list], x = L.find(y => y.id === d.id); if (!x) return;
   if (d.list !== 'loads' && !await confirmDlg({ title: `„${x.name}“ entfernen?`, message: d.list === 'truss' ? 'Zugeordnete Geräte stehen danach wieder „am Boden“.' : 'Zugeordnete Verbraucher werden danach als „nicht verteilt“ angezeigt.', confirm: 'Entfernen' })) return;
   rig[d.list] = L.filter(y => y.id !== d.id);
   for (const r of packOf(o).rows) { if (d.list === 'truss' && r.truss === d.id) r.truss = ''; if (d.list === 'feeds' && r.feed === d.id) { r.feed = ''; r.phase = ''; } }
@@ -7229,7 +7333,7 @@ ACTIONS['rig-del'] = async d => {
   persist(); rerender();
 };
 ACTIONS['rig-auto'] = async d => {
-  const o = ord(d.order); if (!o || !can('edit')) return; const pw = powerCalc(o);
+  const o = ord(d.order); if (!o || !canDo('tech')) return; const pw = powerCalc(o);
   let all = true;
   if (pw.unassigned.length && pw.unassigned.length < pw.cons.length) {
     const r = await modal({ title: 'Automatisch verteilen', submit: 'Verteilen', body: html`<p>${pw.unassigned.length} von ${pw.cons.length} Verbrauchern sind noch nicht verteilt.</p>
@@ -7914,7 +8018,7 @@ async function reviewRiders(ctx, items) {
 }
 CHANGES['rider-files'] = async el => {
   const files = [...(el.files || [])].slice(0, 10), ctx = { order: el.dataset.order || '', actid: el.dataset.actid || '', band: el.dataset.band || '', newband: !!el.dataset.newband }; el.value = '';
-  if (!files.length || !can('edit')) return;
+  if (!files.length || !canDo('show')) return;
   if (files.some(f => f.size > 40 * 1024 * 1024)) { toast('Die Datei ist zu groß (höchstens 40 MB).', 'error'); return; }
   const list = await readRiderFiles(files); if (!list) return;
   const bad = list.filter(x => !x.res || x.res.error), progs = list.filter(x => x.res && !x.res.error && x.res.kind === 'program'), riders = list.filter(x => x.res && !x.res.error && x.res.kind === 'rider');
@@ -9135,7 +9239,7 @@ function deskCalc(o) {
 // ---------- Ansicht ----------
 OTAB_COUNT.patch = o => dmxCalc(o).list.length + deskCalc(o).maxIn;
 OTAB_VIEW.patch = o => {
-  const w = !can('edit'), P = patchOf(o), dm = dmxCalc(o), dk = deskCalc(o), lights = groupRows(packOf(o).rows.filter(r => r.qty > 0 && (dmxOf(r) || ((r.cat === 'Licht' || r.cat === 'Effekte') && !/pult|console|controller|stativ|kabel|case/i.test(r.name))))).map(g => ({ ...g[0], qty: g.reduce((a, r) => a + r.qty, 0) }));
+  const w = !canDo('tech'), P = patchOf(o), dm = dmxCalc(o), dk = deskCalc(o), lights = groupRows(packOf(o).rows.filter(r => r.qty > 0 && (dmxOf(r) || ((r.cat === 'Licht' || r.cat === 'Effekte') && !/pult|console|controller|stativ|kabel|case/i.test(r.name))))).map(g => ({ ...g[0], qty: g.reduce((a, r) => a + r.qty, 0) }));
   const pIn = (k, extra) => html`<input type="number" inputmode="numeric" class="qty" value="${P[k]}" data-change="patch-set" data-order="${o.id}" data-k="${k}" aria-label="${k}" ${raw(extra)} ${w ? 'disabled' : ''}>`;
   return html`
   <section class="card"><div class="card-head"><h2>💡 DMX-Belegung (Licht)</h2><div class="actions"><button class="btn small" data-act="patch-print" data-order="${o.id}" data-k="dmx" ${dm.list.length ? '' : 'disabled'}>${icon('printer')} DMX-Plan drucken</button></div></div>
@@ -9161,9 +9265,9 @@ OTAB_VIEW.patch = o => {
     <p class="hint">Lautsprecher werden über „Ton: Art“ im Mietpark zugeordnet (sonst am Namen erkannt). Monitorweg 1 aller Acts teilt sich Aux 1 usw.; In-Ear belegt zwei Aux (stereo).</p>
   </section>`;
 };
-CHANGES['patch-set'] = el => { if (!can('edit')) return; const o = ord(el.dataset.order); if (!o) return; o.patch = patchSan({ ...patchOf(o), [el.dataset.k]: el.value }); persist(); rerender(); };
+CHANGES['patch-set'] = el => { if (!canDo('tech')) return; const o = ord(el.dataset.order); if (!o) return; o.patch = patchSan({ ...patchOf(o), [el.dataset.k]: el.value }); persist(); rerender(); };
 CHANGES['patch-dmx'] = el => {
-  if (!can('edit')) return; const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id); if (!r) return;
+  if (!canDo('tech')) return; const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id); if (!r) return;
   const v = Math.min(512, Math.max(0, Math.round(num(el.value, 512)))), g = gearById(r.gearId);
   for (const x of packOf(o).rows) if (x.id === r.id || (g && x.gearId === g.id)) x.dmx = v;
   if (g && !isWorker()) g.dmx = v; persist(); rerender();
