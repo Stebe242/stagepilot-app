@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-/Nf/eDT8oBw1sZk2Z+mBT6ZPRN98HvJPIXdvYgpZeZ8='; style-src 'sha256-wgMEpS4lqRMYqSCwhrOvVqgCrDzIEQN71WmWOOZpe98='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-bLYwDNa1k87RusDIZKuvet5kM/3mk3C+KOIoiS4qH9c='; style-src 'sha256-wgMEpS4lqRMYqSCwhrOvVqgCrDzIEQN71WmWOOZpe98='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -849,7 +849,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.25', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.26', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1585,7 +1585,9 @@ ROUTES.dashboard = () => {
   events.sort((a, b) => a.d.localeCompare(b.d));
   const cls = st.orders.filter(o => o.checklist && o.checklist.items.some(i => !i.done));
   const h = new Date().getHours(), greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
-  const owner = (st.settings.owner || '').trim().split(/\s+/)[0];
+  // Begrüßung: im Team die angemeldete Person (nicht der Inhaber aus den Firmendaten)
+  const meName = cloudOn() ? (cloud.name && cloud.name !== 'Unbekannt' ? cloud.name : cloud.role === 'chef' ? st.settings.owner : '') : st.settings.owner;
+  const owner = (meName || '').trim().split(/\s+/)[0];
   const isEmpty = !st.orders.length && !st.customers.length;
   const metric = (label, value, goTo, warn, link, filter = '') => html`<button class="metric ${warn ? 'warn' : ''}" data-go="${goTo}" data-filter="${filter}"><span class="metric-label">${label}</span><span class="metric-value">${value}</span><span class="metric-link">${link} →</span></button>`;
   const stat = (label, value) => html`<div class="metric static"><span class="metric-label">${label}</span><span class="metric-value">${value}</span></div>`;
