@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TajK9NVIqdeBGU7T4tLf8WuDoJhz1hB7hvL7QSBtK48='; style-src 'sha256-fthRMd+0xIuUKa5s5LWO69fJGnb0LLvkjWf0TpR2Z+g='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-LumhjiciqlaYnyN/r2VP8RSvVpbmgv0HK29MUJNh3/g='; style-src 'sha256-fthRMd+0xIuUKa5s5LWO69fJGnb0LLvkjWf0TpR2Z+g='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -827,7 +827,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.9', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.10', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -4905,17 +4905,25 @@ function xrSeller(inv) {
   for (const k of ['phone', 'email', 'iban', 'bic', 'bankName', 'street']) if (!s[k] && cur[k]) s[k] = cur[k];
   return s;
 }
+// Käuferdaten der gestellten Rechnung; was beim Stellen fehlte (z. B. E-Mail später beim Kunden eingetragen), kommt aus dem aktuellen Kunden.
+// Vorhandene Angaben der Rechnung bleiben unverändert (GoBD).
+function xrBuyer(o, inv) {
+  const b = { ...(inv.buyer || {}) }, c = cust(o.customerId);
+  if (c) for (const k of ['email', 'street', 'zip', 'city', 'vatId', 'contact']) if (!b[k] && c[k]) b[k] = c[k];
+  if (!b.name) b.name = (c && c.name) || custName(o);
+  return b;
+}
 function xrechnungProblems(o, inv) {
-  const s = xrSeller(inv), b = inv.buyer || {}, p = [];
+  const s = xrSeller(inv), b = xrBuyer(o, inv), p = [];
   if (!invIssued(inv)) p.push('Erst „Rechnung stellen“ – Entwürfe sind keine E-Rechnung.');
   if (!s.phone || !s.email) p.push('Für die E-Rechnung werden Ihre Telefonnummer und E-Mail benötigt (Einstellungen → Betriebsdaten).');
   if (!s.iban) p.push('Für die E-Rechnung wird Ihre IBAN benötigt (Leistungen & Preise → Angebote & Steuern).');
-  if (!b.email) p.push('Die E-Mail-Adresse des Kunden fehlt (für die elektronische Adresse des Empfängers).');
+  if (!b.email) p.push('Die E-Mail-Adresse des Kunden fehlt (für die elektronische Adresse des Empfängers) – bitte beim Kunden eintragen.');
   if (!s.zip) p.push('Ihre Postleitzahl fehlt (Einstellungen → Betriebsdaten → Feld „PLZ“).');
   return p;
 }
 function xrechnungXml(o, inv) {
-  const s = xrSeller(inv), b = inv.buyer, c = invCalc(inv), sg = c.sign, sZip = s.zip, sCity = s.city;
+  const s = xrSeller(inv), b = xrBuyer(o, inv), c = invCalc(inv), sg = c.sign, sZip = s.zip, sCity = s.city;
   const cat = inv.small ? 'E' : inv.reverse ? 'AE' : 'S', rate = c.rate;
   const reason = inv.small ? 'Kleinunternehmer gemäß § 19 UStG' : inv.reverse ? 'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)' : '';
   const taxCat = (tag, withReason) => `<cac:${tag}><cbc:ID>${cat}</cbc:ID><cbc:Percent>${xa(rate)}</cbc:Percent>${withReason && reason ? `<cbc:TaxExemptionReason>${xe(reason)}</cbc:TaxExemptionReason>` : ''}<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:${tag}>`;
