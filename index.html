@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-qujer2HJ43Df6EPx9EhDMhqm6Bwocel4jh+eqwaDKlA='; style-src 'sha256-ShEarierhGYglFjX3Jd2Si2f4bLYRIK5AoKBuZLlaCE='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gsvYM46pWNBg17y3rqKY11GI/A/OxkjI6oN8vdXY8XI='; style-src 'sha256-45p1Z6IxF87mDOEADCK+BsdaR4tPnsLTvID2wYQi/fw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -865,6 +865,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 .ix-map{display:grid;gap:10px}
 .ix-map>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
 @media (max-width:640px){.ix-map>div{grid-template-columns:1fr}}
+.check-row{display:flex;flex-wrap:wrap;gap:6px 18px}
 </style>
 </head>
 <body class="gated">
@@ -888,7 +889,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.38', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.39', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1990,14 +1991,13 @@ async function orderForm(o, preset = {}) {
     <div class="full"><label for="f-title">Auftragsbezeichnung *</label><input id="f-title" name="title" required maxlength="200" value="${base.title}" placeholder="z. B. Hochzeit Müller, Schloss Burgau"></div>
     <div><label for="f-type">Art der Veranstaltung</label><select id="f-type" name="type" data-change="of-type">${TYPES.filter(t => typeMine(t) || t === base.type).map(t => html`<option ${t === base.type ? 'selected' : ''}>${t}</option>`)}</select></div>
     ${scopeField(base)}
-    <div><label for="f-prio">Priorität</label><select id="f-prio" name="priority">${PRIO.map(t => html`<option ${t === base.priority ? 'selected' : ''}>${t}</option>`)}</select></div>
     <div><label for="f-start">Start</label><input id="f-start" name="start" type="date" value="${base.start}"></div>
     <div><label for="f-end">Geplantes Ende</label><input id="f-end" name="end" type="date" value="${base.end}"></div>
     <div><label for="f-status">Status</label><select id="f-status" name="status">${STATUS.map(t => html`<option ${t === base.status ? 'selected' : ''}>${t}</option>`)}</select></div>
-    <div><label for="f-value">Auftragswert netto (€)</label><input id="f-value" name="value" type="number" min="0" step="0.01" value="${base.value || ''}" inputmode="decimal"></div>
+    <div><label for="f-prio">Priorität</label><select id="f-prio" name="priority">${PRIO.map(t => html`<option ${t === base.priority ? 'selected' : ''}>${t}</option>`)}</select></div>
     <div class="full"><label for="f-addr">Veranstaltungsort</label><div class="geo-wrap"><input id="f-addr" name="address" maxlength="300" value="${base.address}" placeholder="${featOn('geo') ? 'Tippen, z. B. „Königspfad Neuss“ – Vorschläge erscheinen' : 'Straße, PLZ, Ort'}" autocomplete="off" data-input="geo-q" data-km="#f-km"></div></div>
-    <div><label for="f-km">Entfernung (km, einfache Strecke)</label><div class="inline-input"><input id="f-km" name="km" type="number" min="0" max="20000" step="0.1" inputmode="decimal" value="${base.km || ''}" placeholder="z. B. 45">${featOn('geo') ? html`<button type="button" class="btn small" data-act="geo-km" data-src="#f-addr" data-km="#f-km" title="Fahrstrecke ab Betriebsadresse berechnen">Berechnen</button>` : ''}</div><p class="small muted" id="f-km-note" aria-live="polite"></p></div>
-    <div class="kvbox"><span class="muted small">Hin und zurück wird automatisch verdoppelt. Leistungen mit der Einheit „km“ übernehmen die Strecke ins Angebot.</span></div>
+    <div><label for="f-km">Entfernung (km, einfache Strecke)</label><div class="inline-input"><input id="f-km" name="km" type="number" min="0" max="20000" step="0.1" inputmode="decimal" value="${base.km || ''}" placeholder="z. B. 45">${featOn('geo') ? html`<button type="button" class="btn small" data-act="geo-km" data-src="#f-addr" data-km="#f-km" title="Fahrstrecke ab Betriebsadresse berechnen">Berechnen</button>` : ''}</div><p class="small muted" id="f-km-note" aria-live="polite">Hin und zurück wird automatisch verdoppelt; Leistungen mit Einheit „km“ übernehmen die Strecke ins Angebot.</p></div>
+    <div><label for="f-value">Auftragswert netto (€)</label><input id="f-value" name="value" type="number" min="0" step="0.01" value="${base.value || ''}" inputmode="decimal"></div>
     <div class="full"><label for="f-desc">Leistungsumfang / Beschreibung</label><textarea id="f-desc" name="description" maxlength="${LIMITS.long}">${base.description}</textarea></div></div>`;
   const r = await modal({ title: isNew ? 'Neuer Auftrag' : `Auftrag ${o.number} bearbeiten`, body, wide: true, submit: isNew ? 'Auftrag anlegen' : 'Änderungen speichern',
     validate: d => {
@@ -2840,6 +2840,7 @@ function orderOverview(o) {
       <div class="kv"><span>Übergabe</span><a href="#/order/${o.id}/abnahme">${o.acceptance ? `${fmtD(o.acceptance.date)} · ${accLabel(o.acceptance.result)}` : 'noch nicht übergeben'}</a></div>
       ${ist > plan && plan ? html`<p class="small warn-text">Die geplanten Stunden sind um ${fmtH(ist - plan)} überschritten.</p>` : ''}</section>
   </div>
+  ${typeof evCardTpl === 'function' ? evCardTpl(o) : ''}
   <div class="grid2"><section class="card"><div class="card-head"><h2>Aufgaben</h2><span class="badge">${openN} offen</span></div>
       <form data-form="task-quick" data-order="${o.id}" class="inline-form"><label class="sr-only" for="tq-${o.id}">Neue Aufgabe</label><input id="tq-${o.id}" name="text" required maxlength="200" placeholder="Neue Aufgabe, z. B. Ersatz-Akkus bestellen"><label class="sr-only" for="tqd-${o.id}">Fällig am</label><input id="tqd-${o.id}" type="date" name="due"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
       <div class="list mt">${tasks.length ? tasks.map(t => taskRow(t, false)) : html`<p class="muted small">Noch keine Aufgaben für diesen Auftrag.</p>`}</div></section>
@@ -7170,15 +7171,17 @@ const evDay = (o, k) => { const ev = o.event || {}; return k === 'getIn' ? ev.ge
 // „Get-in 18:00“ bzw. „Get-in Fr 12.06. 18:00“, wenn der Tag vom Veranstaltungsbeginn abweicht
 const evWhen = (o, k) => { const ev = o.event || {}, t = ev[k], d = evDay(o, k); if (!t && !ev[EV_DATE[k]]) return ''; const other = d && d !== o.start;
   return [other ? new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '', t].filter(Boolean).join(' '); };
-OTAB_VIEW.ablauf = o => {
-  const w = !canDo('show'), ev = o.event || eventSan({}), run = runSorted(o), isWed = /Hochzeit|Geburtstag|Firmen|Club/.test(o.type), dj = o.dj || djSan({});
-  const ra = r => raw(`data-order="${o.id}" data-list="runsheet" data-id="${r.id}"`), days = runDays(o);
-  return html`<section class="card"><div class="card-head"><h2>Eckdaten</h2>${w ? '' : html`<button class="btn small" data-act="run-print" data-order="${o.id}">${icon('printer')} Ablaufplan drucken</button>`}</div>
+// Eckdaten (Ort, Ansprechpartner, Anlieferung, Einlass, Beginn, Ende, Abbau) – stehen in der Übersicht des Auftrags
+function evCardTpl(o) { const w = !canDo('show'), ev = o.event || eventSan({});
+  return html`<section class="card" id="ev-card"><div class="card-head"><h2>Eckdaten</h2><span class="small muted">Ort, Anlieferung, Einlass, Beginn, Abbau</span></div>
     <div class="fields three">${evF.map(([k, l, t]) => { const dk = EV_DATE[k];
       return html`<div><label for="ev-${k}">${l}</label>${dk ? html`<div class="dt-pair"><input type="date" value="${ev[dk] || evDay(o, k)}" data-change="ev-field" data-order="${o.id}" data-k="${dk}" aria-label="${l}: Datum" ${w ? 'disabled' : ''}><input id="ev-${k}" type="time" value="${ev[k] || ''}" data-change="ev-field" data-order="${o.id}" data-k="${k}" aria-label="${l}: Uhrzeit" ${w ? 'disabled' : ''}></div>`
         : html`<input id="ev-${k}" type="${t}" value="${ev[k] || ''}" data-change="ev-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>`}</div>`; })}</div>
-    <div class="fields">${[['load', 'Zufahrt, Ladezone, Parken'], ['power', 'Stromanschlüsse vor Ort'], ['notes', 'Hinweise (Lärmschutz, Hausregeln, Aufzug …)']].map(([k, l]) => html`<div><label for="ev-${k}">${l}</label><textarea id="ev-${k}" rows="2" data-change="ev-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>${ev[k]}</textarea></div>`)}</div></section>
-  <section class="card"><div class="card-head"><h2>Ablaufplan</h2>${w ? '' : html`<div class="actions"><button class="btn small" data-act="row-add" data-order="${o.id}" data-list="runsheet">${icon('plus')} Programmpunkt</button><label class="btn small file-btn">${icon('file')} Programm einlesen<input type="file" accept="application/pdf,.pdf,image/*" multiple data-change="rider-files" data-order="${o.id}"></label>${run.length ? '' : html`<button class="btn small" data-act="run-tpl" data-order="${o.id}">Vorlage „${runTplFor(o.type)}“</button>`}</div>`}</div>
+    <div class="fields mt">${[['load', 'Zufahrt, Ladezone, Parken'], ['power', 'Stromanschlüsse vor Ort'], ['notes', 'Hinweise (Lärmschutz, Hausregeln, Aufzug …)']].map(([k, l]) => html`<div><label for="ev-${k}">${l}</label><textarea id="ev-${k}" rows="2" data-change="ev-field" data-order="${o.id}" data-k="${k}" ${w ? 'disabled' : ''}>${ev[k]}</textarea></div>`)}</div></section>`; }
+OTAB_VIEW.ablauf = o => {
+  const w = !canDo('show'), ev = o.event || eventSan({}), run = runSorted(o), isWed = /Hochzeit|Geburtstag|Firmen|Club/.test(o.type), dj = o.dj || djSan({});
+  const ra = r => raw(`data-order="${o.id}" data-list="runsheet" data-id="${r.id}"`), days = runDays(o);
+  return html`<section class="card"><div class="card-head"><h2>Ablaufplan</h2>${w ? '' : html`<div class="actions"><button class="btn small" data-act="run-print" data-order="${o.id}">${icon('printer')} Drucken</button><button class="btn small" data-act="row-add" data-order="${o.id}" data-list="runsheet">${icon('plus')} Programmpunkt</button><label class="btn small file-btn">${icon('file')} Programm einlesen<input type="file" accept="application/pdf,.pdf,image/*" multiple data-change="rider-files" data-order="${o.id}"></label>${run.length ? '' : html`<button class="btn small" data-act="run-tpl" data-order="${o.id}">Vorlage „${runTplFor(o.type)}“</button>`}</div>`}</div>
     ${run.length ? html`<div class="table-wrap"><table class="calc run"><thead><tr><th>✓</th>${days ? html`<th>Tag</th>` : ''}<th>Zeit</th><th>Programmpunkt</th><th>Musik / Song</th><th>Wer</th><th>Hinweis</th>${w ? '' : html`<th></th>`}</tr></thead><tbody>
     ${run.map(r => html`<tr class="${r.done ? 'done' : ''}"><td><input type="checkbox" ${r.done ? 'checked' : ''} data-change="row-set" ${ra(r)} data-k="done" aria-label="erledigt"></td>
       ${days ? html`<td><input type="date" value="${r.date}" data-change="row-set" ${ra(r)} data-k="date" ${w ? 'disabled' : ''} aria-label="Tag"></td>` : ''}${['time', 'title', 'song', 'who', 'note'].map(k => html`<td><input ${k === 'time' ? raw('type="time"') : ''} value="${r[k]}" data-change="row-set" ${ra(r)} data-k="${k}" ${w ? 'disabled' : ''} aria-label="${k}"></td>`)}
@@ -9780,14 +9783,21 @@ const scopeTabs = o => { const k = scopeOf(o); if (!k) return null; if (k === 'c
 const orderTabOn = (o, k, n) => { if (!k) return true; const t = scopeTabs(o); return !t || t.includes(k) || !!n; };
 ORDER_EXT.push(x => { const keys = OTABS.map(t => t[0]).filter(Boolean); return { scope: SCOPE_KEYS.includes(x.scope) ? x.scope : '', tabs: arr(x.tabs).filter(k => keys.includes(k)) }; });
 // Auswahl im Auftragsformular
-const scopeField = base => html`<div><label for="f-scope">Umfang (welche Reiter)</label><select id="f-scope" name="scope">${SCOPES.map(([k, l]) => html`<option value="${k}" ${k === scopeOf(base) ? 'selected' : ''}>${l}</option>`)}</select></div>`;
-const scopeData = (r, o) => { const k = SCOPE_KEYS.includes(r.scope) ? r.scope : ''; return { scope: k, tabs: k === 'custom' ? ((o && o.tabs && o.tabs.length) ? o.tabs : OTABS.map(t => t[0]).filter(Boolean)) : [] }; };
+// „Eigene Auswahl“ → die Reiter erscheinen direkt darunter zum Ankreuzen
+const scopeChecks = (cur, id) => html`<fieldset class="plain-fs" id="${id}"><legend class="label">Reiter</legend><div class="check-row">${OTABS.filter(t => t[0] && tabAllowed(t[0])).map(([k, l]) => html`<label class="check plain"><input type="checkbox" name="t_${k}" ${!cur || cur.includes(k) ? 'checked' : ''}><span>${l}</span></label>`)}</div></fieldset>`;
+const scopeField = base => html`<div><label for="f-scope">Umfang (welche Reiter)</label><select id="f-scope" name="scope" data-change="scope-form">${SCOPES.map(([k, l]) => html`<option value="${k}" ${k === scopeOf(base) ? 'selected' : ''}>${l}</option>`)}</select></div>
+  <div class="full" id="f-scope-wrap" ${scopeOf(base) === 'custom' ? '' : raw('hidden')}>${scopeChecks(base.id ? scopeTabs(base) : null, 'f-scope-tabs')}<p class="hint">Nicht angekreuzte Reiter werden ausgeblendet; Reiter mit Einträgen bleiben immer sichtbar.</p></div>`;
+CHANGES['scope-form'] = el => { const w = $('#f-scope-wrap'); if (w) w.hidden = el.value !== 'custom'; };
+const scopeData = (r, o) => { const k = SCOPE_KEYS.includes(r.scope) ? r.scope : '', keys = OTABS.map(t => t[0]).filter(Boolean);
+  // ausgeblendete (nicht erlaubte) Reiter aus der bisherigen Auswahl behalten
+  const picked = keys.filter(x => r['t_' + x] || (!tabAllowed(x) && o && (o.tabs || []).includes(x)));
+  return { scope: k, tabs: k === 'custom' ? (picked.length ? picked : keys) : [] }; };
 // Knopf neben den Reitern: Umfang ändern bzw. Reiter ankreuzen
 ACTIONS['order-tabs'] = async d => {
   const o = ord(d.id); if (!o || isWorker()) return; const cur = scopeTabs(o);
   const r = await modal({ title: 'Welche Reiter braucht dieser Auftrag?', submit: 'Speichern', body: html`<p class="small muted">Nicht benötigte Reiter werden ausgeblendet. Reiter mit Einträgen bleiben immer sichtbar.</p>
     <div class="radio-group">${SCOPES.map(([k, l, t]) => html`<label class="check plain"><input type="radio" name="scope" value="${k}" data-change="scope-pick" ${k === scopeOf(o) ? 'checked' : ''}><span><strong>${l}</strong> – ${t}</span></label>`)}</div>
-    <fieldset class="plain-fs mt" id="scope-tabs"><legend class="label">Reiter</legend><div class="radio-group">${OTABS.filter(t => t[0] && tabAllowed(t[0])).map(([k, l]) => html`<label class="check plain"><input type="checkbox" name="t_${k}" ${!cur || cur.includes(k) ? 'checked' : ''}><span>${l}</span></label>`)}</div></fieldset>` });
+    <div class="mt">${scopeChecks(cur, 'scope-tabs')}</div>` });
   if (!r) return; const keys = OTABS.map(t => t[0]).filter(k => k && r['t_' + k]);
   let k = SCOPE_KEYS.includes(r.scope) ? r.scope : '';
   // Häkchen weichen von der Vorlage ab → eigene Auswahl
