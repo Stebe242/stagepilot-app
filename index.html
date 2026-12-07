@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-uvGQXGC0UCAEa3S4UoOV0ST50cUMWLp6JwDGrNR80R4='; style-src 'sha256-QTghCeEsEsdN8kuvFeve7BnV/tF7Bo5TNRLtlb4UPuQ='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-XbUaR69iIcru3fPn5CVkG6Ryl1QctXNULv1ek9e0EFM='; style-src 'sha256-OngqomgeZNmC04JkCxU4Ko6kYpZlSq14lWDQX92uMWQ='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -874,6 +874,10 @@ input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-
 .unit-conds select,.sort-sel select{padding-top:8px;padding-bottom:8px;font-size:inherit}
 @media (max-width:720px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select{min-height:46px}}
 .inline-input .btn,.inline-form .btn{min-height:42px}
+.otab-part{margin:26px 0 12px;font-size:19px}
+/* Versteckte Auswahlknöpfe an ihrer Kachel festmachen – sonst scrollt Safari beim Antippen (Fokus) an den Seitenanfang */
+.theme-opt,.choice,label.check,label:has(>input.sr-only),label:has(>input[type=radio]),label:has(>input[type=checkbox]){position:relative}
+.theme-opt input,label>input.sr-only{top:0;left:0}
 </style>
 </head>
 <body class="gated">
@@ -897,7 +901,7 @@ input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.40', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.41', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1474,6 +1478,13 @@ const autoFocusOk = el => !(SAFARI_MAC && el && /^(username|current-password|ema
 // iOS (v. a. als installierte App im Vollbild) lässt die Seite nach Tastatur/Fokus manchmal verschoben stehen.
 // Hier wird die Ansicht nach Menü, Dialog oder Eingabe wieder an die richtige Stelle gesetzt.
 const shellScroll = () => getComputedStyle(document.documentElement).overflowY === 'hidden';
+// Nach dem Neuzeichnen bleibt ein Bereich (z. B. die Karte „Funktionen“) an derselben Stelle am Bildschirm –
+// Safari kennt kein automatisches Scroll-Verankern, sonst springt die Seite, wenn sich darüber etwas ändert.
+function keepPlace(sel, fn) {
+  const a = document.querySelector(sel), y0 = a ? a.getBoundingClientRect().top : null; fn();
+  const b = document.querySelector(sel); if (y0 === null || !b) return; const d = b.getBoundingClientRect().top - y0; if (Math.abs(d) < 1) return;
+  const sc = shellScroll() ? document.querySelector('body>.layout') : null; if (sc) sc.scrollTop += d; else window.scrollBy(0, d);
+}
 function scrollToTop() {
   window.scrollTo(0, 0);
   for (const el of document.querySelectorAll('body>.layout,body>.gate')) el.scrollTop = 0;
@@ -2815,9 +2826,16 @@ function dashExtras() {
 }
 
 // ---------- Auftragsdetail mit Reitern ----------
-const OTABS = [['', 'Übersicht'], ['ablauf', 'Ablauf & Acts'], ['crew', 'Personal'], ['pack', 'Packliste'], ['technik', 'Traversen & Strom'], ['patch', 'DMX & Pult'], ['angebot', 'Angebot'], ['online', 'Online'], ['zeiten', 'Zeiten'], ['tagebuch', 'Protokoll'], ['abnahme', 'Schäden & Übergabe'], ['rechnung', 'Rechnung'], ['fotos', 'Fotos']];
+// Reihenfolge wie die Arbeit am Auftrag. Zusammengelegte Bereiche (OTAB_PARENT) stehen im Reiter ihres „Eltern“-Bereichs:
+// Online-Links unter dem Angebot, DMX & Pult als Unterreiter von Technik, Fotos mit im Protokoll. Adressen (#/order/…/online usw.) bleiben gültig.
+const OTABS = [['', 'Übersicht'], ['angebot', 'Angebot'], ['ablauf', 'Programm & Acts'], ['crew', 'Personal'], ['pack', 'Packliste'], ['technik', 'Technik'], ['patch', 'DMX & Pult'], ['zeiten', 'Zeiten'], ['abnahme', 'Schäden & Übergabe'], ['rechnung', 'Rechnung'], ['tagebuch', 'Protokoll & Fotos'], ['online', 'Online'], ['fotos', 'Fotos']];
+const OTAB_PARENT = { online: 'angebot', patch: 'technik', fotos: 'tagebuch' }, OTAB_SUB = { technik: 'Traversen & Strom' };
 // Weitere Reiter tragen ihre Ansicht und Zählung hier ein (Mietpark, Ablauf, Technik)
 const OTAB_VIEW = {}, OTAB_COUNT = {};
+// Bereich steckt im Reiter seines Eltern-Bereichs (nur wenn der Eltern-Reiter erlaubt ist – sonst eigener Reiter)
+const otabMerged = k => !!OTAB_PARENT[k] && tabAllowed(OTAB_PARENT[k]);
+const otabKids = k => Object.keys(OTAB_PARENT).filter(c => OTAB_PARENT[c] === k && tabAllowed(c));
+const otabTop = k => otabMerged(k) ? OTAB_PARENT[k] : k;
 ROUTES.order = arg => {
   const [id, tab = ''] = String(arg).split('/');
   const o = ord(id);
@@ -2825,13 +2843,20 @@ ROUTES.order = arg => {
   const c = cust(o.customerId);
   const counts = { aufmass: o.rooms.length, angebot: o.offer ? 1 : 0, material: o.materials.length, zeiten: state.time.filter(t => t.orderId === o.id).length, tagebuch: o.diary.length, abnahme: o.defects.filter(d => !d.done).length, fotos: state.photos.filter(p => p.orderId === o.id).length, rechnung: o.invoices.filter(i => i.status === 'Gestellt' && i.kind !== 'Stornorechnung').length };
   for (const [k, f] of Object.entries(OTAB_COUNT)) counts[k] = f(o);
-  const T = OTABS.some(t => t[0] === tab) && tabAllowed(tab) && orderTabOn(o, tab, counts[tab]) ? tab : '';
-  const body = { '': orderOverview, aufmass: aufmassTpl, angebot: angebotTpl, material: materialTpl, zeiten: zeitenTpl, tagebuch: tagebuchTpl, abnahme: abnahmeTpl, rechnung: rechnungTpl, fotos: oo => html`<section class="card">${photosTpl(oo)}</section>`, ...OTAB_VIEW }[T](o);
+  const vis = k => tabAllowed(k) && orderTabOn(o, k, counts[k]), topOn = k => tabAllowed(k) && (vis(k) || otabKids(k).some(vis));
+  const T = OTABS.some(t => t[0] === tab) && (vis(tab) || (!otabMerged(tab) && topOn(tab))) ? tab : '';
+  const views = { '': orderOverview, aufmass: aufmassTpl, angebot: angebotTpl, material: materialTpl, zeiten: zeitenTpl, tagebuch: tagebuchTpl, abnahme: abnahmeTpl, rechnung: rechnungTpl, fotos: oo => html`<section class="card">${photosTpl(oo)}</section>`, ...OTAB_VIEW };
+  // Eltern-Reiter: Unterreiter (Technik) oder untereinander (Angebot + Online, Protokoll + Fotos)
+  const top = otabTop(T), parts = [top, ...otabKids(top)].filter(vis);
+  const body = !parts.length || T === '' ? views[T](o) : OTAB_SUB[top] ? html`${parts.length > 1 ? html`<nav class="otabs sub" aria-label="Unterbereiche">${parts.map(k => html`<a href="#/order/${o.id}/${k}" class="${k === (vis(T) ? T : parts[0]) ? 'active' : ''}">${k === top ? OTAB_SUB[top] : (OTABS.find(t => t[0] === k) || [])[1]}${counts[k] ? html` <span class="count">${counts[k]}</span>` : ''}</a>`)}</nav>` : ''}${views[vis(T) ? T : parts[0]](o)}`
+    : html`${parts.map((k, i) => html`${i && parts.length > 1 ? html`<h2 class="otab-part" id="part-${k}">${(OTABS.find(t => t[0] === k) || [])[1]}</h2>` : ''}${views[k](o)}`)}`;
+  if (T !== top && !OTAB_SUB[top]) setTimeout(() => { const h = document.getElementById('part-' + T); if (h) h.scrollIntoView({ block: 'start' }); }, 0);
   return html`<a class="back" href="#/orders">${icon('back')} Aufträge</a>
   <div class="topline"><div><div class="eyebrow">${o.number} · ${o.type}</div><h1>${o.title}</h1><p class="sub">${c ? html`<a href="#/customer/${c.id}">${c.name}</a>` : o.cName || 'Kein Kunde'} · ${badge(o.status)} ${prioBadge(o.priority)}${o.acceptance ? html` <span class="badge ok">übergeben ${fmtD(o.acceptance.date)}</span>` : ''}</p></div>
   <div class="actions"><label class="sr-only" for="ost">Status ändern</label><select id="ost" data-change="order-status" data-id="${o.id}">${STATUS.map(s => html`<option ${s === o.status ? 'selected' : ''}>${s}</option>`)}</select>
   ${isWorker() ? '' : html`<button class="btn" data-act="order-edit" data-id="${o.id}">${icon('edit')} Bearbeiten</button><button class="btn" data-act="appt-send" data-order="${o.id}" title="${o.confirmedAt ? 'Termin gesendet am ' + fmtDT(o.confirmedAt) : 'Termin an Kunden senden'}">${icon('calendar')} Termin senden${o.confirmedAt ? ' ✓' : ''}</button>`}<button class="btn" data-act="order-print" data-id="${o.id}">${icon('printer')} Auftragsbericht</button>${isWorker() ? '' : html`<button class="btn ghost" data-act="order-del" data-id="${o.id}" aria-label="Auftrag löschen" title="Auftrag löschen">${icon('trash')}</button>`}</div></div>
-  <nav class="otabs" aria-label="Bereiche des Auftrags">${OTABS.filter(t => tabAllowed(t[0]) && orderTabOn(o, t[0], counts[t[0]])).map(([k, l]) => html`<a href="#/order/${o.id}${k ? '/' + k : ''}" class="${k === T ? 'active' : ''}" ${k === T ? raw('aria-current="page"') : ''}>${l}${counts[k] ? html` <span class="count">${counts[k]}</span>` : ''}</a>`)}${isWorker() ? '' : html`<button class="otab-cfg" data-act="order-tabs" data-id="${o.id}" title="Welche Reiter braucht dieser Auftrag?" aria-label="Reiter anpassen">${icon('sliders')}${scopeOf(o) ? html` <span class="small">${scopeName(scopeOf(o))}</span>` : ''}</button>`}</nav>
+  <nav class="otabs" aria-label="Bereiche des Auftrags">${OTABS.filter(t => !otabMerged(t[0]) && topOn(t[0])).map(([k, l]) => { const n = [k, ...otabKids(k)].filter(vis).reduce((a, x) => a + (counts[x] || 0), 0), act = k === top;
+    return html`<a href="#/order/${o.id}${k ? '/' + k : ''}" class="${act ? 'active' : ''}" ${act ? raw('aria-current="page"') : ''}>${l}${n ? html` <span class="count">${n}</span>` : ''}</a>`; })}${isWorker() ? '' : html`<button class="otab-cfg" data-act="order-tabs" data-id="${o.id}" title="Welche Reiter braucht dieser Auftrag?" aria-label="Reiter anpassen">${icon('sliders')}${scopeOf(o) ? html` <span class="small">${scopeName(scopeOf(o))}</span>` : ''}</button>`}</nav>
   <div id="save-alert"></div><div class="otab-body" data-tab="${T}">${body}</div>`;
 };
 function orderOverview(o) {
@@ -5864,7 +5889,7 @@ function featPrune(root) {
 }
 function setFeatOff(list, label) {
   if (featLocked()) throw new Error('Die Funktionen legt der Chef bzw. das Büro für den ganzen Betrieb fest.');
-  state.settings.featOff = sanFeatOff(list); audit('Funktionen geändert', label); persist(); rerender();
+  state.settings.featOff = sanFeatOff(list); audit('Funktionen geändert', label); persist(); keepPlace('#funktionen', rerender);
 }
 ACTIONS['feat-simple'] = () => { setFeatOff(SIMPLE_OFF, 'Einfach-Modus'); toast('Einfach-Modus aktiv: nur die wichtigsten Funktionen. Einzelne Funktionen können Sie jederzeit dazuschalten.'); };
 ACTIONS['feat-all'] = () => { setFeatOff([], 'Alle Funktionen'); toast('Alle Funktionen sind eingeschaltet.'); };
@@ -9776,11 +9801,11 @@ ACTIONS['geo-km'] = async d => {
 const SCOPES = APP_ID === 'stagepilot' ? [
   ['', 'Komplette Veranstaltung', 'alle Reiter'],
   ['dryhire', 'Nur Vermietung (Dry Hire)', 'Abholung durch den Kunden: Packliste, Angebot, Rechnung, Übergabe', ['pack', 'angebot', 'online', 'abnahme', 'rechnung']],
-  ['delivery', 'Vermietung mit Lieferung / Aufbau', 'zusätzlich Personal, Zeiten und Fotos', ['pack', 'crew', 'angebot', 'online', 'zeiten', 'abnahme', 'rechnung', 'fotos']],
+  ['delivery', 'Vermietung mit Lieferung / Aufbau', 'zusätzlich Personal, Zeiten, Protokoll & Fotos', ['pack', 'crew', 'angebot', 'online', 'zeiten', 'abnahme', 'rechnung', 'tagebuch', 'fotos']],
   ['custom', 'Eigene Auswahl', 'Reiter selbst ankreuzen']
 ] : [
   ['', 'Großer Auftrag', 'alle Reiter'],
-  ['small', 'Kleinauftrag / Reparatur', 'Angebot, Material, Zeiten, Rechnung, Fotos', ['angebot', 'material', 'zeiten', 'rechnung', 'fotos']],
+  ['small', 'Kleinauftrag / Reparatur', 'Angebot, Material, Zeiten, Rechnung, Fotos', ['angebot', 'online', 'material', 'zeiten', 'rechnung', 'fotos']],
   ['custom', 'Eigene Auswahl', 'Reiter selbst ankreuzen']
 ];
 const SCOPE_KEYS = SCOPES.map(s => s[0]);
@@ -9792,13 +9817,15 @@ const orderTabOn = (o, k, n) => { if (!k) return true; const t = scopeTabs(o); r
 ORDER_EXT.push(x => { const keys = OTABS.map(t => t[0]).filter(Boolean); return { scope: SCOPE_KEYS.includes(x.scope) ? x.scope : '', tabs: arr(x.tabs).filter(k => keys.includes(k)) }; });
 // Auswahl im Auftragsformular
 // „Eigene Auswahl“ → die Reiter erscheinen direkt darunter zum Ankreuzen
-const scopeChecks = (cur, id) => html`<fieldset class="plain-fs" id="${id}"><legend class="label">Reiter</legend><div class="check-row">${OTABS.filter(t => t[0] && tabAllowed(t[0])).map(([k, l]) => html`<label class="check plain"><input type="checkbox" name="t_${k}" ${!cur || cur.includes(k) ? 'checked' : ''}><span>${l}</span></label>`)}</div></fieldset>`;
+// Zusammengelegte Bereiche (z. B. Online im Angebot) hängen am Häkchen ihres Reiters
+const scopeChecks = (cur, id) => html`<fieldset class="plain-fs" id="${id}"><legend class="label">Reiter</legend><div class="check-row">${OTABS.filter(t => t[0] && tabAllowed(t[0]) && !otabMerged(t[0])).map(([k, l]) => html`<label class="check plain"><input type="checkbox" name="t_${k}" ${!cur || cur.includes(k) || otabKids(k).some(c => cur.includes(c)) ? 'checked' : ''}><span>${l}</span></label>`)}</div></fieldset>`;
+const scopePicked = r => { const keys = OTABS.map(t => t[0]).filter(Boolean); return keys.filter(k => r['t_' + k] || (otabMerged(k) && r['t_' + OTAB_PARENT[k]])); };
 const scopeField = base => html`<div><label for="f-scope">Umfang (welche Reiter)</label><select id="f-scope" name="scope" data-change="scope-form">${SCOPES.map(([k, l]) => html`<option value="${k}" ${k === scopeOf(base) ? 'selected' : ''}>${l}</option>`)}</select></div>
   <div class="full" id="f-scope-wrap" ${scopeOf(base) === 'custom' ? '' : raw('hidden')}>${scopeChecks(base.id ? scopeTabs(base) : null, 'f-scope-tabs')}<p class="hint">Nicht angekreuzte Reiter werden ausgeblendet; Reiter mit Einträgen bleiben immer sichtbar.</p></div>`;
 CHANGES['scope-form'] = el => { const w = $('#f-scope-wrap'); if (w) w.hidden = el.value !== 'custom'; };
 const scopeData = (r, o) => { const k = SCOPE_KEYS.includes(r.scope) ? r.scope : '', keys = OTABS.map(t => t[0]).filter(Boolean);
   // ausgeblendete (nicht erlaubte) Reiter aus der bisherigen Auswahl behalten
-  const picked = keys.filter(x => r['t_' + x] || (!tabAllowed(x) && o && (o.tabs || []).includes(x)));
+  const picked = [...new Set([...scopePicked(r), ...keys.filter(x => !tabAllowed(x) && o && (o.tabs || []).includes(x))])];
   return { scope: k, tabs: k === 'custom' ? (picked.length ? picked : keys) : [] }; };
 // Knopf neben den Reitern: Umfang ändern bzw. Reiter ankreuzen
 ACTIONS['order-tabs'] = async d => {
@@ -9806,17 +9833,19 @@ ACTIONS['order-tabs'] = async d => {
   const r = await modal({ title: 'Welche Reiter braucht dieser Auftrag?', submit: 'Speichern', body: html`<p class="small muted">Nicht benötigte Reiter werden ausgeblendet. Reiter mit Einträgen bleiben immer sichtbar.</p>
     <div class="radio-group">${SCOPES.map(([k, l, t]) => html`<label class="check plain"><input type="radio" name="scope" value="${k}" data-change="scope-pick" ${k === scopeOf(o) ? 'checked' : ''}><span><strong>${l}</strong> – ${t}</span></label>`)}</div>
     <div class="mt">${scopeChecks(cur, 'scope-tabs')}</div>` });
-  if (!r) return; const keys = OTABS.map(t => t[0]).filter(k => k && r['t_' + k]);
+  if (!r) return; const keys = scopePicked(r);
   let k = SCOPE_KEYS.includes(r.scope) ? r.scope : '';
   // Häkchen weichen von der Vorlage ab → eigene Auswahl
   const pre = k && k !== 'custom' ? SCOPES.find(s => s[0] === k)[3] : null, all = OTABS.map(t => t[0]).filter(x => x && tabAllowed(x));
   const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-  if (!k && !same(keys, all)) k = 'custom'; else if (pre && !same(keys, pre.filter(x => tabAllowed(x)))) k = 'custom';
+  // Vergleich auf Ebene der sichtbaren Reiter (zusammengelegte Bereiche zählen zu ihrem Reiter)
+  const tops = l => [...new Set(l.filter(x => tabAllowed(x)).map(otabTop))];
+  if (!k && !same(tops(keys), tops(all))) k = 'custom'; else if (pre && !same(tops(keys), tops(pre))) k = 'custom';
   o.scope = k; o.tabs = k === 'custom' ? keys : []; o.updatedAt = nowISO();
   audit('Reiter angepasst', `${o.number}: ${scopeName(k)}`); persist(); rerender(); toast(`Umfang: ${scopeName(k)}.`);
 };
 CHANGES['scope-pick'] = el => { const k = el.value, s = SCOPES.find(x => x[0] === k); if (k === 'custom') return;
-  el.form.querySelectorAll('#scope-tabs input[type=checkbox]').forEach(c => { c.checked = !s[3] || s[3].includes(c.name.slice(2)); }); };
+  el.form.querySelectorAll('#scope-tabs input[type=checkbox]').forEach(c => { const t = c.name.slice(2); c.checked = !s[3] || s[3].includes(t) || otabKids(t).some(x => s[3].includes(x)); }); };
 // Art „Vermietung (ohne Personal)“ gewählt → Umfang „Nur Vermietung“ vorschlagen (solange noch nichts gewählt ist)
 CHANGES['of-type'] = el => { const s = $('#f-scope'); if (s && !s.value && /^Vermietung/.test(el.value) && SCOPE_KEYS.includes('dryhire')) s.value = 'dryhire'; };
 
