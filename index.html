@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZxsLs79nwg19efDKsIDGnfnhBjx4C390E0Dy4WuKnD8='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4LaHP9kYKGXg4gIrIF3ynNtLIZ7taKDfBgSOvyaPgmQ='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -879,7 +879,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.35', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.36', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6372,14 +6372,16 @@ ACTIONS['pack-view'] = d => { ui.packView = d.v === 'back' ? 'back' : ''; rerend
 function packBackTpl(o) {
   const p = packOf(o), rows = p.rows.filter(r => r.qty), office = !isWorker(), issues = packIssues(o);
   const open = rows.reduce((a, r) => a + COND_KEYS.reduce((b, k) => b + Math.max(0, r.cond[k] - r.sent[k]), 0), 0);
-  const ci = (r, k) => html`<input class="qty" type="number" min="0" inputmode="numeric" value="${r.cond[k] || ''}" placeholder="0" data-change="pack-cond" data-order="${o.id}" data-id="${r.id}" data-k="${k}" aria-label="${COND.find(c => c[0] === k)[1]}: ${r.name}" ${r.units.length && office ? 'disabled title="über die Inventarnummern unten"' : ''}>`;
+  const ci = (r, k) => html`<input class="qty" type="number" min="0" inputmode="numeric" value="${r.cond[k] || ''}" placeholder="0" data-change="pack-cond" data-order="${o.id}" data-id="${r.id}" data-k="${k}" aria-label="${COND.find(c => c[0] === k)[1]}: ${r.name}" ${r.units.length ? 'disabled title="über die Inventarnummern unten"' : ''}>`;
+  const gu = r => { const g = gearById(r.gearId); return g && (g.units || []).length ? g.units : []; };
   return html`${packNav(o)}<section class="card"><div class="card-head"><h2>${icon('box')} Rücknahme</h2>${rows.length ? html`<div class="actions"><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="back">Alles zurück ✓</button></div>` : ''}</div>
     <p class="muted small">Tragen Sie ein, was zurückgekommen ist und in welchem Zustand. Was nicht als defekt, verdreckt oder zu prüfen markiert ist, gilt als in Ordnung.${office && allUnits().length ? ' Stücke mit Inventarnummer bekommen den Zustand direkt im Mietpark (Status Defekt, Reinigung oder Zu prüfen) und sind bis zur Freigabe nicht verfügbar.' : ''}</p>
     ${packScanTpl(o)}
     ${rows.length ? html`<div class="table-wrap"><table class="calc pack pack-back"><thead><tr><th>Gerät</th><th class="num">Verladen</th><th class="num">Zurück</th>${COND.map(([, l]) => html`<th class="num">${l}</th>`)}<th class="num">In Ordnung</th><th></th></tr></thead>
     ${byCats(rows).map(([c, list]) => html`<tbody><tr class="grp"><th colspan="8">${c}</th></tr>${list.map(r => { const ok = Math.max(0, r.back - condSum(r.cond)), miss = r.out > 0 && r.back < Math.min(r.out, r.qty); return html`<tr class="${condSum(r.cond) ? 'cond-warn' : r.back >= r.qty ? 'done' : ''}">
       <td>${r.name}${miss ? html` <span class="badge danger">fehlt ${Math.min(r.out, r.qty) - r.back}</span>` : ''}${r.cnote ? html`<br><span class="small muted">${r.cnote}</span>` : ''}
-        ${office && r.units.length ? html`<div class="unit-conds">${r.units.map(inv => html`<label class="small"><span class="mono">${inv}</span><select data-change="pack-ucond" data-order="${o.id}" data-id="${r.id}" data-inv="${inv}" aria-label="Zustand ${inv}"><option value="">in Ordnung</option>${COND.map(([k, l]) => html`<option value="${k}" ${r.ucond[inv] === k ? 'selected' : ''}>${l}</option>`)}</select></label>`)}</div>` : ''}</td>
+        ${gu(r).length && r.units.length < r.qty ? html`<br><button class="link-btn small" data-act="pack-upick" data-order="${o.id}" data-id="${r.id}">${icon('edit')} ${r.units.length ? 'Weitere Stücke' : 'Welches Stück? (Inventar-/Seriennummer)'}</button>` : ''}
+        ${r.units.length ? html`<div class="unit-conds">${r.units.map(inv => html`<label class="small"><span class="mono">${inv}${(f => f && f.u.serial ? ' · SN ' + f.u.serial : '')(findUnit(inv))}</span><select data-change="pack-ucond" data-order="${o.id}" data-id="${r.id}" data-inv="${inv}" aria-label="Zustand ${inv}"><option value="">in Ordnung</option>${COND.map(([k, l]) => html`<option value="${k}" ${r.ucond[inv] === k ? 'selected' : ''}>${l}</option>`)}</select></label>`)}</div>` : ''}</td>
       <td class="num">${r.out}</td>
       <td class="num"><input class="qty" type="number" min="0" inputmode="numeric" value="${r.back}" data-change="pack-num" data-order="${o.id}" data-id="${r.id}" data-k="back" aria-label="Zurück ${r.name}"></td>
       ${COND_KEYS.map(k => html`<td class="num">${ci(r, k)}</td>`)}<td class="num">${ok}</td>
@@ -6395,20 +6397,37 @@ CHANGES['pack-cond'] = el => {
   persist(); rerender();
 };
 CHANGES['pack-ucond'] = el => {
-  const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id), inv = el.dataset.inv; if (!r || !r.units.includes(inv) || isWorker()) return;
+  const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id), inv = el.dataset.inv; if (!r || !r.units.includes(inv)) return;
   const v = COND_KEYS.includes(el.value) ? el.value : ''; if (v) r.ucond[inv] = v; else delete r.ucond[inv];
-  const f = findUnit(inv); if (f) { const st = v ? COND.find(c => c[0] === v)[2] : (f.u.status === 'Unterwegs' ? 'Unterwegs' : 'Lager'); if (f.u.status !== st) { f.u.status = st; unitLog(f.u, `Rücknahme ${o.number}: ${v ? COND.find(c => c[0] === v)[1] : 'in Ordnung'}`); syncGearQty(f.g); } }
+  const f = !isWorker() && findUnit(inv); if (f) { const st = v ? COND.find(c => c[0] === v)[2] : (f.u.status === 'Unterwegs' ? 'Unterwegs' : 'Lager'); if (f.u.status !== st) { f.u.status = st; unitLog(f.u, `Rücknahme ${o.number}: ${v ? COND.find(c => c[0] === v)[1] : 'in Ordnung'}`); syncGearQty(f.g); } }
   if (v && r.back < r.qty && !r.units.slice(0, r.back).includes(inv)) r.back = Math.min(r.qty, r.back + 1);
   condFromUnits(r); persist(); rerender();
 };
+// Welche Stücke (Inventar-/Seriennummer) sind defekt, verdreckt oder zu prüfen? Für Zeilen ohne beim Verladen erfasste Nummern
+ACTIONS['pack-upick'] = async d => {
+  const o = ord(d.order), r = o && packOf(o).rows.find(x => x.id === d.id), g = r && gearById(r.gearId); if (!g || !(g.units || []).length) return;
+  const us = g.units.filter(u => u.status !== 'Ausgemustert').sort((a, b) => (b.status === 'Unterwegs') - (a.status === 'Unterwegs') || a.inv.localeCompare(b.inv, 'de', { numeric: true }));
+  const res = await modal({ title: 'Zustand je Stück: ' + r.name, wide: true, submit: 'Übernehmen', body: html`<p class="small muted">Wählen Sie bei den betroffenen Stücken den Zustand. Alle anderen gelten als in Ordnung.${isWorker() ? '' : ' Defekte, verdreckte und zu prüfende Stücke bekommen im Mietpark den passenden Status.'}</p>
+    ${us.length > 8 ? html`<input type="search" placeholder="Inventar- oder Seriennummer suchen …" aria-label="Stück suchen" data-input="pa-filter">` : ''}
+    <div class="unit-pick">${us.map(u => html`<div class="pick-line" data-name="${(u.inv + ' ' + u.serial + ' ' + u.note).toLowerCase()}"><label for="up-${u.id}"><strong class="mono">${u.inv}</strong><span class="small muted">${u.serial ? ' · SN ' + u.serial : ''} · ${u.status}${u.note ? ' · ' + u.note : ''}</span></label>
+      <select id="up-${u.id}" name="u_${u.inv}"><option value="">in Ordnung</option>${COND.map(([k, l]) => html`<option value="${k}" ${r.ucond[u.inv] === k ? 'selected' : ''}>${l}</option>`)}</select></div>`)}</div>` });
+  if (!res) return; let n = 0;
+  for (const u of us) { const v = COND_KEYS.includes(res['u_' + u.inv]) ? res['u_' + u.inv] : '', had = r.ucond[u.inv] || '';
+    if (v === had) continue; n++;
+    if (v) { if (!r.units.includes(u.inv)) r.units.push(u.inv); r.ucond[u.inv] = v; } else delete r.ucond[u.inv];
+    if (!isWorker()) { const st = v ? COND.find(c => c[0] === v)[2] : (u.status === 'Unterwegs' ? 'Unterwegs' : 'Lager'); if (u.status !== st && (v || COND.some(c => c[2] === u.status))) { u.status = v ? st : 'Lager'; unitLog(u, `Rücknahme ${o.number}: ${v ? COND.find(c => c[0] === v)[1] : 'in Ordnung'}`); } } }
+  if (!isWorker()) syncGearQty(g);
+  condFromUnits(r); if (condSum(r.cond) > r.back) r.back = Math.min(r.qty, condSum(r.cond));
+  persist(); rerender(); if (n) toast(`Zustand für ${n} Stück gespeichert.`);
+};
 ACTIONS['pack-cnote'] = async d => {
   const o = ord(d.order), r = o && packOf(o).rows.find(x => x.id === d.id); if (!r) return;
-  const v = await modal({ title: 'Zustand: ' + r.name, body: html`<label for="pc-n">Was ist defekt, verdreckt oder zu prüfen?</label><input id="pc-n" name="t" maxlength="300" value="${r.cnote}" placeholder="z. B. Lüfter laut, Linse verschmiert, Gaffa-Reste am Case">` });
+  const v = await modal({ title: 'Zustand: ' + r.name, body: html`<label for="pc-n">Was ist defekt, verdreckt oder zu prüfen?</label><input id="pc-n" name="t" maxlength="300" value="${r.cnote}" placeholder="z. B. SN 4711: Lüfter laut · SN 4713: Gaffa-Reste am Case"><p class="hint">Tipp: Legen Sie für das Gerät im Mietpark Inventarnummern an – dann wählen Sie das betroffene Stück direkt aus und es bekommt dort den passenden Status.</p>` });
   if (!v) return; r.cnote = S(v.t, 300).trim(); persist(); rerender();
 };
 ACTIONS['pack-cond-apply'] = d => {
   const o = ord(d.order); if (!o) return; const L = { bad: [], dirty: [], check: [] };
-  for (const r of packOf(o).rows) { for (const k of COND_KEYS) { const n = r.cond[k] - r.sent[k]; if (n > 0) L[k].push(`${n}× ${r.name}${r.units.length ? ` (${r.units.filter(i => r.ucond[i] === k).join(', ')})` : ''}${r.cnote ? ' – ' + r.cnote : ''}`); } r.sent = { ...r.cond }; }
+  for (const r of packOf(o).rows) { for (const k of COND_KEYS) { const n = r.cond[k] - r.sent[k]; if (n > 0) L[k].push(`${n}× ${r.name}${r.units.length ? ` (${r.units.filter(i => r.ucond[i] === k).map(i => { const f = findUnit(i); return f && f.u.serial ? `${i} / SN ${f.u.serial}` : i; }).join(', ')})` : ''}${r.cnote ? ' – ' + r.cnote : ''}`); } r.sent = { ...r.cond }; }
   for (const x of L.bad) o.defects.push({ id: uid(), text: S('Defekt nach Rücknahme: ' + x, 500), done: false, createdAt: nowISO() });
   const due = addDays(todayISO(), 2), mk = (pre, l) => l.length && state.tasks.push({ id: uid(), orderId: o.id, text: S(`${pre}: ${l.join(' · ')}`, 500), priority: 'Normal', due, done: false, createdAt: nowISO() });
   mk('Reinigen', L.dirty); mk('Prüfen', L.check);
