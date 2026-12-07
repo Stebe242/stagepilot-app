@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CbQkLkwO7kUahYqPk16pwzNYlAZl9PUPxeZfH2xfRSs='; style-src 'sha256-wgMEpS4lqRMYqSCwhrOvVqgCrDzIEQN71WmWOOZpe98='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-/Nf/eDT8oBw1sZk2Z+mBT6ZPRN98HvJPIXdvYgpZeZ8='; style-src 'sha256-wgMEpS4lqRMYqSCwhrOvVqgCrDzIEQN71WmWOOZpe98='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -849,7 +849,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.24', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.25', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -7570,7 +7570,8 @@ function imageBoxes(pdfjs, ops, vp) {
       boxes.push([Math.max(0, Math.min(...xs)), Math.max(0, Math.min(...ys)), Math.min(vp.width, Math.max(...xs)), Math.min(vp.height, Math.max(...ys))]);
     }
   }
-  return { boxes: mergeBoxes(boxes, vp.width, vp.height, 0.85), paths };
+  const vis = boxes.filter(([x0, y0, x1, y1]) => x1 - x0 >= 20 && y1 - y0 >= 20).length; // sichtbare Bilder (auch kleine Symbole)
+  return { boxes: mergeBoxes(boxes, vp.width, vp.height, 0.85), paths, vis };
 }
 // Kleine Flächen (Logos, Symbole) und seitenfüllende (Scan-Hintergrund) fallen weg; überlappende werden zusammengefasst.
 function mergeBoxes(boxes, W, H, maxShare) {
@@ -7610,6 +7611,8 @@ function photoBoxes(cv) {
   }
   return mergeBoxes(boxes, W, H, 0.9);
 }
+// Anteil deutlich farbiger Pixel (Scans von Text/Tabellen sind fast grau)
+function colorShare(cv) { const { g, sat } = grayOf(cv); let n = 0; for (let i = 0; i < sat.length; i++) if (sat[i] > 70 && g[i] < 240) n++; return n / sat.length; }
 // kleiner Fingerabdruck (8×8 Graustufen), um gleiche Bilder auf mehreren Seiten nur einmal zu übernehmen
 function imgSig(cv) { const c = canvasOf(8, 8), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data, g = []; for (let i = 0; i < d.length; i += 4) g.push((d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8); return g; }
 const sigSame = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length < 6;
@@ -7627,12 +7630,13 @@ const isStagePage = words => STAGE_RX.test(words.slice(0, 30).map(w => w.t).join
 async function pageImages(pdfjs, page, vp, words, pageNo, imgs) {
   if (imgs.length >= MAX_IMGS) return;
   let ops; try { ops = await page.getOperatorList(); } catch { return; }
-  const { boxes, paths } = imageBoxes(pdfjs, ops, vp), stage = isStagePage(words) && (boxes.length || paths >= 30);
+  // mehrere Grafiken auf einer Seite (z. B. Bühnenplan aus Symbolen für Musiker, Riser, Monitore) → ganze Seite, damit die Anordnung erhalten bleibt
+  const { boxes, paths, vis } = imageBoxes(pdfjs, ops, vp), stage = (isStagePage(words) && (boxes.length || paths >= 30)) || vis >= 3 || boxes.length >= 2;
   if (!boxes.length && !stage) return;
   const scale = Math.min(2.5, 2400 / Math.max(vp.width, vp.height)), v2 = page.getViewport({ scale }), cv = canvasOf(v2.width, v2.height), ctx = cv.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
   try { await page.render({ canvasContext: ctx, canvas: cv, viewport: v2 }).promise; } catch (e) { console.warn(e); cv.width = cv.height = 0; return; }
-  if (stage) await addCrop(cv, trimBox(cv), imgs, pageNo, 'Bühnenplan');
+  if (stage) await addCrop(cv, trimBox(cv), imgs, pageNo, isStagePage(words) ? 'Bühnenplan' : 'Seite mit Grafik');
   else for (const b of boxes) await addCrop(cv, b.map(v => v * scale), imgs, pageNo, 'Bild');
   cv.width = cv.height = 0;
 }
@@ -7640,7 +7644,12 @@ async function pageImages(pdfjs, page, vp, words, pageNo, imgs) {
 async function scanImages(copy, words, pageNo, imgs, photo) {
   if (isStagePage(words)) await addCrop(copy, photo ? [0, 0, copy.width, copy.height] : trimBox(copy), imgs, pageNo, 'Bühnenplan');
   else if (photo) await addCrop(copy, [0, 0, copy.width, copy.height], imgs, pageNo, 'Foto');
-  else for (const b of photoBoxes(copy)) await addCrop(copy, b, imgs, pageNo, 'Bild');
+  else {
+    // viele farbige/grafische Flächen (Bühnenplan) → ganze Seite; ein einzelnes Foto → nur das Foto
+    const bs = photoBoxes(copy), W = copy.width, H = copy.height, share = bs.reduce((s, [x0, y0, x1, y1]) => s + (x1 - x0) * (y1 - y0), 0) / (W * H);
+    if (bs.length >= 2 || share > 0.3 || colorShare(copy) > 0.08) await addCrop(copy, trimBox(copy), imgs, pageNo, 'Seite mit Grafik');
+    else for (const b of bs) await addCrop(copy, b, imgs, pageNo, 'Bild');
+  }
   copy.width = copy.height = 0;
 }
 async function filePages(file, onP) {
