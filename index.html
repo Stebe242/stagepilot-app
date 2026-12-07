@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-LumhjiciqlaYnyN/r2VP8RSvVpbmgv0HK29MUJNh3/g='; style-src 'sha256-fthRMd+0xIuUKa5s5LWO69fJGnb0LLvkjWf0TpR2Z+g='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-olCdtPGejfqVegTdDeXenbanGbLNYllWQ7L4R8pmyYU='; style-src 'sha256-fthRMd+0xIuUKa5s5LWO69fJGnb0LLvkjWf0TpR2Z+g='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -827,7 +827,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.10', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.11', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -4249,6 +4249,7 @@ function buildDemo() {
   const o5 = O(cu.hotel, { age: 20, o: { title: 'Jahrestagung Pflegeverband', type: 'Konferenz / Tagung', start: addDays(T, 6), end: addDays(T, 7), description: 'Zwei Tage, 4 Referenten, Präsentation über Beamer, Abendveranstaltung mit Akustik-Duo.' } });
   ev(o5, { venue: 'Saal Seeblick', contact: 'Frau Peters', phone: '02446 100106', guests: 140, getIn: '07:00', doors: '08:30', showStart: '09:00', curfew: '22:00', getOut: '23:00', load: 'Anlieferung über Hof, Aufzug 1.000 kg' });
   o5.runsheet = [['09:00', 'Begrüßung', 'Rednerpult'], ['09:20', 'Vortrag 1'], ['10:30', 'Kaffeepause', 'Hintergrundmusik'], ['11:00', 'Vortrag 2'], ['12:30', 'Mittagessen'], ['14:00', 'Podiumsdiskussion', '4 Funkmikros'], ['19:30', 'Abendessen mit Live-Musik']].map(([time, title, note]) => runSan({ time, title, note: note || '' }));
+  o5.runsheet.push(...[['08:30', 'Einlass & Kaffee'], ['09:00', 'Tag 2: Workshops in 3 Räumen', 'je 1 Headset'], ['12:00', 'Abschluss & Verabschiedung', 'Rednerpult'], ['13:00', 'Abbau']].map(([time, title, note]) => runSan({ date: addDays(o5.start, 1), time, title, note: note || '' })));
   o5.acts = [actFrom(bands.duo, { start: '20:00', end: '22:00', status: 'Bestätigt' })];
   kitPack(o5, 'Tagung'); pack(o5, [['funk', 2]]);
   offer(o5, [['s-pa-s', 2], ['s-funk', 4], ['s-beamer', 2], ['s-tech-ton', 2], ['s-transport']], 'Angenommen', 14);
@@ -4343,6 +4344,8 @@ function buildDemo() {
     if (ans[3]) c.notes[team[3].id] = 'Kann erst ab 16 Uhr.'; o.crew = c; };
   crewFor(o6, [['Aufbau', 0, '10:00', '15:00', 2], ['Veranstaltung', 0, '15:00', '02:00', 1], ['Abbau', 1, '02:00', '04:00', 2]], [['ja'], ['ja', 'nein', 'ja'], null, ['vielleicht']]);
   crewFor(o7, [['Get-in / Anlieferung', 0, '07:00', '12:00', 3], ['Rückbau', 1, '18:00', '23:00', 3]], [['ja'], null, ['ja'], ['nein', 'ja']]);
+  // Tag für Ablauf und Acts: ohne eigene Angabe der Veranstaltungsbeginn
+  for (const { o } of orders) { for (const r of o.runsheet || []) if (!r.date) r.date = o.start || ''; for (const x of o.acts || []) if (!x.date) x.date = o.start || ''; }
   return { customers: Object.keys(cu).length, orders: orders.length, employees: team.length };
 }
 
@@ -6461,7 +6464,9 @@ CAT_EXT.push(c => ({ bands: arr(c.bands).filter(b => b && typeof b === 'object')
 // ---------- Hilfen ----------
 const tmin = t => { if (!t) return 9999; const [h, m] = t.split(':').map(Number); return (h < 6 ? h + 24 : h) * 60 + m; }; // nach Mitternacht ans Ende
 const runSorted = o => o.runsheet.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || tmin(a.time) - tmin(b.time));
-const runDays = o => o.runsheet.some(r => r.date) || (o.start && o.end && o.end > o.start);
+const runDays = () => true; // Tag-Spalte immer sichtbar (mehrtägige Veranstaltungen, Aufbau am Vortag …)
+const runDay = (o, r) => r.date || o.start || '';
+const actsSorted = o => o.acts.slice().sort((a, b) => (a.date || o.start || '').localeCompare(b.date || o.start || '') || tmin(a.check || a.start) - tmin(b.check || b.start));
 const bandsList = () => state.catalog.bands || [];
 // Ziel einer Tabellenzeile: Ablauf, Inputs/Monitore eines Acts im Auftrag oder einer Band in der Datenbank
 function listOf(d) {
@@ -6478,7 +6483,7 @@ CHANGES['row-set'] = el => {
   if (d.k === 'mic' && /kondensator|di aktiv/i.test(row.mic)) row.p48 = true;
   persist(); if (d.k === 'time' || d.k === 'date' || d.k === 'done' || d.k === 'mic') rerender();
 };
-ACTIONS['row-add'] = d => { const L = listOf(d); if (!L || isWorker()) return; L.push(SAN_ROW[d.list]({})); persist(); rerender(); setTimeout(() => { const ins = document.querySelectorAll(`[data-list="${d.list}"][data-k="${d.list === 'runsheet' ? 'title' : d.list === 'inputs' ? 'src' : 'who'}"]`); if (ins.length) ins[ins.length - 1].focus(); }, 30); };
+ACTIONS['row-add'] = d => { const L = listOf(d); if (!L || isWorker()) return; const o0 = d.list === 'runsheet' ? ord(d.order) : null, last = o0 ? runSorted(o0).pop() : null; L.push(SAN_ROW[d.list](o0 ? { date: (last && last.date) || o0.start || '' } : {})); persist(); rerender(); setTimeout(() => { const ins = document.querySelectorAll(`[data-list="${d.list}"][data-k="${d.list === 'runsheet' ? 'title' : d.list === 'inputs' ? 'src' : 'who'}"]`); if (ins.length) ins[ins.length - 1].focus(); }, 30); };
 ACTIONS['row-del'] = d => { const L = listOf(d); if (!L || isWorker()) return; const i = L.findIndex(r => r.id === d.id); if (i >= 0) L.splice(i, 1); persist(); rerender(); };
 ACTIONS['row-up'] = d => { const L = listOf(d); if (!L || isWorker()) return; const i = L.findIndex(r => r.id === d.id); if (i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]]; persist(); rerender(); };
 
@@ -6545,7 +6550,7 @@ OTAB_VIEW.ablauf = o => {
       ${w ? '' : html`<td><button class="icon-btn" data-act="row-del" ${ra(r)} aria-label="Programmpunkt löschen">${icon('trash')}</button></td>`}</tr>`)}</tbody></table></div><p class="hint">Sortiert nach ${days ? 'Tag und ' : ''}Uhrzeit; Zeiten zwischen 0 und 6 Uhr gelten als nach Mitternacht.</p>`
     : empty('Noch kein Ablaufplan.', w ? '' : 'Mit einer Vorlage starten oder Programmpunkte einzeln anlegen.')}</section>
   <section class="card"><div class="card-head"><h2>Acts & Technical Rider</h2>${w ? '' : html`<div class="actions"><button class="btn small primary" data-act="act-add" data-order="${o.id}">${icon('plus')} Act</button><label class="btn small file-btn">${icon('file')} Rider / Programm einlesen<input type="file" accept="application/pdf,.pdf,image/*" multiple data-change="rider-files" data-order="${o.id}"></label>${o.acts.length ? html`<button class="btn small" data-act="rider-pack" data-order="${o.id}">Mikros & Stative → Packliste</button><button class="btn small" data-act="rider-print" data-order="${o.id}">${icon('printer')} Kanallisten drucken</button>` : ''}</div>`}</div>
-    ${o.acts.length ? o.acts.map(a => html`<details class="act" ${ui.actOpen === a.id ? 'open' : ''} data-act-open="${a.id}"><summary><strong>${a.name}</strong> <span class="small muted">${[a.date && fmtD(a.date), a.check && 'Soundcheck ' + a.check, a.start && (a.start + (a.end ? '–' + a.end : '')), a.rider.inputs.length + ' Kanäle'].filter(Boolean).join(' · ')}</span> <span class="badge ${a.status === 'Bestätigt' || a.status === 'Technik geklärt' ? 'ok' : 'warn'}">${a.status}</span></summary>
+    ${o.acts.length ? actsSorted(o).map(a => html`<details class="act" ${ui.actOpen === a.id ? 'open' : ''} data-act-open="${a.id}"><summary><strong>${a.name}</strong> <span class="small muted">${[a.date && fmtD(a.date), a.check && 'Soundcheck ' + a.check, a.start && (a.start + (a.end ? '–' + a.end : '')), a.rider.inputs.length + ' Kanäle'].filter(Boolean).join(' · ')}</span> <span class="badge ${a.status === 'Bestätigt' || a.status === 'Technik geklärt' ? 'ok' : 'warn'}">${a.status}</span></summary>
       <div class="fields three">${[['name', 'Name', 'text'], ['date', 'Tag', 'date'], ['check', 'Soundcheck', 'time'], ['start', 'Auftritt von', 'time'], ['end', 'bis', 'time'], ['contact', 'Kontakt (Tour/Technik)', 'text'], ['phone', 'Telefon', 'tel']].map(([k, l, t]) => html`<div><label>${l}<input type="${t}" value="${a[k]}" data-change="act-field" data-order="${o.id}" data-actid="${a.id}" data-k="${k}" ${w ? 'disabled' : ''}></label></div>`)}
         <div><label>Status<select data-change="act-field" data-order="${o.id}" data-actid="${a.id}" data-k="status" ${w ? 'disabled' : ''}>${ACT_STATUS.map(s => html`<option ${s === a.status ? 'selected' : ''}>${s}</option>`)}</select></label></div></div>
       ${riderTpl({ order: o.id, act: a.id }, a.rider)}
@@ -6560,14 +6565,14 @@ document.addEventListener('toggle', e => { const el = e.target; if (el && el.dat
 CHANGES['ev-field'] = el => { const o = ord(el.dataset.order); if (!o || isWorker()) return; o.event = eventSan({ ...(o.event || {}), [el.dataset.k]: el.value }); persist(); };
 CHANGES['dj-field'] = el => { const o = ord(el.dataset.order); if (!o || isWorker()) return; o.dj = djSan({ ...(o.dj || {}), [el.dataset.k]: el.value }); persist(); };
 CHANGES['act-field'] = el => { const o = ord(el.dataset.order), a = o && o.acts.find(x => x.id === el.dataset.actid); if (!a || isWorker()) return; a[el.dataset.k] = el.value; Object.assign(a, actSan(a)); persist(); if (['name', 'status', 'date', 'start', 'end', 'check'].includes(el.dataset.k)) rerender(); };
-ACTIONS['run-tpl'] = d => { const o = ord(d.order); if (!o || isWorker()) return; for (const [time, title, extra] of RUN_TEMPLATES[runTplFor(o.type)]) o.runsheet.push(runSan({ time, title, note: extra || '' })); persist(); rerender(); toast('Vorlage eingefügt – Zeiten und Punkte anpassen.'); };
+ACTIONS['run-tpl'] = d => { const o = ord(d.order); if (!o || isWorker()) return; for (const [time, title, extra] of RUN_TEMPLATES[runTplFor(o.type)]) o.runsheet.push(runSan({ date: o.start || '', time, title, note: extra || '' })); persist(); rerender(); toast('Vorlage eingefügt – Zeiten und Punkte anpassen.'); };
 ACTIONS['act-add'] = async d => {
   const o = ord(d.order); if (!o) return; const bl = bandsList();
   const r = await modal({ title: 'Act hinzufügen', body: html`${bl.length ? html`<label for="aa-b">Aus der Banddatenbank</label><select id="aa-b" name="band"><option value="">– neuer Act –</option>${bl.map(b => html`<option value="${b.id}">${b.name}${b.genre ? ' · ' + b.genre : ''} (${b.rider.inputs.length} Kanäle)</option>`)}</select>` : ''}
     <label for="aa-n">Name (bei neuem Act)</label><input id="aa-n" name="name" maxlength="120" placeholder="z. B. Coverband Nightlife / DJ Max / Rede Bürgermeister">`,
     validate: x => { if (!x.band && !String(x.name || '').trim()) throw new Error('Bitte einen Act auswählen oder einen Namen eingeben.'); return x; } });
   if (!r) return; const b = bl.find(x => x.id === r.band);
-  const a = actSan(b ? { bandId: b.id, name: b.name, contact: b.contact, phone: b.phone, members: b.members, status: b.rider.inputs.length ? 'Rider erhalten' : 'Rider angefragt', rider: JSON.parse(JSON.stringify(b.rider)) } : { name: r.name });
+  const a = actSan(b ? { bandId: b.id, name: b.name, contact: b.contact, phone: b.phone, members: b.members, status: b.rider.inputs.length ? 'Rider erhalten' : 'Rider angefragt', rider: JSON.parse(JSON.stringify(b.rider)), date: o.start || '' } : { name: r.name, date: o.start || '' });
   a.rider.inputs.forEach(i => { i.id = uid(); }); a.rider.monitors.forEach(i => { i.id = uid(); });
   o.acts.push(a); ui.actOpen = a.id; persist(); rerender();
 };
@@ -6582,11 +6587,14 @@ ACTIONS['act-save-band'] = d => {
 
 // ---------- Drucke ----------
 const evLine = o => { const ev = o.event || eventSan({}); return [ev.venue, o.address, ev.getIn && 'Get-in ' + ev.getIn, ev.doors && 'Einlass ' + ev.doors, ev.showStart && 'Beginn ' + ev.showStart, ev.curfew && 'Ende ' + ev.curfew].filter(Boolean).join(' · '); };
+// Ablauf nach Tagen gruppiert (Zeilen ohne Tag zählen zum Veranstaltungsbeginn)
+const runGroups = o => { const m = new Map(); for (const r of runSorted(o)) { const k = runDay(o, r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])); };
+const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
 ACTIONS['run-print'] = d => {
   const o = ord(d.order); if (!o) return; const ev = o.event || eventSan({});
-  printDoc(html`<div class="p-doc"><h1>Ablaufplan ${o.title}</h1><p><strong>${o.start ? fmtD(o.start) : ''}</strong> · ${evLine(o)}${ev.contact ? html`<br>Vor Ort: ${ev.contact} ${ev.phone}` : ''}</p>
-    <table class="p-table"><thead><tr><th>Zeit</th><th>Programmpunkt</th><th>Musik</th><th>Wer</th><th>Hinweis</th></tr></thead><tbody>${runSorted(o).map(r => html`<tr><td>${r.time}</td><td>${r.title}</td><td>${r.song}</td><td>${r.who}</td><td>${r.note}</td></tr>`)}</tbody></table>
-    ${o.acts.length ? html`<h2>Acts</h2><table class="p-table"><tbody>${o.acts.map(a => html`<tr><td><strong>${a.name}</strong></td><td>${a.check ? 'Soundcheck ' + a.check : ''}</td><td>${a.start}${a.end ? '–' + a.end : ''}</td><td>${a.contact} ${a.phone}</td></tr>`)}</tbody></table>` : ''}
+  printDoc(html`<div class="p-doc"><h1>Ablaufplan ${o.title}</h1><p><strong>${o.start ? fmtD(o.start) + (o.end && o.end > o.start ? ' – ' + fmtD(o.end) : '') : ''}</strong> · ${evLine(o)}${ev.contact ? html`<br>Vor Ort: ${ev.contact} ${ev.phone}` : ''}</p>
+    ${runGroups(o).map(([day, rows], i, all) => html`${all.length > 1 ? html`<h2>${day ? fmtDay(day) : 'Ohne Tag'}</h2>` : ''}<table class="p-table"><thead><tr><th>Zeit</th><th>Programmpunkt</th><th>Musik</th><th>Wer</th><th>Hinweis</th></tr></thead><tbody>${rows.map(r => html`<tr><td>${r.time}</td><td>${r.title}</td><td>${r.song}</td><td>${r.who}</td><td>${r.note}</td></tr>`)}</tbody></table>`)}
+    ${o.acts.length ? html`<h2>Acts</h2><table class="p-table"><thead><tr><th>Act</th><th>Tag</th><th>Soundcheck</th><th>Auftritt</th><th>Kontakt</th></tr></thead><tbody>${actsSorted(o).map(a => html`<tr><td><strong>${a.name}</strong></td><td>${a.date || o.start ? fmtD(a.date || o.start) : ''}</td><td>${a.check}</td><td>${a.start}${a.end ? '–' + a.end : ''}</td><td>${a.contact} ${a.phone}</td></tr>`)}</tbody></table>` : ''}
     ${ev.load || ev.power || ev.notes ? html`<h2>Vor Ort</h2><p>${[ev.load && 'Zufahrt: ' + ev.load, ev.power && 'Strom: ' + ev.power, ev.notes].filter(Boolean).join(' · ')}</p>` : ''}</div>`);
 };
 const riderPrintTpl = (a, title) => html`<h2>${title || a.name}</h2><p class="small">${[a.date && fmtD(a.date), a.check && 'Soundcheck ' + a.check, a.start && 'Auftritt ' + a.start + (a.end ? '–' + a.end : ''), a.contact && 'Kontakt ' + a.contact + ' ' + (a.phone || '')].filter(Boolean).join(' · ')}</p>
@@ -7338,7 +7346,7 @@ async function reviewRiders(ctx, items) {
     const opt = { inputs: !!v['in_' + i], mon: !!v['mon_' + i], txt: !!v['txt_' + i], contact: !!v['ct_' + i] }, name = S(v['n_' + i] || it.res.name, 120).trim() || 'Act';
     if (o) {
       let a = t.startsWith('a:') && o.acts.find(x => x.id === t.slice(2));
-      if (!a) { a = actSan({ name }); o.acts.push(a); }
+      if (!a) { a = actSan({ name, date: o.start || '' }); o.acts.push(a); }
       applyRider(a, it.res, opt); if (a.status === 'Rider angefragt' && a.rider.inputs.length) a.status = 'Rider erhalten';
       Object.assign(a, actSan(a)); if (v['db_' + i]) saveToBands(a); ui.actOpen = a.id;
     } else {
