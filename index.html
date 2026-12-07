@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-FtRvh5t0oZ7OYXdsucTnm/W5MlFNx6fns4OASpVETaQ='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-yW0n8DXmcVlOHJOlkanE9kyH9ivUJVOVCB/g3vcwrVg='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -829,7 +829,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.19', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.20', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6412,7 +6412,7 @@ function invTopTpl() {
 }
 const invToolsTpl = list => { const ids = list.flatMap(g => (g.units || []).map(u => u.id)), may = !cloudOn() || isOffice();
   return html`${may ? html`<button class="btn small" data-act="inv-import">${icon('file')} Inventarliste übernehmen</button><input type="file" id="inv-import-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-change="inv-import-file">` : ''}${ids.length ? html`<button class="btn small" data-act="inv-labels" data-ids="${ids.join(',')}">${icon('printer')} ${ids.length} Etiketten</button>` : ''}`; };
-const invPrefixTpl = () => html`<details class="adv mt"><summary>Nummernkreis der Inventarnummern</summary><div class="inline-form"><label for="inv-pre">Präfix</label><input id="inv-pre" maxlength="10" value="${state.catalog.invPrefix}" data-change="inv-prefix"><label for="inv-next">Nächste Nummer</label><input id="inv-next" inputmode="numeric" size="6" value="${(state.catalog.invSeq || 0) + 1}" data-change="inv-next"><span class="small muted">→ ${(state.catalog.invPrefix || 'SP-') + String((state.catalog.invSeq || 0) + 1).padStart(4, '0')} (bereits vergebene Nummern werden übersprungen)</span></div></details>`;
+const invPrefixTpl = () => html`<details class="adv mt"><summary>Nummernkreis der Inventarnummern</summary><div class="inline-form"><label for="inv-pre">Präfix</label><input id="inv-pre" maxlength="10" value="${state.catalog.invPrefix}" data-change="inv-prefix"><label for="inv-next">Nächste Nummer</label><input id="inv-next" inputmode="numeric" size="6" value="${(state.catalog.invSeq || 0) + 1}" data-change="inv-next"><span class="small muted">→ ${(state.catalog.invPrefix || 'SP-') + String((state.catalog.invSeq || 0) + 1).padStart(4, '0')} (bereits vergebene Nummern werden übersprungen)</span></div>${allUnits().length ? html`<p class="mt"><button class="btn small ghost" data-act="units-clear-all">${icon('trash')} Alle Inventarnummern löschen (${allUnits().length})</button></p>` : ''}</details>`;
 CHANGES['inv-next'] = el => { const n = Math.round(num(el.value, 999999)); if (n < 1) { toast('Bitte eine Zahl ab 1 eingeben.', 'error'); return rerender(); } state.catalog.invSeq = n - 1; persist(); rerender(); };
 INPUTS['inv-q'] = el => { ui.invQ = el.value; const pos = el.selectionStart; rerender(); const n = $('#iq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
 CHANGES['inv-s'] = el => { ui.invS = el.value.replace(/ \(\d+\)$/, ''); rerender(); };
@@ -6609,6 +6609,18 @@ ACTIONS['units-clear'] = async d => {
   if (!await confirmDlg({ title: 'Inventarnummern entfernen?', confirm: 'Nummern entfernen', message: `${g.name}: Die ${n} Inventarnummern (${invRange(g.units)}) samt Historie werden entfernt. Das Gerät bleibt mit ${qty} Stück im Bestand. Die Nummern werden nicht neu vergeben – den Nummernkreis können Sie unten im Bestand zurücksetzen.` })) return;
   for (const u of g.units) invRefs(u.inv, ''); g.units = []; g.qty = qty;
   audit('Inventarnummern entfernt', `${n}× ${g.name}`); persist(); rerender(); toast(`${n} Inventarnummern entfernt.`);
+};
+// Alle Inventarnummern im ganzen Mietpark entfernen: Geräte bleiben mit Stückzahl, Nummernkreis auf Wunsch wieder ab 1
+ACTIONS['units-clear-all'] = async () => {
+  if (cloudOn() && !isOffice()) return; const list = gearList().filter(g => (g.units || []).length), n = allUnits().length; if (!n) return;
+  const r = await modal({ title: 'Alle Inventarnummern löschen?', submit: `${n} Nummern löschen`, danger: true, body: html`<p>Alle <strong>${n}</strong> Inventarnummern von ${list.length} Geräten werden samt Historie entfernt. Die Geräte bleiben mit ihrer Stückzahl (einsatzbereite Stücke) im Bestand, Packlisten bleiben erhalten.</p>
+    <label class="check plain mt"><input type="checkbox" name="reset" checked><span>Nummernkreis zurücksetzen – nächste Nummer wieder ${(state.catalog.invPrefix || 'SP-')}0001</span></label>
+    <label class="check plain mt"><input type="checkbox" name="ok" required><span>Ja, ich habe verstanden, dass das nicht rückgängig zu machen ist.</span></label>`,
+    validate: d => { if (!d.ok) throw new Error('Bitte bestätigen.'); return d; } });
+  if (!r) return;
+  for (const g of list) { for (const u of g.units) invRefs(u.inv, ''); g.qty = g.units.filter(u => UNIT_USABLE.has(u.status)).length; g.units = []; }
+  if (r.reset) state.catalog.invSeq = 0;
+  audit('Alle Inventarnummern gelöscht', `${n} Stück, ${list.length} Geräte`); persist(); rerender(); toast(`${n} Inventarnummern gelöscht.`);
 };
 
 // ---- 24_license.js ----
