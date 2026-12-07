@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-bLYwDNa1k87RusDIZKuvet5kM/3mk3C+KOIoiS4qH9c='; style-src 'sha256-wgMEpS4lqRMYqSCwhrOvVqgCrDzIEQN71WmWOOZpe98='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-EWksqz6w2i7JMSbthXu8IsOrdctFydg5AcElM5+uO1U='; style-src 'sha256-Ryte6L/H67FDm5afUowtLJWwJ+2+st8oddWjQ3Z3FrE='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -826,6 +826,17 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 .dt-pair{display:flex;gap:.4rem}.dt-pair input[type=date]{flex:1.25 1 0;min-width:0}.dt-pair input[type=time]{flex:1 1 0;min-width:0}
 .act-imgs{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .act-imgs .photo img{object-fit:contain;background:#fff}
+fieldset.plain-fs{border:0;padding:0;margin:0;min-width:0}
+/* Listen sortieren */
+.th-sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:inherit;color:inherit;border-radius:4px}
+.th-sort:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.th-sort:hover{text-decoration:underline}
+.sort-ind{font-size:.75em;opacity:.55}
+th[aria-sort=ascending] .sort-ind,th[aria-sort=descending] .sort-ind{opacity:1}
+th.num .th-sort{flex-direction:row-reverse}
+.sort-sel{display:inline-flex;align-items:center;gap:6px;margin:0}
+.sort-sel select{width:auto;min-width:0;padding-top:6px;padding-bottom:6px}
+@media print{.sort-ind{display:none}}
 </style>
 </head>
 <body class="gated">
@@ -849,7 +860,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.26', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.27', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1041,7 +1052,7 @@ function sanitizeState(o) {
   for (const x of st.orders) if (!x.number) x.number = nextNumberFor(st);
   const oids = new Set(st.orders.map(x => x.id));
   st.tasks = arr(o.tasks).filter(t => t && typeof t === 'object').slice(0, 50000).map(t => ({ id: uniq(t.id), text: S(t.text).trim(), done: t.done === true, priority: E(t.priority, PRIO, 'Normal'), due: D(t.due), orderId: oids.has(t.orderId) ? t.orderId : '', createdAt: TS(t.createdAt) })).filter(t => t.text);
-  st.photos = arr(o.photos).filter(p => p && typeof p === 'object' && oids.has(p.orderId)).map(p => ({ id: uniq(p.id), orderId: p.orderId, category: E(p.category, CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: TS(p.date), size: N(p.size), ...(ID(p.actId) ? { actId: p.actId } : {}) }));
+  st.photos = arr(o.photos).filter(p => p && typeof p === 'object' && (oids.has(p.orderId) || (!p.orderId && ID(p.bandId)))).map(p => ({ id: uniq(p.id), orderId: p.orderId || '', category: E(p.category, CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: TS(p.date), size: N(p.size), ...(ID(p.actId) ? { actId: p.actId } : {}), ...(!p.orderId && ID(p.bandId) ? { bandId: p.bandId } : {}) }));
   sanTopExtras(o, st);
   st.audit = arr(o.audit).filter(a => a && typeof a === 'object').slice(-LIMITS.audit).map(a => ({ ts: TS(a.ts), action: S(a.action, 80), detail: S(a.detail, 200) }));
   return st;
@@ -1520,6 +1531,34 @@ function placeTabInd() {
   window.addEventListener('resize', placeTabInd);
 })();
 
+// ---- 02b_sort.js ----
+// ===================== Listen sortieren =====================
+// Tabellen: Tipp auf die Spaltenüberschrift (nochmal = umgekehrt). Kartenlisten: Auswahl „Sortieren nach“.
+// Die Wahl gilt je Liste und bleibt bis zum Neuladen der App erhalten (ui.sort).
+const SORTS = {}; // key → { spalte: [Bezeichnung, Vergleich (aufsteigend), Standardrichtung 1|-1, [Text aufsteigend, Text absteigend]] }
+const sTxt = f => (a, b) => String(f(a) || '').localeCompare(String(f(b) || ''), 'de', { numeric: true, sensitivity: 'base' });
+const sNum = f => (a, b) => (Number(f(a)) || 0) - (Number(f(b)) || 0);
+const sDate = f => (a, b) => String(f(a) || '9999').localeCompare(String(f(b) || '9999')); // ohne Datum ans Ende
+const sortState = (key, def) => { const s = (ui.sort || {})[key]; return s && SORTS[key][s.c] ? s : { c: def[0], d: def[1] }; };
+function sortList(key, list, def) {
+  const { c, d } = sortState(key, def), cmp = SORTS[key][c][1];
+  return list.map((x, i) => [x, i]).sort((a, b) => d * cmp(a[0], b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+// Spaltenkopf zum Sortieren
+function sortTh(key, def, c, label, cls = '') {
+  const s = sortState(key, def), on = s.c === c, dir = on ? (s.d > 0 ? 'ascending' : 'descending') : 'none';
+  return html`<th class="${cls} sortable" aria-sort="${dir}"><button type="button" class="th-sort" data-act="list-sort" data-k="${key}" data-c="${c}" title="Sortieren nach ${label}">${label}<span class="sort-ind" aria-hidden="true">${on ? (s.d > 0 ? '▲' : '▼') : '↕'}</span></button></th>`;
+}
+// Auswahl für Kartenlisten: je Spalte beide Richtungen, Standardrichtung zuerst
+function sortSel(key, def) {
+  const s = sortState(key, def);
+  const opts = Object.entries(SORTS[key]).flatMap(([c, [l, , dd = 1, w = ['aufsteigend', 'absteigend']]]) => [dd, -dd].map(d => [c, d, `${l}: ${d > 0 ? w[0] : w[1]}`]));
+  return html`<label class="sort-sel"><span class="small muted">Sortieren</span><select data-change="list-sort" data-k="${key}" aria-label="Sortieren nach">${opts.map(([c, d, t]) => html`<option value="${c}|${d}" ${s.c === c && s.d === d ? 'selected' : ''}>${t}</option>`)}</select></label>`;
+}
+const setSort = (k, c, d) => { if (!SORTS[k] || !SORTS[k][c]) return; ui.sort = { ...(ui.sort || {}), [k]: { c, d: d > 0 ? 1 : -1 } }; rerender(); };
+ACTIONS['list-sort'] = d => { const cur = (ui.sort || {})[d.k], def = (SORTS[d.k] && SORTS[d.k][d.c] && SORTS[d.k][d.c][2]) || 1; setSort(d.k, d.c, cur && cur.c === d.c ? -cur.d : def); };
+CHANGES['list-sort'] = el => { const [c, d] = el.value.split('|'); setSort(el.dataset.k, c, Number(d)); };
+
 // ---- 03_views.js ----
 // ===================== Bausteine =====================
 const RANK = { Aktiv: 0, Angebot: 1, Pausiert: 2, Erledigt: 3 };
@@ -1608,14 +1647,28 @@ ROUTES.dashboard = () => {
 };
 
 // ===================== Aufträge =====================
+const ORD_SORT = ['created', -1], CUST_SORT = ['name', 1];
+const ord_sorts = () => SORTS.orders || (SORTS.orders = {
+  created: ['Angelegt', sDate(o => o.createdAt), -1, ['älteste zuerst', 'neueste zuerst']],
+  start: ['Termin', sDate(o => o.start), 1, ['nächste zuerst', 'späteste zuerst']],
+  number: ['Nummer', sTxt(o => o.number), 1, ['aufsteigend', 'absteigend']],
+  title: ['Titel', sTxt(o => o.title), 1, ['A–Z', 'Z–A']],
+  customer: ['Kunde', sTxt(o => custName(o)), 1, ['A–Z', 'Z–A']],
+  status: ['Status', sNum(o => RANK[o.status]), 1, ['laufende zuerst', 'erledigte zuerst']] });
+const cust_sorts = () => SORTS.customers || (SORTS.customers = {
+  name: ['Name', sTxt(c => c.name), 1, ['A–Z', 'Z–A']],
+  city: ['Ort', sTxt(c => c.city || c.zipCity || custAddr(c)), 1, ['A–Z', 'Z–A']],
+  orders: ['Aufträge', sNum(c => state.orders.filter(o => o.customerId === c.id).length), -1, ['wenigste zuerst', 'meiste zuerst']],
+  created: ['Angelegt', sDate(c => c.createdAt), -1, ['älteste zuerst', 'neueste zuerst']] });
 function ordersListTpl() {
   const f = ui.oFilter, q = ui.oQuery.trim().toLowerCase();
-  const list = state.orders.filter(o => (f === 'Alle' || o.status === f) && (!q || hayOrder(o).includes(q))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  let list = state.orders.filter(o => (f === 'Alle' || o.status === f) && (!q || hayOrder(o).includes(q))); ord_sorts();
+  list = sortList('orders', list, ORD_SORT);
   return list.length ? html`${list.map(orderRow)}` : empty(state.orders.length ? 'Keine passenden Aufträge' : 'Noch keine Aufträge', state.orders.length ? '' : 'Legen Sie Ihren ersten Auftrag an.', state.orders.length ? '' : newOrderBtn());
 }
 ROUTES.orders = () => html`${pageHead('Aufträge', 'Alle Aufträge zentral verwalten.', newOrderBtn())}
   <section class="card"><div class="toolbar"><div class="tabs" role="group" aria-label="Nach Status filtern">${['Alle', ...STATUS].map(s => html`<button class="tab ${s === ui.oFilter ? 'active' : ''}" data-act="o-filter" data-v="${s}" aria-pressed="${s === ui.oFilter}">${s}<span class="count">${s === 'Alle' ? state.orders.length : state.orders.filter(o => o.status === s).length}</span></button>`)}</div>
-  <input type="search" class="search" placeholder="Aufträge durchsuchen …" value="${ui.oQuery}" data-input="o-query" aria-label="Aufträge durchsuchen" maxlength="100"></div>
+  <input type="search" class="search" placeholder="Aufträge durchsuchen …" value="${ui.oQuery}" data-input="o-query" aria-label="Aufträge durchsuchen" maxlength="100">${(ord_sorts(), sortSel('orders', ORD_SORT))}</div>
   <div class="list" id="list-orders">${ordersListTpl()}</div></section>`;
 
 // Auftragsdetail: siehe 06_features.js
@@ -1649,12 +1702,12 @@ ROUTES.sites = () => {
 // ===================== Kunden =====================
 function customersListTpl() {
   const q = ui.cQuery.trim().toLowerCase();
-  const list = state.customers.filter(c => !q || hayCust(c).includes(q)).sort(byText('name'));
+  cust_sorts(); const list = sortList('customers', state.customers.filter(c => !q || hayCust(c).includes(q)), CUST_SORT);
   if (!list.length) return empty(state.customers.length ? 'Keine passenden Kunden' : 'Noch keine Kunden', state.customers.length ? '' : 'Kunden lassen sich in jedem Auftrag wiederverwenden.', state.customers.length ? '' : html`<button class="btn primary" data-act="customer-new">${icon('plus')} Ersten Kunden anlegen</button>`);
   return html`${list.map(c => { const n = state.orders.filter(o => o.customerId === c.id), act = n.filter(o => o.status === 'Aktiv').length; return html`<a class="item" href="#/customer/${c.id}"><div class="item-main"><strong>${c.name}</strong><span class="muted small">${[c.contact, custAddr(c)].filter(Boolean).join(' · ') || 'Keine Adresse hinterlegt'}</span>${c.phone || c.email ? html`<span class="small">${[c.phone, c.email].filter(Boolean).join(' · ')}</span>` : ''}</div><div class="item-side">${n.length} Auftrag${n.length === 1 ? '' : 'e'}${act ? html`<br><span class="badge s-1">${act} aktiv</span>` : ''}</div></a>`; })}`;
 }
 ROUTES.customers = () => html`${pageHead('Kunden', 'Kontaktdaten zentral und wiederverwendbar.', html`<button class="btn primary" data-act="customer-new">${icon('plus')} Neuer Kunde</button>`)}
-  <section class="card"><div class="toolbar"><span class="muted">${state.customers.length} Kunden</span><input type="search" class="search" placeholder="Kunden durchsuchen …" value="${ui.cQuery}" data-input="c-query" aria-label="Kunden durchsuchen" maxlength="100"></div><div class="list" id="list-customers">${customersListTpl()}</div></section>`;
+  <section class="card"><div class="toolbar"><span class="muted">${state.customers.length} Kunden</span><input type="search" class="search" placeholder="Kunden durchsuchen …" value="${ui.cQuery}" data-input="c-query" aria-label="Kunden durchsuchen" maxlength="100">${(cust_sorts(), sortSel('customers', CUST_SORT))}</div><div class="list" id="list-customers">${customersListTpl()}</div></section>`;
 
 ROUTES.customer = id => {
   const c = cust(id);
@@ -1760,9 +1813,9 @@ ROUTES.settings = () => {
   <div class="grid2">
   <section class="card"><h2>Betriebsdaten</h2><p class="muted small">Erscheinen im Kopf von Ausdrucken und Auftragsberichten.</p>
     <div class="logo-box">${s.logo ? html`<img class="logo-prev" src="${s.logo}" alt="Ihr Firmenlogo">` : html`<div class="logo-prev empty">Kein Logo</div>`}<div><strong>Firmenlogo</strong><p class="muted small">Erscheint auf Angeboten, Rechnungen, Berichten und allen Ausdrucken${s.logoInApp ? ' sowie oben in der App' : ''}. PNG oder JPG, am besten mit transparentem oder weißem Hintergrund.</p>
-    <div class="row-actions"><label class="btn ${s.logo ? '' : 'primary'}">${icon('camera')} ${s.logo ? 'Logo ändern' : 'Logo hochladen'}<input type="file" accept="image/png,image/jpeg,image/webp" data-change="logo-upload" class="sr-only"></label>${s.logo ? html`<button class="btn ghost" data-act="logo-del">${icon('trash')} Entfernen</button>` : ''}</div>
-    ${s.logo ? html`<label class="check plain"><input type="checkbox" data-change="logo-inapp" ${s.logoInApp ? 'checked' : ''}><span>Logo auch oben in der App anzeigen</span></label>` : ''}</div></div>
-    <form data-form="settings-company" class="fields"><div class="full"><label for="s-co">Firmenname</label><input id="s-co" name="company" maxlength="200" value="${s.company}" autocomplete="organization"></div><div><label for="s-ow">Inhaber / Ansprechpartner</label><input id="s-ow" name="owner" maxlength="200" value="${s.owner}" autocomplete="name"></div><div><label for="s-ph">Telefon</label><input id="s-ph" name="phone" maxlength="50" value="${s.phone}" type="tel" autocomplete="tel"></div><div><label for="s-st">Straße, Hausnummer</label><input id="s-st" name="street" maxlength="200" value="${s.street}" autocomplete="street-address"></div><div class="zip-city"><div><label for="s-zip">PLZ</label><input id="s-zip" name="zip" maxlength="10" value="${s.zip}" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" title="5-stellige Postleitzahl"></div><div><label for="s-city">Ort</label><input id="s-city" name="city" maxlength="200" value="${s.city}" autocomplete="address-level2"></div></div><div class="full"><label for="s-em">E-Mail</label><input id="s-em" name="email" maxlength="120" value="${s.email}" type="email" autocomplete="email"></div><div class="full"><button class="btn primary" type="submit">Betriebsdaten speichern</button></div></form></section>
+    ${canCompany() ? html`<div class="row-actions"><label class="btn ${s.logo ? '' : 'primary'}">${icon('camera')} ${s.logo ? 'Logo ändern' : 'Logo hochladen'}<input type="file" accept="image/png,image/jpeg,image/webp" data-change="logo-upload" class="sr-only"></label>${s.logo ? html`<button class="btn ghost" data-act="logo-del">${icon('trash')} Entfernen</button>` : ''}</div>` : ''}
+    ${s.logo ? html`<label class="check plain"><input type="checkbox" data-change="logo-inapp" ${s.logoInApp ? 'checked' : ''} ${canCompany() ? '' : 'disabled'}><span>Logo auch oben in der App anzeigen</span></label>` : ''}</div></div>
+    ${canCompany() ? '' : html`<p class="hint">Nur der Chef kann die Betriebsdaten ändern. Sie sehen sie nur.</p>`}<form data-form="settings-company" class="fields"><fieldset class="plain-fs full fields" ${canCompany() ? '' : 'disabled'}><div class="full"><label for="s-co">Firmenname</label><input id="s-co" name="company" maxlength="200" value="${s.company}" autocomplete="organization"></div><div><label for="s-ow">Inhaber / Ansprechpartner</label><input id="s-ow" name="owner" maxlength="200" value="${s.owner}" autocomplete="name"></div><div><label for="s-ph">Telefon</label><input id="s-ph" name="phone" maxlength="50" value="${s.phone}" type="tel" autocomplete="tel"></div><div><label for="s-st">Straße, Hausnummer</label><input id="s-st" name="street" maxlength="200" value="${s.street}" autocomplete="street-address"></div><div class="zip-city"><div><label for="s-zip">PLZ</label><input id="s-zip" name="zip" maxlength="10" value="${s.zip}" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" title="5-stellige Postleitzahl"></div><div><label for="s-city">Ort</label><input id="s-city" name="city" maxlength="200" value="${s.city}" autocomplete="address-level2"></div></div><div class="full"><label for="s-em">E-Mail</label><input id="s-em" name="email" maxlength="120" value="${s.email}" type="email" autocomplete="email"></div><div class="full"><button class="btn primary" type="submit">Betriebsdaten speichern</button></div></fieldset></form></section>
   <section class="card"><h2>Sicherheit</h2>
     ${meta && meta.encrypted ? html`<div class="alert ok"><p><strong>Passwortschutz aktiv.</strong> Alle Daten und Fotos sind auf diesem Gerät verschlüsselt (AES-256-GCM, Schlüsselableitung PBKDF2-SHA256 mit ${KDF_ITER.toLocaleString('de-DE')} Runden).</p></div>
       <label for="alock">Automatisch sperren nach Inaktivität</label><select id="alock" data-change="autolock">${AUTOLOCK.map(m => html`<option value="${m}" ${m === s.autoLockMin ? 'selected' : ''}>${m ? m + ' Minuten' : 'Nie (nicht empfohlen)'}</option>`)}</select>
@@ -2277,6 +2330,7 @@ ACTIONS['snapshot-drop'] = async () => {
 
 // ===================== Einstellungen & Sicherheit =====================
 FORMS['settings-company'] = d => {
+  needCompany();
   if (d.email && !mailOk(d.email.trim())) throw new Error('Die E-Mail-Adresse sieht ungültig aus.');
   if (d.zip && !/^\d{5}$/.test(String(d.zip).trim())) throw new Error('Die Postleitzahl muss 5 Ziffern haben.');
   Object.assign(state.settings, { company: S(d.company).trim(), owner: S(d.owner).trim(), street: S(d.street).trim(), ...sanZipCity({ zip: d.zip, city: d.city }), phone: S(d.phone, 50).trim(), email: S(d.email, 120).trim() });
@@ -3003,14 +3057,16 @@ ROUTES.plan = () => {
 // ---------- Angebote (Übersicht) ----------
 ROUTES.offers = () => {
   const all = state.orders.filter(o => o.offer), f = ui.offFilter, fu = followUps();
-  const list = all.filter(o => f === 'Alle' || (f === 'Nachfassen' ? fu.includes(o) : o.offer.status === f)).sort((a, b) => b.offer.date.localeCompare(a.offer.date));
+  const list = all.filter(o => f === 'Alle' || (f === 'Nachfassen' ? fu.includes(o) : o.offer.status === f));
+  SORTS.offers = SORTS.offers || { nr: ['Angebot', sTxt(o => o.offer.number), -1], cust: ['Kunde', sTxt(o => custName(o) + ' ' + o.title), 1], date: ['Datum', sDate(o => o.offer.date), -1], status: ['Status', sTxt(o => o.offer.status), 1], net: ['Netto', sNum(o => offerCalc(o).net), -1] };
+  const OS = ['date', -1], th = (c, l, cls) => sortTh('offers', OS, c, l, cls), rows = sortList('offers', list, OS);
   const sum = st => all.filter(o => o.offer.status === st).reduce((s, o) => s + offerCalc(o).net, 0);
   const decided = all.filter(o => o.offer.status === 'Angenommen' || o.offer.status === 'Abgelehnt'), won = decided.filter(o => o.offer.status === 'Angenommen').length;
   const stat = (l, v) => html`<div class="metric static"><span class="metric-label">${l}</span><span class="metric-value">${v}</span></div>`;
   return html`${pageHead('Angebote', 'Alle Angebote mit Status, Volumen und Nachfass-Erinnerung.', html`<a class="btn primary" href="#/orders">${icon('plus')} Angebot zu Auftrag</a>`)}
   <div class="metrics">${stat('Offen (versendet, netto)', eur(sum('Versendet')))}${stat('In Arbeit (Entwürfe)', eur(sum('Entwurf')))}${stat('Angenommen (netto)', eur(sum('Angenommen')))}${stat('Annahmequote', decided.length ? pct(won, decided.length) + ' %' : '–')}</div>
   <section class="card"><div class="toolbar"><div class="tabs" role="group" aria-label="Angebote filtern">${['Alle', ...OFFER_STATUS, 'Nachfassen'].map(s => html`<button class="tab ${s === f ? 'active' : ''}" data-act="off-filter" data-v="${s}" aria-pressed="${s === f}">${s}<span class="count">${s === 'Alle' ? all.length : s === 'Nachfassen' ? fu.length : all.filter(o => o.offer.status === s).length}</span></button>`)}</div></div>
-  ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Angebot</th><th>Kunde / Auftrag</th><th>Datum</th><th>Status</th><th class="num">Netto</th></tr></thead><tbody>${list.map(o => html`<tr><td><a href="#/order/${o.id}/angebot">${o.offer.number}</a></td><td>${custName(o)}<br><span class="small muted">${o.title}</span></td><td class="nowrap">${fmtD(o.offer.date)}${o.offer.validUntil && o.offer.validUntil < todayISO() && o.offer.status === 'Versendet' ? html`<br><span class="badge danger">abgelaufen</span>` : ''}</td><td>${html`<span class="badge ${o.offer.status === 'Angenommen' ? 'ok' : o.offer.status === 'Abgelehnt' ? 'danger' : o.offer.status === 'Versendet' ? 's-0' : ''}">${o.offer.status}</span>`}${fu.includes(o) ? html`<br><span class="badge warn">nachfassen</span>` : ''}</td><td class="num">${eur(offerCalc(o).net)}</td></tr>`)}</tbody></table></div>`
+  ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr>${th('nr', 'Angebot')}${th('cust', 'Kunde / Auftrag')}${th('date', 'Datum')}${th('status', 'Status')}${th('net', 'Netto', 'num')}</tr></thead><tbody>${rows.map(o => html`<tr><td><a href="#/order/${o.id}/angebot">${o.offer.number}</a></td><td>${custName(o)}<br><span class="small muted">${o.title}</span></td><td class="nowrap">${fmtD(o.offer.date)}${o.offer.validUntil && o.offer.validUntil < todayISO() && o.offer.status === 'Versendet' ? html`<br><span class="badge danger">abgelaufen</span>` : ''}</td><td>${html`<span class="badge ${o.offer.status === 'Angenommen' ? 'ok' : o.offer.status === 'Abgelehnt' ? 'danger' : o.offer.status === 'Versendet' ? 's-0' : ''}">${o.offer.status}</span>`}${fu.includes(o) ? html`<br><span class="badge warn">nachfassen</span>` : ''}</td><td class="num">${eur(offerCalc(o).net)}</td></tr>`)}</tbody></table></div>`
   : empty(all.length ? 'Keine Angebote mit diesem Status' : 'Noch keine Angebote', all.length ? '' : 'Angebote erstellen Sie im jeweiligen Auftrag im Reiter „Angebot“.')}</section>`;
 };
 ACTIONS['off-filter'] = d => { ui.offFilter = d.v; rerender(); };
@@ -3100,19 +3156,19 @@ ROUTES.catalog = arg => {
   <section class="card"><h2>Eigene Checklisten-Vorlagen</h2>${state.catalog.templates.length ? html`<div class="list">${state.catalog.templates.map(t => html`<div class="item"><div class="item-main"><strong>${t.title}</strong><span class="small muted">${t.items.length} Punkte</span></div><button class="icon-btn" data-act="tpl-del" data-id="${t.id}" aria-label="Vorlage löschen">${icon('trash')}</button></div>`)}</div>` : html`<p class="muted">Speichern Sie eine angepasste Checkliste im Auftrag mit „Als Vorlage speichern“.</p>`}
   <p class="hint">Mitgelieferte Vorlagen: ${Object.values(TEMPLATES).map(t => t.title).join(', ')}.</p></section></div>` : ''}
   ${T === 'setup' ? html`<section class="card"><h2>Angebote, Rechnungen, Steuern & Fristen</h2><p class="hint">Gilt für alle neuen Angebote und Rechnungen. Kaution und Tagesmieten einzelner Geräte stehen im <a href="#/gear">Mietpark</a>.</p><form data-form="offer-settings" class="fields">
-    <div><label for="os-vat">Umsatzsteuer</label><select id="os-vat" name="vatRate">${[19, 7, 0].map(v => html`<option value="${v}" ${v === s.vatRate ? 'selected' : ''}>${v} %</option>`)}</select></div>
-    <div><label class="check plain mt-l"><input type="checkbox" name="smallBusiness" ${s.smallBusiness ? 'checked' : ''}><span>Kleinunternehmer (§ 19 UStG, keine USt. ausweisen)</span></label></div>
+    <div><label for="os-vat">Umsatzsteuer</label><select id="os-vat" name="vatRate" ${canCompany() ? '' : 'disabled'}>${[19, 7, 0].map(v => html`<option value="${v}" ${v === s.vatRate ? 'selected' : ''}>${v} %</option>`)}</select></div>
+    <div><label class="check plain mt-l"><input type="checkbox" name="smallBusiness" ${canCompany() ? '' : 'disabled'} ${s.smallBusiness ? 'checked' : ''}><span>Kleinunternehmer (§ 19 UStG, keine USt. ausweisen)</span></label></div>
     <div><label for="os-valid">Angebot gültig für</label><select id="os-valid" name="offerValidDays">${[14, 30, 60, 90].map(v => html`<option value="${v}" ${v === s.offerValidDays ? 'selected' : ''}>${v} Tage</option>`)}</select></div>
     <div><label for="os-fu">An Nachfassen erinnern nach</label><select id="os-fu" name="followUpDays">${[[0, 'Nie'], [7, '7 Tagen'], [10, '10 Tagen'], [14, '14 Tagen'], [21, '21 Tagen']].map(([v, l]) => html`<option value="${v}" ${v === s.followUpDays ? 'selected' : ''}>${l}</option>`)}</select></div>
-    <div><label for="os-tax">Steuernummer</label><input id="os-tax" name="taxId" maxlength="60" value="${s.taxId}" placeholder="z. B. 123/456/78901"></div>
-    <div><label for="os-vatid">USt-IdNr. (falls vorhanden)</label><input id="os-vatid" name="vatId" maxlength="20" value="${s.vatId}" placeholder="DE123456789"></div>
-    <div><label for="os-iban">IBAN</label><input id="os-iban" name="iban" maxlength="40" value="${s.iban}" autocomplete="off"></div>
-    <div><label for="os-bic">BIC</label><input id="os-bic" name="bic" maxlength="15" value="${s.bic}"></div>
-    <div><label for="os-bn">Bank</label><input id="os-bn" name="bankName" maxlength="100" value="${s.bankName}"></div>
+    <div><label for="os-tax">Steuernummer</label><input id="os-tax" name="taxId" ${canCompany() ? '' : 'disabled'} maxlength="60" value="${s.taxId}" placeholder="z. B. 123/456/78901"></div>
+    <div><label for="os-vatid">USt-IdNr. (falls vorhanden)</label><input id="os-vatid" name="vatId" ${canCompany() ? '' : 'disabled'} maxlength="20" value="${s.vatId}" placeholder="DE123456789"></div>
+    <div><label for="os-iban">IBAN</label><input id="os-iban" name="iban" ${canCompany() ? '' : 'disabled'} maxlength="40" value="${s.iban}" autocomplete="off"></div>
+    <div><label for="os-bic">BIC</label><input id="os-bic" name="bic" ${canCompany() ? '' : 'disabled'} maxlength="15" value="${s.bic}"></div>
+    <div><label for="os-bn">Bank</label><input id="os-bn" name="bankName" ${canCompany() ? '' : 'disabled'} maxlength="100" value="${s.bankName}"></div>
     <div><label for="os-pay">Zahlungsziel Rechnungen</label><select id="os-pay" name="paymentDays">${[[0, 'sofort'], [7, '7 Tage'], [10, '10 Tage'], [14, '14 Tage'], [30, '30 Tage']].map(([v, l]) => html`<option value="${v}" ${v === s.paymentDays ? 'selected' : ''}>${l}</option>`)}</select></div>
     <div><label for="os-rate">Stundensatz netto € (für erfasste Stunden)</label><input id="os-rate" name="hourlyRate" type="number" min="0" step="0.5" inputmode="decimal" value="${s.hourlyRate}"></div>
     <div><label for="os-fee">Mahngebühr ab 1. Mahnung €</label><input id="os-fee" name="dunningFee" type="number" min="0" step="0.5" inputmode="decimal" value="${s.dunningFee}"></div>
-    <div class="full"><label for="os-bank">Sonstige Bankangabe (nur Fußzeile, falls oben leer)</label><input id="os-bank" name="bank" maxlength="300" value="${s.bank}" placeholder="Bank · IBAN · BIC"></div>
+    <div class="full"><label for="os-bank">Sonstige Bankangabe (nur Fußzeile, falls oben leer)</label><input id="os-bank" name="bank" ${canCompany() ? '' : 'disabled'} maxlength="300" value="${s.bank}" placeholder="Bank · IBAN · BIC"></div>
     <div class="full"><label for="os-terms">Miet- und Stornobedingungen (stehen unter jedem Angebot)</label><textarea id="os-terms" name="offerTerms" maxlength="3000" rows="5">${s.offerTerms}</textarea><p class="hint">Leer lassen, wenn Sie keine Bedingungen im Angebot zeigen möchten. Der Mustertext ist ein Vorschlag, keine Rechtsberatung.</p></div>
     <div class="full"><label for="os-intro">Standard-Einleitung</label><textarea id="os-intro" name="offerIntro" maxlength="2000">${s.offerIntro}</textarea></div>
     <div class="full"><label for="os-outro">Standard-Schlusstext</label><textarea id="os-outro" name="offerOutro" maxlength="2000">${s.offerOutro}</textarea></div>
@@ -3122,10 +3178,13 @@ ROUTES.catalog = arg => {
     <p class="hint">Firmenname und Anschrift für den Briefkopf pflegen Sie unter <a href="#/settings">Einstellungen</a>.</p></section>` : ''}`;
 };
 CHANGES['cat-trade'] = el => { ui.catTrade = el.value; rerender(); };
+const CO_KEYS = ['iban', 'bic', 'bank', 'bankName', 'taxId', 'vatId', 'smallBusiness', 'vatRate'];
 FORMS['offer-settings'] = d => {
+  const keep = canCompany() ? null : Object.fromEntries(CO_KEYS.map(k => [k, state.settings[k]])); // Bank & Steuer nur der Chef
   Object.assign(state.settings, { vatRate: [0, 7, 19].includes(Number(d.vatRate)) ? Number(d.vatRate) : 19, smallBusiness: !!d.smallBusiness, offerValidDays: [14, 30, 60, 90].includes(Number(d.offerValidDays)) ? Number(d.offerValidDays) : 30, followUpDays: [0, 7, 10, 14, 21].includes(Number(d.followUpDays)) ? Number(d.followUpDays) : 10, taxId: S(d.taxId, 60).trim(), bank: S(d.bank, 300).trim(), offerIntro: S(d.offerIntro, 2000), offerOutro: S(d.offerOutro, 2000), offerTerms: S(d.offerTerms, 3000) }, sanInvoiceSettings({ ...d, paymentDays: Number(d.paymentDays), hourlyRate: num(d.hourlyRate), dunningFee: num(d.dunningFee) }));
   if (state.settings.iban && !/^[A-Z]{2}\d{2}[A-Z0-9]{8,30}$/.test(state.settings.iban)) toast('Hinweis: Die IBAN sieht ungewöhnlich aus – bitte prüfen.', 'info');
   if (state.settings.vatId && !isVatId(state.settings.vatId)) toast('Hinweis: Die USt-IdNr. sieht ungewöhnlich aus (Format DE123456789).', 'info');
+  if (keep) Object.assign(state.settings, keep);
   audit('Angebotseinstellungen geändert'); persist(); rerender(); toast('Einstellungen gespeichert.');
 };
 async function serviceForm(x) {
@@ -3381,6 +3440,9 @@ const myRole = () => cloudOn() ? cloud.role : 'local';
 const isWorker = () => myRole() === 'mitarbeiter';
 const isOffice = () => cloudOn() && !isWorker();
 const isChef = () => myRole() === 'chef';
+// Betriebsdaten (Firma, Logo, Bank, Steuer): im Team nur der Chef
+const canCompany = () => !cloudOn() || isChef();
+const needCompany = () => { if (!canCompany()) throw new Error('Nur der Chef kann die Betriebsdaten ändern.'); };
 // Feine Rechte für die Rolle Mitarbeiter (Chef/Büro dürfen alles). Der Server setzt sie durch (memberships.perms):
 // ohne Recht liefert er die Datensätze gar nicht erst aus – Preise stehen in eigenen Datensätzen.
 const PERMS = [
@@ -3391,6 +3453,8 @@ const PERMS = [
   ['gear', 'Mietpark & Inventar', 'Bestand, Verfügbarkeit, Inventarnummern (nur ansehen; Preise nur mit „Preise“)']
 ];
 const PERM_KEYS = PERMS.map(p => p[0]);
+// Anzeige-Rolle: ein Chef kann als „Büro“ geführt werden (volle Rechte, angezeigt wird Büro) – perms.title = 'buero'
+const roleName = m => ROLES[m && m.role === 'chef' && m.title === 'buero' ? 'buero' : m && m.role] || '';
 const sanPerms = v => Object.fromEntries(PERM_KEYS.filter(k => v && v[k] === true).map(k => [k, true]));
 const can = k => !isWorker() || !!(cloud && cloud.perms && cloud.perms[k]);
 const WORKER_HIDDEN = new Set(['offers', 'gear', 'customers', 'customer', 'catalog', 'exports', 'backup', 'invoices']);
@@ -3545,7 +3609,7 @@ function roLock(root) {
   });
   root.insertAdjacentHTML('afterbegin', '<p class="ro-hint small muted">🔒 Nur ansehen – Änderungen macht das Büro.</p>');
 }
-const PHOTO_META = ['id', 'orderId', 'category', 'note', 'name', 'date', 'size'];
+const PHOTO_META = ['id', 'orderId', 'bandId', 'actId', 'category', 'note', 'name', 'date', 'size'];
 const pick = (o, keys) => { const r = {}; for (const k of keys) r[k] = o[k] === undefined ? null : o[k]; return r; };
 async function extract() {
   const out = new Map(), me = cloud.uid, office = isOffice();
@@ -3568,7 +3632,8 @@ async function extract() {
     if (office) put(await rid(o.id + ':office'), 'office', r, null, { orderId: o.id, ...pick(o, OFFICE), packRates: o.pack ? Object.fromEntries(o.pack.rows.filter(x => x.rate).map(x => [x.id, x.rate])) : {} });
   }
   for (const t of state.tasks) { if (!office && !t.orderId) continue; put(await rid(t.id), 'task', t.orderId ? await rid(t.orderId) : null, null, t); }
-  for (const p of state.photos) { const orid = await rid(p.orderId); if (!office && !cloud.recs[orid]) continue; put(await rid(p.id), 'photo', orid, null, pick(p, PHOTO_META)); }
+  // Bandbilder (ohne Auftrag) nur im Büro; Server-Zuordnung über die Band-ID
+  for (const p of state.photos) { if (!p.orderId && !office) continue; const orid = await rid(p.orderId || p.bandId); if (!office && !cloud.recs[orid]) continue; put(await rid(p.id), 'photo', orid, null, pick(p, PHOTO_META)); }
   const members = new Set(cloud.members.map(m => m.id));
   for (const t of state.time) { if (!office && t.employeeId !== me) continue; put(await rid(t.id), 'time', t.orderId ? await rid(t.orderId) : null, members.has(t.employeeId) ? t.employeeId : me, t); }
   // Personal-Anfragen: je Mitarbeiter ein Datensatz, den nur er lesen kann; die Antwort schreibt nur er selbst
@@ -3616,7 +3681,7 @@ function applyPut(kind, d) {
       replaceById(state.tasks, s); return true;
     }
     case 'photo': {
-      const s = sanitizeState({ orders: [{ id: d.orderId }], photos: [d] }).photos[0]; if (!s || !ord(s.orderId)) return false;
+      const s = sanitizeState({ orders: d.orderId ? [{ id: d.orderId }] : [], photos: [d] }).photos[0]; if (!s || (s.orderId ? !ord(s.orderId) : !s.bandId)) return false;
       replaceById(state.photos, s); return true;
     }
     case 'ask': { if (isOffice()) return false; const a = askSan(d); if (!a) return false; replaceById(state.asks, a); return true; }
@@ -3664,13 +3729,13 @@ function syncEmployees() {
 async function refreshMembers() {
   const rows = await api(`memberships?company_id=eq.${cloud.cid}&select=user_id,role,active,perms,name_enc,created_at&order=created_at`);
   const list = [];
-  for (const m of rows) list.push({ id: m.user_id, role: m.role, active: m.active, perms: sanPerms(m.perms), name: m.name_enc ? await decName(m.name_enc) : 'Unbekannt', since: m.created_at });
+  for (const m of rows) list.push({ id: m.user_id, role: m.role, active: m.active, perms: sanPerms(m.perms), title: m.perms && m.perms.title === 'buero' ? 'buero' : '', name: m.name_enc ? await decName(m.name_enc) : 'Unbekannt', since: m.created_at });
   const me = list.find(m => m.id === cloud.uid);
   if (!me || !me.active) { cloud.revoked = true; await cloudPersist(); throw new CloudError('revoked', 'Ihr Zugang zu diesem Betrieb wurde beendet oder pausiert. Bitte wenden Sie sich an Ihren Chef.'); }
   cloud.revoked = false;
   const roleChanged = me.role !== cloud.role || JSON.stringify(me.perms) !== JSON.stringify(cloud.perms || {}), msig = l => l.map(m => [m.id, m.role, m.active, m.name].join()).join('|');
   const membersChanged = msig(list) !== msig(cloud.members);
-  cloud.members = list; cloud.role = me.role; cloud.perms = me.perms; cloud.name = me.name;
+  cloud.members = list; cloud.title = me.title; cloud.role = me.role; cloud.perms = me.perms; cloud.name = me.name;
   const as = await api(isOffice() ? `assignments?company_id=eq.${cloud.cid}&select=order_id,user_id` : `assignments?company_id=eq.${cloud.cid}&user_id=eq.${cloud.uid}&select=order_id,user_id`);
   const sig = as.map(a => a.order_id + a.user_id).sort().join();
   const assignChanged = sig !== (cloud.assign || []).map(a => a.order_id + a.user_id).sort().join();
@@ -3780,7 +3845,7 @@ async function syncPhotoBlobs() {
   for (const { p, r } of up) {
     setCloud('sync', `Foto ${++n} / ${up.length} wird hochgeladen`);
     let bytes; try { bytes = await unseal(await idbGet('photo:' + p.id)); } catch { continue; }
-    try { await api('photo_blobs', { method: 'POST', body: { id: r, company_id: cloud.cid, order_id: await rid(p.orderId), data: await sealC(cdkKey, bytes, blobAad(r)) }, prefer: 'return=minimal' }); cloud.blobs[r] = 1; }
+    try { await api('photo_blobs', { method: 'POST', body: { id: r, company_id: cloud.cid, order_id: await rid(p.orderId || p.bandId), data: await sealC(cdkKey, bytes, blobAad(r)) }, prefer: 'return=minimal' }); cloud.blobs[r] = 1; }
     catch (e) { if (e.status === 409) cloud.blobs[r] = 1; else if (e.kind !== 'http' || e.status >= 500 || e.status === 401) throw e; }
   }
   let got = 0;
@@ -3952,7 +4017,7 @@ async function cloudJoin(d, jp) {
 async function finishCloudSetup(pw, st, note) {
   const p = await newProtection(pw); dek = p.dek;
   st.settings.company = st.settings.company || cloud.cname;
-  st.audit.push({ ts: nowISO(), action: 'Gerät mit Betrieb verbunden', detail: `${cloud.cname} · ${ROLES[cloud.role]}${note ? ' · ' + note : ''}` });
+  st.audit.push({ ts: nowISO(), action: 'Gerät mit Betrieb verbunden', detail: `${cloud.cname} · ${roleName(cloud)}${note ? ' · ' + note : ''}` });
   const sealedState = await seal(enc.encode(JSON.stringify(st))), sealedCloud = await seal(enc.encode(JSON.stringify(cloud)));
   await tx('readwrite', s => { s.put(sealedState, 'state'); s.put(sealedCloud, 'cloud'); s.put(p.meta, 'meta'); });
   meta = p.meta; legacy = null;
@@ -4066,7 +4131,7 @@ function cloudCard() {
   if (!cloudOn()) return html`<section class="card"><h2>${icon('users')} Konto & Team</h2>
     <p class="muted">Dieses Gerät ist mit keinem Konto verbunden. Legen Sie Ihr Konto an – Ihre Daten bleiben dabei auf diesem Gerät. Den Team-Abgleich für mehrere Geräte und Mitarbeiter können Sie danach einschalten.</p>
     <div class="row-actions"><button class="btn primary" data-act="cloud-create">${icon('plus')} Konto anlegen</button><button class="btn" data-act="cloud-switch">Mit bestehendem Konto anmelden …</button></div></section>`;
-  return html`<section class="card"><div class="card-head"><h2>${icon('users')} Konto & Team</h2><span class="badge ok">${ROLES[cloud.role]}</span></div>${licLine()}
+  return html`<section class="card"><div class="card-head"><h2>${icon('users')} Konto & Team</h2><span class="badge ok">${roleName(cloud)}</span></div>${licLine()}
     <div class="kv"><span>Betrieb</span><strong>${cloud.cname}</strong></div><div class="kv"><span>Konto</span><strong>${cloud.email}</strong></div>
     <div id="cloud-status">${cloudStatusTpl()}</div>
     ${syncTpl()}
@@ -4081,10 +4146,10 @@ async function renderTeamBox() {
     await refreshMembers(); await cloudPersist();
     const invites = isChef() ? await api(`invites?company_id=eq.${cloud.cid}&used_by=is.null&select=id,role,name_enc,created_at,expires_at&order=created_at.desc`) : [];
     for (const i of invites) i.name = i.name_enc ? await decName(i.name_enc) : '';
-    const ROLE_OPTS = m => html`<label class="sr-only" for="mr-${m.id}">Rolle von ${m.name}</label><select id="mr-${m.id}" data-change="member-role" data-id="${m.id}">${Object.entries(ROLES).map(([k, l]) => html`<option value="${k}" ${k === m.role ? 'selected' : ''}>${l}</option>`)}</select>`;
+    const ROLE_OPTS = m => html`<label class="sr-only" for="mr-${m.id}">Rolle von ${m.name}</label><select id="mr-${m.id}" data-change="member-role" data-id="${m.id}">${Object.entries(ROLES).map(([k, l]) => html`<option value="${k}" ${k === m.role ? 'selected' : ''}>${l}${k === 'chef' && m.title === 'buero' ? ' (angezeigt als Büro)' : ''}</option>`)}</select>`;
     const rh = await recoveryHint();
-    render(host, html`${rh}<div class="list">${cloud.members.map(m => html`<div class="item"><div class="item-main"><strong>${m.name}${m.id === cloud.uid ? ' (Sie)' : ''}</strong><span class="small muted">${ROLES[m.role]} · ${ROLE_INFO[m.role]}${permLine(m)}${m.active ? '' : ' · pausiert'}</span></div>
-      <div class="item-meta">${isChef() && m.id !== cloud.uid ? html`${ROLE_OPTS(m)}${m.role === 'mitarbeiter' ? html`<button class="btn small ghost" data-act="member-perms" data-id="${m.id}" title="Was darf ${m.name} sehen und ändern?">${icon('lock')} Rechte</button>` : ''}<button class="btn small ghost" data-act="member-reset" data-id="${m.id}" title="Link zum Zurücksetzen des Passworts erzeugen">Passwort zurücksetzen</button><button class="btn small ghost" data-act="member-active" data-id="${m.id}">${m.active ? 'Pausieren' : 'Aktivieren'}</button><button class="icon-btn" data-act="member-del" data-id="${m.id}" aria-label="${m.name} entfernen" title="Aus dem Betrieb entfernen">${icon('trash')}</button>` : html`<span class="badge">${ROLES[m.role]}</span>`}</div></div>`)}</div>
+    render(host, html`${rh}<div class="list">${cloud.members.map(m => html`<div class="item"><div class="item-main"><strong>${m.name}${m.id === cloud.uid ? ' (Sie)' : ''}</strong><span class="small muted">${roleName(m)} · ${ROLE_INFO[m.role]}${permLine(m)}${m.active ? '' : ' · pausiert'}</span></div>
+      <div class="item-meta">${isChef() && m.id !== cloud.uid ? html`${ROLE_OPTS(m)}${m.role === 'mitarbeiter' ? html`<button class="btn small ghost" data-act="member-perms" data-id="${m.id}" title="Was darf ${m.name} sehen und ändern?">${icon('lock')} Rechte</button>` : ''}<button class="btn small ghost" data-act="member-reset" data-id="${m.id}" title="Link zum Zurücksetzen des Passworts erzeugen">Passwort zurücksetzen</button><button class="btn small ghost" data-act="member-active" data-id="${m.id}">${m.active ? 'Pausieren' : 'Aktivieren'}</button><button class="icon-btn" data-act="member-del" data-id="${m.id}" aria-label="${m.name} entfernen" title="Aus dem Betrieb entfernen">${icon('trash')}</button>` : html`<span class="badge">${roleName(m)}</span>`}</div></div>`)}</div>
       ${invites.length ? html`<h3 class="mt">Offene Einladungen</h3><div class="list">${invites.map(i => html`<div class="item"><div class="item-main"><strong>${i.name || 'Einladung'}</strong><span class="small muted">${ROLES[i.role]} · gültig bis ${fmtDT(i.expires_at)}</span></div><div class="item-meta"><button class="icon-btn" data-act="invite-del" data-id="${i.id}" aria-label="Einladung zurückziehen" title="Zurückziehen">${icon('trash')}</button></div></div>`)}</div>` : ''}`);
   } catch (e) { render(host, html`<p class="small warn-text">${e.kind === 'offline' ? 'Teamliste nur mit Internetverbindung verfügbar.' : msgOf(e)}</p>`); }
 }
@@ -5211,7 +5276,9 @@ const INV_FILTERS = ['Alle', 'Entwurf', 'Offen', 'Überfällig', 'Bezahlt', 'Sto
 ROUTES.invoices = () => {
   const all = allInvoices(), f = ui.invFilter || 'Alle', y = String(new Date().getFullYear());
   const match = ({ inv }) => f === 'Alle' || (f === 'Offen' ? inv.status === 'Gestellt' && inv.kind !== 'Stornorechnung' : f === 'Überfällig' ? invOverdue(inv) : inv.status === f);
-  const list = all.filter(match).sort((a, b) => (b.inv.number || 'ZZZ').localeCompare(a.inv.number || 'ZZZ'));
+  SORTS.invoices = SORTS.invoices || { nr: ['Rechnung', sTxt(x => x.inv.number || 'ZZZ'), -1], cust: ['Kunde', sTxt(x => (x.inv.buyer && x.inv.buyer.name) || custName(x.o)), 1], date: ['Datum', sDate(x => x.inv.date), -1], status: ['Status', sTxt(x => invStateLabel(x.inv)[0]), 1], sum: ['Betrag', sNum(x => invCalc(x.inv).due), -1], open: ['Offen', sNum(x => invCalc(x.inv).open), -1] };
+  const IS = ['nr', -1], th = (c, l, cls) => sortTh('invoices', IS, c, l, cls);
+  const list = sortList('invoices', all.filter(match), IS);
   const openSum = all.filter(x => x.inv.status === 'Gestellt' && x.inv.kind !== 'Stornorechnung').reduce((s, x) => s + invCalc(x.inv).open, 0);
   const over = all.filter(x => invOverdue(x.inv)), overSum = over.reduce((s, x) => s + invCalc(x.inv).open, 0);
   const year = all.filter(x => invIssued(x.inv) && x.inv.date.startsWith(y)).reduce((s, x) => s + invCalc(x.inv).net, 0);
@@ -5220,7 +5287,7 @@ ROUTES.invoices = () => {
   return html`${pageHead('Rechnungen', 'Rechnungen, offene Posten und Mahnungen. Neue Rechnung: Auftrag wählen – die Positionen kommen aus dem Angebot.', html`<button class="btn" data-act="datev-export">${icon('download')} DATEV-Export</button><button class="btn primary" data-act="inv-pick">${icon('plus')} Neue Rechnung</button>`)}
   <div class="metrics">${stat('Offen', eur(openSum))}${stat('Überfällig', over.length ? `${over.length} · ${eur(overSum)}` : '0', over.length)}${stat(`Umsatz ${y} (netto)`, eur(year))}${stat('Entwürfe', all.filter(x => x.inv.status === 'Entwurf').length)}</div>
   <section class="card"><div class="toolbar"><div class="tabs" role="group" aria-label="Rechnungen filtern">${INV_FILTERS.map(s => html`<button class="tab ${s === f ? 'active' : ''}" data-act="inv-filter" data-v="${s}" aria-pressed="${s === f}">${s}<span class="count">${cnt(s)}</span></button>`)}</div><button class="btn small" data-act="csv-invoices">${icon('download')} CSV</button></div>
-  ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Rechnung</th><th>Kunde / Auftrag</th><th>Datum</th><th>Status</th><th class="num">Betrag</th><th class="num">Offen</th></tr></thead><tbody>${list.map(({ o, inv }) => { const c = invCalc(inv), [lab, cls] = invStateLabel(inv); return html`<tr class="click-row" data-act="inv-goto" data-order="${o.id}" data-id="${inv.id}" tabindex="0" role="link" aria-label="${invTitle(inv)} öffnen"><td><a href="#/order/${o.id}/rechnung">${inv.number || 'Entwurf'}</a><br><span class="small muted">${inv.kind}</span></td><td>${(inv.buyer && inv.buyer.name) || custName(o)}<br><span class="small muted">${o.number} · ${o.title}</span></td><td class="nowrap">${fmtD(inv.date)}${invIssued(inv) && inv.kind !== 'Stornorechnung' ? html`<br><span class="small muted">fällig ${fmtD(inv.dueDate)}</span>` : ''}</td><td><span class="badge ${cls}">${lab}</span>${inv.dunning.length ? html`<br><span class="small muted">${DUN_LABEL[inv.dunning[inv.dunning.length - 1].level]}</span>` : ''}</td><td class="num">${eur(c.due)}</td><td class="num">${inv.status === 'Gestellt' && inv.kind !== 'Stornorechnung' ? eur(c.open) : '–'}</td></tr>`; })}</tbody></table></div>`
+  ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr>${th('nr', 'Rechnung')}${th('cust', 'Kunde / Auftrag')}${th('date', 'Datum')}${th('status', 'Status')}${th('sum', 'Betrag', 'num')}${th('open', 'Offen', 'num')}</tr></thead><tbody>${list.map(({ o, inv }) => { const c = invCalc(inv), [lab, cls] = invStateLabel(inv); return html`<tr class="click-row" data-act="inv-goto" data-order="${o.id}" data-id="${inv.id}" tabindex="0" role="link" aria-label="${invTitle(inv)} öffnen"><td><a href="#/order/${o.id}/rechnung">${inv.number || 'Entwurf'}</a><br><span class="small muted">${inv.kind}</span></td><td>${(inv.buyer && inv.buyer.name) || custName(o)}<br><span class="small muted">${o.number} · ${o.title}</span></td><td class="nowrap">${fmtD(inv.date)}${invIssued(inv) && inv.kind !== 'Stornorechnung' ? html`<br><span class="small muted">fällig ${fmtD(inv.dueDate)}</span>` : ''}</td><td><span class="badge ${cls}">${lab}</span>${inv.dunning.length ? html`<br><span class="small muted">${DUN_LABEL[inv.dunning[inv.dunning.length - 1].level]}</span>` : ''}</td><td class="num">${eur(c.due)}</td><td class="num">${inv.status === 'Gestellt' && inv.kind !== 'Stornorechnung' ? eur(c.open) : '–'}</td></tr>`; })}</tbody></table></div>`
   : empty(all.length ? 'Keine Rechnungen mit diesem Status' : 'Noch keine Rechnungen', all.length ? '' : 'Öffnen Sie einen Auftrag und wählen Sie den Reiter „Rechnung“. Dort wird die Rechnung mit einem Tipp aus dem Angebot erstellt.')}</section>`;
 };
 ACTIONS['inv-filter'] = d => { ui.invFilter = d.v; rerender(); };
@@ -5269,11 +5336,12 @@ async function logoFromFile(file) {
   finally { URL.revokeObjectURL(url); }
 }
 CHANGES['logo-upload'] = async el => {
+  needCompany();
   const f = el.files && el.files[0]; el.value = ''; if (!f) return;
   state.settings.logo = await logoFromFile(f); audit('Firmenlogo geändert'); persist(); rerender(); toast('Logo gespeichert – erscheint jetzt auf allen Ausdrucken.');
 };
-CHANGES['logo-inapp'] = el => { state.settings.logoInApp = el.checked; persist(); rerender(); };
-ACTIONS['logo-del'] = async () => { if (!await confirmDlg({ title: 'Logo entfernen?', message: 'Das Firmenlogo wird von allen Ausdrucken und aus der App entfernt.', confirm: 'Entfernen' })) return; state.settings.logo = ''; audit('Firmenlogo entfernt'); persist(); rerender(); };
+CHANGES['logo-inapp'] = el => { needCompany(); state.settings.logoInApp = el.checked; persist(); rerender(); };
+ACTIONS['logo-del'] = async () => { needCompany(); if (!await confirmDlg({ title: 'Logo entfernen?', message: 'Das Firmenlogo wird von allen Ausdrucken und aus der App entfernt.', confirm: 'Entfernen' })) return; state.settings.logo = ''; audit('Firmenlogo entfernt'); persist(); rerender(); };
 
 // Rechnung direkt aus der Übersicht: Auftrag wählen → Entwurf anlegen → Rechnungsmaske
 function scrollToInv(id) { let n = 0; const t = () => { const el = document.getElementById('inv-' + id); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); const f = el.querySelector('input[data-change=inv-item]'); if (f && !TOUCH()) f.focus({ preventScroll: true }); } else if (n++ < 20) setTimeout(t, 50); }; setTimeout(t, 60); }
@@ -6243,19 +6311,21 @@ ACTIONS['pack-print'] = d => {
 // ---------- Seite „Mietpark“ ----------
 function gearStock(g) { return g.units && g.units.length ? g.units.filter(u => u.status === 'Lager' || u.status === 'Unterwegs').length : g.qty; }
 const GEAR_VIEWS = {};
+const GS = ['cat', 1], gth = (c, l, cls) => sortTh('gear', GS, c, l, cls);
+SORTS.gear = { name: ['Gerät', sTxt(g => g.name), 1, ['A–Z', 'Z–A']], cat: ['Kategorie', (a, b) => sTxt(g => g.cat)(a, b) || sTxt(g => g.name)(a, b), 1, ['A–Z', 'Z–A']], qty: ['Bestand', sNum(g => g.qty), -1], inv: ['Inventar-Nr.', sTxt(g => (g.units || [])[0] ? g.units[0].inv : '~'), 1], out: ['heute unterwegs', sNum(g => gearBooked(g.id, { from: todayISO(), to: todayISO() }, '').hard), -1], kg: ['kg', sNum(g => g.weight), -1], w: ['Watt', sNum(g => g.power), -1], rate: ['Tagesmiete', sNum(g => g.rate), -1], check: ['Prüfung', sDate(g => g.checkDue), 1] };
 const GEAR_TABS = [['', 'Bestand'], ['kits', 'Sets'], ['checks', 'Prüfungen']];
 const checkSoon = () => gearList().filter(g => g.checkDue && g.checkDue <= addDays(todayISO(), 30)).sort((a, b) => a.checkDue.localeCompare(b.checkDue));
 ROUTES.gear = (arg = '') => {
   const [a0, a1] = String(arg).split('/'), T = a0 !== 'inv' && (GEAR_TABS.some(t => t[0] === a0) || GEAR_VIEWS[a0]) ? a0 : '', q = (ui.gearQ || '').toLowerCase(), fc = ui.gearCat || '', today = { from: todayISO(), to: todayISO() };
   const us = ui.invS || '', hit = g => !q || (g.name + ' ' + g.serial + ' ' + g.store + ' ' + (g.units || []).map(u => u.inv + ' ' + u.serial + ' ' + u.note).join(' ')).toLowerCase().includes(q);
-  const list = gearList().filter(g => (!fc || g.cat === fc) && hit(g) && (!us || (g.units || []).some(u => u.status === us))), np = !can('prices'), ucnt = s => allUnits().filter(({ u }) => u.status === s).length;
+  const list = sortList('gear', gearList().filter(g => (!fc || g.cat === fc) && hit(g) && (!us || (g.units || []).some(u => u.status === us))), GS), np = !can('prices'), ucnt = s => allUnits().filter(({ u }) => u.status === s).length;
   const total = gearList().reduce((a, g) => a + g.qty * g.value, 0), soon = checkSoon();
   return html`${pageHead('Mietpark', 'Ihr Equipment: Stückzahl, Inventarnummern, Gewicht, Leistung, Mietpreis und Prüffristen.', isWorker() ? '' : html`<button class="btn primary" data-act="gear-new">${icon('plus')} Gerät</button>`)}
   <nav class="otabs" aria-label="Bereiche">${GEAR_TABS.map(([k, l]) => html`<a href="#/gear${k ? '/' + k : ''}" class="${k === T || (k === 'inv' && (T === 'item' || T === 'unit')) ? 'active' : ''}">${l}${k === 'checks' && soon.length ? html` <span class="count">${soon.length}</span>` : ''}</a>`)}</nav>
   ${T === '' ? html`${invTopTpl()}<section class="card"><div class="toolbar"><div class="actions"><input type="search" id="gq" placeholder="Suchen (Name, Inventar-/Seriennr., Lagerort)" value="${ui.gearQ || ''}" data-input="gear-q" aria-label="Mietpark durchsuchen"><select data-change="gear-cat" aria-label="Kategorie"><option value="">Alle Kategorien</option>${gearCats().map(c => html`<option ${c === fc ? 'selected' : ''}>${c}</option>`)}</select>${allUnits().length ? html`<select data-change="inv-s" aria-label="Status der Stücke"><option value="">Alle Zustände</option>${UNIT_STATUS.map(s => html`<option value="${s}" ${s === us ? 'selected' : ''}>${s} (${ucnt(s)})</option>`)}</select>` : ''}</div>
     <div class="actions">${invToolsTpl(list)}${isWorker() ? '' : html`<button class="btn small" data-act="gear-csv-in">CSV importieren</button><button class="btn small" data-act="gear-csv-out">CSV exportieren</button>`}</div></div>
     <p class="small muted">${gearList().length} Geräte · ${gearList().reduce((a, g) => a + g.qty, 0)} Stück · ${allUnits().length} mit Inventarnummer${np ? '' : ` · Wiederbeschaffungswert ${eur(total)}`}</p>
-    ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Gerät</th><th>Kategorie</th><th class="num">Bestand</th><th>Inventar-Nr.</th><th class="num">heute unterwegs</th><th class="num">kg</th><th class="num">Watt</th>${np ? '' : html`<th class="num">Tagesmiete</th>`}<th>Prüfung</th><th></th></tr></thead><tbody>
+    ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr>${gth('name', 'Gerät')}${gth('cat', 'Kategorie')}${gth('qty', 'Bestand', 'num')}${gth('inv', 'Inventar-Nr.')}${gth('out', 'heute unterwegs', 'num')}${gth('kg', 'kg', 'num')}${gth('w', 'Watt', 'num')}${np ? '' : gth('rate', 'Tagesmiete', 'num')}${gth('check', 'Prüfung')}<th></th></tr></thead><tbody>
     ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><strong>${g.name}</strong>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}${g.plug ? html`<br><span class="small muted">${icon('bolt')} ${g.plug}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${g.qty}${g.units && g.units.length && g.units.length !== g.qty ? html`<br><span class="small muted">${g.units.length - g.qty} n. einsatzb.</span>` : ''}</td>
       <td class="small">${(g.units || []).length ? html`<a href="#/gear/item/${g.id}">${invRange(g.units)}</a>${us ? html`<br><span class="muted">${g.units.filter(u => u.status === us).map(u => u.inv).join(', ')}</span>` : ''}` : html`<a class="muted" href="#/gear/item/${g.id}">ohne Nr.</a>`}</td>
       <td class="num">${b.hard ? html`<span class="badge ${b.hard > g.qty ? 'danger' : 'warn'}" title="${b.who.map(w => w.o.number).join(', ')}">${b.hard}</span>` : '–'}</td><td class="num">${fmtN(g.weight, 1)}</td><td class="num">${g.power || '–'}</td>${np ? '' : html`<td class="num nowrap">${eur(g.rate)}</td>`}
@@ -6699,7 +6769,7 @@ ACTIONS['license-check'] = async () => {
   rerender(); toast(cloud.license ? `Freigeschaltet: ${PLAN_NAME[cloud.license]} ✓` : 'Noch keine Lizenz hinterlegt.', cloud.license ? 'success' : 'info');
 };
 // Sperre nach Ablauf: alles, was Daten ändert, wird abgefangen (Erfassungsphase, vor den normalen Handlern)
-const LIC_OK_ACT = /^(nav-|license-|cloud-logout|cloud-switch|lock|unlock|theme|tone|account-delete|company-delete|backup|export|restore-file|pv-|pdf|print|search|help|demo-|order-tab|gear-csv-out|inv-labels|inv-scan|count-print|scan-cam)|-(print|pdf|csv-out|export|close|more|toggle)$/;
+const LIC_OK_ACT = /^(nav-|list-sort|license-|cloud-logout|cloud-switch|lock|unlock|theme|tone|account-delete|company-delete|backup|export|restore-file|pv-|pdf|print|search|help|demo-|order-tab|gear-csv-out|inv-labels|inv-scan|count-print|scan-cam)|-(print|pdf|csv-out|export|close|more|toggle)$/;
 const LIC_OK_CHANGE = /(-q|-cat|-s|-filter|-sort|-tab|-view|tone|theme)$/;
 const licBlock = (e, name, re) => {
   if (!licLocked() || !name || re.test(name)) return;
@@ -6868,15 +6938,17 @@ ACTIONS['act-add'] = async d => {
   if (!r) return; const b = bl.find(x => x.id === r.band);
   const a = actSan(b ? { bandId: b.id, name: b.name, contact: b.contact, phone: b.phone, members: b.members, status: b.rider.inputs.length ? 'Rider erhalten' : 'Rider angefragt', rider: JSON.parse(JSON.stringify(b.rider)), date: o.start || '' } : { name: r.name, date: o.start || '' });
   a.rider.inputs.forEach(i => { i.id = uid(); }); a.rider.monitors.forEach(i => { i.id = uid(); });
-  o.acts.push(a); ui.actOpen = a.id; persist(); rerender();
+  o.acts.push(a); ui.actOpen = a.id;
+  if (b) await imgsFromBand(o, a, b);
+  persist(); rerender();
 };
 ACTIONS['act-del'] = async d => { const o = ord(d.order), a = o && o.acts.find(x => x.id === d.actid); if (!a || !await confirmDlg({ title: `„${a.name}“ entfernen?`, message: `Act und Kanalliste${actImgs(o, a).length ? ' samt angehängten Bildern' : ''} werden aus diesem Auftrag entfernt. Die Banddatenbank bleibt unverändert.` })) return; const ids = actImgs(o, a).map(p => p.id); o.acts = o.acts.filter(x => x !== a); if (ids.length) { state.photos = state.photos.filter(p => !ids.includes(p.id)); await deletePhotoData(ids); } persist(); rerender(); };
-ACTIONS['act-save-band'] = d => {
+ACTIONS['act-save-band'] = async d => {
   const o = ord(d.order), a = o && o.acts.find(x => x.id === d.actid); if (!a) return; state.catalog.bands = bandsList();
   let b = bandsList().find(x => x.id === a.bandId) || bandsList().find(x => x.name.toLowerCase() === a.name.toLowerCase());
   const data = { name: a.name, contact: a.contact, phone: a.phone, members: a.members, rider: JSON.parse(JSON.stringify(a.rider)) };
   if (b) Object.assign(b, bandSan({ ...b, ...data, id: b.id })); else { b = bandSan(data); state.catalog.bands.push(b); }
-  a.bandId = b.id; persist(); toast(`„${b.name}“ in der Banddatenbank gespeichert.`);
+  a.bandId = b.id; const k = await imgsToBand(o, a); await persist(); toast(`„${b.name}“ in der Banddatenbank gespeichert${k ? ` (mit ${k} Bild${k === 1 ? '' : 'ern'})` : ''}.`);
 };
 
 // ---------- Drucke ----------
@@ -6895,22 +6967,55 @@ const riderPrintTpl = (a, title, o) => html`<h2>${title || a.name}</h2><p class=
   <table class="p-table"><thead><tr><th>Ch</th><th>Quelle</th><th>Mikro / DI</th><th>Stativ</th><th>48V</th><th>Bemerkung</th></tr></thead><tbody>${a.rider.inputs.map((i, n) => html`<tr><td>${n + 1}</td><td>${i.src}</td><td>${i.mic}</td><td>${i.stand}</td><td>${i.p48 ? '●' : ''}</td><td>${i.note}</td></tr>`)}</tbody></table>
   ${a.rider.monitors.length ? html`<table class="p-table"><thead><tr><th>Weg</th><th>Für</th><th>Art</th><th>Bemerkung</th></tr></thead><tbody>${a.rider.monitors.map((m, n) => html`<tr><td>${n + 1}</td><td>${m.who}</td><td>${m.type}</td><td>${m.note}</td></tr>`)}</tbody></table>` : ''}
   ${['backline', 'power', 'stage', 'hosp', 'notes'].filter(k => a.rider[k]).map(k => html`<p class="pre"><strong>${{ backline: 'Backline', power: 'Strom', stage: 'Bühne', hosp: 'Catering', notes: 'Hinweise' }[k]}:</strong> ${a.rider[k]}</p>`)}
-  ${o && actImgs(o, a).length ? html`<div class="p-rimgs">${actImgs(o, a).map(p => html`<figure><img data-photo="${p.id}" alt="${p.note || 'Bild'}"><figcaption>${p.note}</figcaption></figure>`)}</div>` : ''}`;
+  ${(o ? actImgs(o, a) : [...bandImgs(a), ...bandActImgs(a)]).length ? html`<div class="p-rimgs">${(o ? actImgs(o, a) : [...bandImgs(a), ...bandActImgs(a)]).map(p => html`<figure><img data-photo="${p.id}" alt="${p.note || 'Bild'}"><figcaption>${p.note}</figcaption></figure>`)}</div>` : ''}`;
 // ---------- Bilder am Act (Bühnenplan, Fotos aus dem Rider) ----------
 // Gespeichert wie Fotos des Auftrags (Kategorie „Rider“, verschlüsselt, mit dem Team abgeglichen) mit Verweis auf den Act.
 const actImgs = (o, a) => state.photos.filter(p => p.orderId === o.id && p.actId === a.id);
 const actImgsTpl = (o, a, w) => { const ps = actImgs(o, a); return ps.length ? html`<h3>Bilder (${ps.length})</h3><div class="gallery act-imgs">${ps.map(photoCard)}</div>` : ''; };
-async function addActImages(o, a, list) {
+// Bilder der Banddatenbank: Fotos ohne Auftrag, nur mit bandId (Abgleich im Team über die Band-ID)
+const bandImgs = b => state.photos.filter(p => !p.orderId && p.bandId === b.id);
+// Bilder der Acts in Aufträgen, die mit diesem Band-Eintrag verknüpft sind (ohne Duplikate der eigenen Bilder)
+const bandActImgs = b => { const acts = new Set(state.orders.flatMap(o => (o.acts || []).filter(a => a.bandId === b.id).map(a => a.id))), seen = new Set(bandImgs(b).map(p => p.note + '|' + p.size));
+  return acts.size ? state.photos.filter(p => p.orderId && acts.has(p.actId) && !seen.has(p.note + '|' + p.size) && seen.add(p.note + '|' + p.size)) : []; };
+async function addImgs(where, list, dflt) {
   requestPersistentStorage(); let n = 0;
   for (const it of list) {
-    const blob = it.file ? await compressImage(it.file) : it.blob; // Rider-Bilder sind schon verkleinertes JPEG
-    const bytes = new Uint8Array(await blob.arrayBuffer()), id = uid();
+    let bytes = it.bytes;
+    if (!bytes) { const blob = it.file ? await compressImage(it.file) : it.blob; bytes = new Uint8Array(await blob.arrayBuffer()); } // Rider-Bilder sind schon verkleinertes JPEG
+    const id = uid();
     await idbPut('photo:' + id, await seal(bytes));
-    state.photos.push({ id, orderId: o.id, actId: a.id, category: 'Rider', note: S(it.note || a.name, 300), name: S(it.name || '', 120), date: nowISO(), size: bytes.length }); n++;
+    state.photos.push({ id, orderId: '', ...where, category: 'Rider', note: S(it.note || dflt, 300), name: S(it.name || '', 120), date: nowISO(), size: bytes.length }); n++;
   }
-  if (n) o.updatedAt = nowISO();
   return n;
 }
+async function addActImages(o, a, list) { const n = await addImgs({ orderId: o.id, actId: a.id }, list, a.name); if (n) o.updatedAt = nowISO(); return n; }
+const addBandImages = (b, list) => addImgs({ bandId: b.id }, list, b.name);
+// Bilder kopieren (Act → Banddatenbank und umgekehrt); gleiche Bilder (Notiz + Größe) werden nicht doppelt angelegt
+async function copyImgs(src, have, add) {
+  const seen = new Set(have.map(p => p.note + '|' + p.size)), list = [];
+  for (const p of src) {
+    if (seen.has(p.note + '|' + p.size)) continue;
+    const v = await idbGet('photo:' + p.id); if (!v) continue;
+    try { list.push({ bytes: await unseal(v), note: p.note, name: p.name }); seen.add(p.note + '|' + p.size); } catch { /* unlesbar – überspringen */ }
+  }
+  return list.length ? add(list) : 0;
+}
+const imgsToBand = (o, a) => { const b = bandsList().find(x => x.id === a.bandId); return b ? copyImgs(actImgs(o, a), bandImgs(b), l => addBandImages(b, l)) : 0; };
+const imgsFromBand = (o, a, b) => copyImgs([...bandImgs(b), ...bandActImgs(b).filter(p => p.actId !== a.id)], actImgs(o, a), l => addActImages(o, a, l));
+CHANGES['band-imgs'] = async el => {
+  const b = bandsList().find(x => x.id === el.dataset.band), files = [...(el.files || [])].slice(0, 20); el.value = '';
+  if (!b || !files.length) return;
+  const ok = [], fails = [];
+  for (const f of files) {
+    if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)) { fails.push(`${f.name}: keine Bilddatei`); continue; }
+    if (f.size > LIMITS.photoIn) { fails.push(`${f.name}: größer als 40 MB`); continue; }
+    ok.push({ file: f, note: b.name, name: f.name });
+  }
+  let n = 0;
+  try { n = await addBandImages(b, ok); } catch (e) { fails.push(msgOf(e)); }
+  if (n) { audit('Bilder in der Banddatenbank', `${b.name}: ${n}`); await persist(); rerender(); toast(`${n} Bild${n === 1 ? '' : 'er'} bei „${b.name}“ gespeichert.`); }
+  if (fails.length) toast(fails.slice(0, 3).join(' · '), 'error');
+};
 CHANGES['act-imgs'] = async el => {
   const o = ord(el.dataset.order), a = o && o.acts.find(x => x.id === el.dataset.actid), files = [...(el.files || [])].slice(0, 20); el.value = '';
   if (!a || !files.length || !can('edit')) return;
@@ -6943,18 +7048,22 @@ ROUTES.bands = (arg = '') => {
   if (b) return html`${pageHead(b.name, b.genre || 'Act aus der Banddatenbank', html`<a class="btn" href="#/bands">← Alle Acts</a>`)}
     <section class="card"><div class="fields three">${[['name', 'Name', 'text'], ['genre', 'Genre / Art', 'text'], ['members', 'Personen', 'number'], ['contact', 'Kontakt', 'text'], ['phone', 'Telefon', 'tel'], ['email', 'E-Mail', 'email']].map(([k, l, t]) => html`<div><label>${l}<input type="${t}" value="${b[k] || ''}" data-change="band-field" data-band="${b.id}" data-k="${k}"></label></div>`)}</div>
       <label>Notizen (Gage, Besonderheiten, Erfahrungen)<textarea rows="2" data-change="band-field" data-band="${b.id}" data-k="notes">${b.notes}</textarea></label></section>
-    <section class="card"><h2>Technical Rider</h2>${riderTpl({ band: b.id }, b.rider)}<div class="row-actions mt"><label class="btn small file-btn">${icon('file')} Rider einlesen (PDF/Foto)<input type="file" accept="application/pdf,.pdf,image/*" data-change="rider-files" data-band="${b.id}"></label><button class="btn small" data-act="band-print" data-band="${b.id}">${icon('printer')} Rider drucken</button><button class="btn small danger-ghost" data-act="band-del" data-band="${b.id}">${icon('trash')} Löschen</button></div></section>`;
-  const q = (ui.bandQ || '').toLowerCase(), list = bandsList().filter(x => !q || (x.name + ' ' + x.genre).toLowerCase().includes(q));
-  const used = id2 => state.orders.filter(o => o.acts && o.acts.some(a => a.bandId === id2));
+    <section class="card"><h2>Technical Rider</h2>${riderTpl({ band: b.id }, b.rider)}<div class="row-actions mt"><label class="btn small file-btn">${icon('file')} Rider einlesen (PDF/Foto)<input type="file" accept="application/pdf,.pdf,image/*" data-change="rider-files" data-band="${b.id}"></label><button class="btn small" data-act="band-print" data-band="${b.id}">${icon('printer')} Rider drucken</button><button class="btn small danger-ghost" data-act="band-del" data-band="${b.id}">${icon('trash')} Löschen</button></div></section>
+    <section class="card"><div class="card-head"><h2>Bilder</h2><span class="badge">${bandImgs(b).length}</span></div>${bandImgs(b).length ? html`<div class="gallery act-imgs">${bandImgs(b).map(photoCard)}</div>` : html`<p class="muted small">Noch keine eigenen Bilder. Bühnenplan, Stageplot oder Fotos aus dem Rider erscheinen hier – beim Einlesen eines Riders (PDF) werden sie automatisch angeboten.</p>`}
+      ${bandActImgs(b).length ? html`<h3 class="mt">Aus Aufträgen (${bandActImgs(b).length})</h3><p class="small muted">Bilder, die bei diesem Act in Veranstaltungen angehängt sind.</p><div class="gallery act-imgs">${bandActImgs(b).map(photoCard)}</div>` : ''}
+      <div class="row-actions mt"><label class="btn small file-btn">${icon('camera')} Bilder anhängen<input type="file" accept="image/*" multiple data-change="band-imgs" data-band="${b.id}"></label></div></section>`;
+  const used = id2 => state.orders.filter(o => o.acts && o.acts.some(a => a.bandId === id2)), BS = ['name', 1];
+  SORTS.bands = SORTS.bands || { name: ['Name', sTxt(x => x.name), 1, ['A–Z', 'Z–A']], genre: ['Genre', sTxt(x => x.genre || '~'), 1, ['A–Z', 'Z–A']], ch: ['Kanäle', sNum(x => x.rider.inputs.length), -1, ['wenigste zuerst', 'meiste zuerst']], used: ['Einsätze', sNum(x => used(x.id).length), -1, ['wenigste zuerst', 'meiste zuerst']] };
+  const q = (ui.bandQ || '').toLowerCase(), list = sortList('bands', bandsList().filter(x => !q || (x.name + ' ' + x.genre).toLowerCase().includes(q)), BS);
   return html`${pageHead('Bands & Acts', 'Ihre Banddatenbank mit Kontakten und Technical Rider – einmal anlegen, in jedem Auftrag wiederverwenden.', html`<div class="actions"><label class="btn file-btn">${icon('file')} Rider einlesen<input type="file" accept="application/pdf,.pdf,image/*" multiple data-change="rider-files" data-newband="1"></label><button class="btn primary" data-act="band-new">${icon('plus')} Act</button></div>`)}
-    <section class="card"><input type="search" id="bq" placeholder="Suchen …" value="${ui.bandQ || ''}" data-input="band-q" aria-label="Acts durchsuchen">
-    ${list.length ? html`<div class="list mt">${list.map(x => { const u = used(x.id); return html`<a class="item" href="#/bands/${x.id}"><div class="item-main"><strong>${x.name}</strong><span class="small muted">${[x.genre, x.members ? x.members + ' Personen' : '', x.rider.inputs.length + ' Kanäle', x.contact].filter(Boolean).join(' · ')}</span></div><div class="item-meta small muted">${u.length ? `${u.length} Einsatz/Einsätze` : ''}</div></a>`; })}</div>`
+    <section class="card"><div class="toolbar"><input type="search" id="bq" class="search" placeholder="Suchen …" value="${ui.bandQ || ''}" data-input="band-q" aria-label="Acts durchsuchen">${sortSel('bands', BS)}</div>
+    ${list.length ? html`<div class="list mt">${list.map(x => { const u = used(x.id); return html`<a class="item" href="#/bands/${x.id}"><div class="item-main"><strong>${x.name}</strong><span class="small muted">${[x.genre, x.members ? x.members + ' Personen' : '', x.rider.inputs.length + ' Kanäle', (bandImgs(x).length + bandActImgs(x).length) ? (bandImgs(x).length + bandActImgs(x).length) + ' Bilder' : '', x.contact].filter(Boolean).join(' · ')}</span></div><div class="item-meta small muted">${u.length ? `${u.length} Einsatz/Einsätze` : ''}</div></a>`; })}</div>`
       : empty(bandsList().length ? 'Nichts gefunden.' : 'Noch keine Acts gespeichert.', bandsList().length ? '' : 'Legen Sie Bands, DJs und Künstler mit ihrem Rider an – oder speichern Sie einen Act aus einem Auftrag („In Banddatenbank speichern“).')}</section>`;
 };
 INPUTS['band-q'] = el => { ui.bandQ = el.value; const pos = el.selectionStart; rerender(); const n = $('#bq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
 CHANGES['band-field'] = el => { const b = bandsList().find(x => x.id === el.dataset.band); if (!b) return; b[el.dataset.k] = el.value; Object.assign(b, bandSan(b)); persist(); if (el.dataset.k === 'name') rerender(); };
 ACTIONS['band-new'] = async () => { const r = await modal({ title: 'Neuer Act', body: html`<label for="bn-n">Name *</label><input id="bn-n" name="name" required maxlength="120" placeholder="z. B. Coverband Nightlife"><label for="bn-g">Genre / Art</label><input id="bn-g" name="genre" maxlength="100" placeholder="Coverband, DJ, Jazz-Trio, Redner …">` }); if (!r) return; const b = bandSan(r); state.catalog.bands = [...bandsList(), b]; persist(); go('#/bands/' + b.id); };
-ACTIONS['band-del'] = async d => { const b = bandsList().find(x => x.id === d.band); if (!b || !await confirmDlg({ title: `„${b.name}“ löschen?`, message: 'Der Act wird aus der Banddatenbank gelöscht. In bestehenden Aufträgen bleibt seine Kanalliste erhalten.' })) return; state.catalog.bands = bandsList().filter(x => x !== b); persist(); go('#/bands'); };
+ACTIONS['band-del'] = async d => { const b = bandsList().find(x => x.id === d.band); if (!b || !await confirmDlg({ title: `„${b.name}“ löschen?`, message: 'Der Act wird aus der Banddatenbank gelöscht. In bestehenden Aufträgen bleibt seine Kanalliste erhalten.' })) return; const ids = bandImgs(b).map(p => p.id); state.catalog.bands = bandsList().filter(x => x !== b); if (ids.length) state.photos = state.photos.filter(p => !ids.includes(p.id)); if (await persist() && ids.length) await deletePhotoData(ids); go('#/bands'); };
 ACTIONS['band-print'] = d => { const b = bandsList().find(x => x.id === d.band); if (!b) return; printDoc(html`<div class="p-doc"><h1>Technical Rider ${b.name}</h1><p>${[b.genre, b.members ? b.members + ' Personen' : '', b.contact, b.phone, b.email].filter(Boolean).join(' · ')}</p>${riderPrintTpl({ ...b, check: '', start: '', end: '', contact: '' }, 'Kanalliste & Monitore')}</div>`); };
 
 // ---- 26_rig.js ----
@@ -7769,9 +7878,9 @@ async function reviewRiders(ctx, items) {
       ${band ? html`<option value="b:${band.id}" selected>${band.name}</option>` : html`<option value="new" ${tgt === 'new' ? 'selected' : ''}>Neuer Act</option>${targets.map(t => html`<option value="${(o ? 'a:' : 'b:') + t.id}" ${tgt === (o ? 'a:' : 'b:') + t.id ? 'selected' : ''}>${t.name}${t.date ? ' (' + fmtD(t.date) + ')' : ''}</option>`)}<option value="skip">Nicht übernehmen</option>`}</select></div>
       <div><label for="ri-n${i}">Name (bei neuem Act)</label><input id="ri-n${i}" name="n_${i}" value="${r.name}" maxlength="120"></div></div>
     <div class="ri-checks">${[['in', `Kanalliste (${r.inputs.length})`, r.inputs.length], ['mon', `Monitorwege (${r.monitors.length})`, r.monitors.length], ['txt', 'Bühne, Strom, Backline, Catering, Hinweise', ['stage', 'power', 'backline', 'hosp', 'notes'].some(k => r[k])], ['ct', 'Kontakt', r.contact || r.phone || r.email]].map(([k, l, on]) => html`<label class="check"><input type="checkbox" name="${k}_${i}" ${on ? 'checked' : 'disabled'}> ${l}</label>`)}
-      ${o && r.images.length ? html`<label class="check"><input type="checkbox" name="img_${i}" checked> ${r.images.length === 1 ? '1 Bild' : r.images.length + ' Bilder'} aus dem Rider beim Act anhängen</label>` : ''}
+      ${r.images.length ? html`<label class="check"><input type="checkbox" name="img_${i}" checked> ${r.images.length === 1 ? '1 Bild' : r.images.length + ' Bilder'} aus dem Rider ${o ? 'beim Act' : 'in der Banddatenbank'} anhängen</label>` : ''}
       ${o ? html`<label class="check"><input type="checkbox" name="db_${i}" checked> auch in der Banddatenbank speichern</label>` : ''}</div>
-    ${o && r.images.length ? html`<div class="ri-imgs">${r.images.map(m => html`<figure><img src="${m.url}" alt="${m.kind} aus dem Rider, Seite ${m.page}"><figcaption class="small muted">${m.kind} · S. ${m.page}</figcaption></figure>`)}</div>` : ''}
+    ${r.images.length ? html`<div class="ri-imgs">${r.images.map(m => html`<figure><img src="${m.url}" alt="${m.kind} aus dem Rider, Seite ${m.page}"><figcaption class="small muted">${m.kind} · S. ${m.page}</figcaption></figure>`)}</div>` : ''}
     ${riPreview(r)}</fieldset>`; })}
     <p class="hint">Vorhandene Kanallisten und Monitorwege werden ersetzt, Texte werden ergänzt. Alles lässt sich danach wie gewohnt bearbeiten.</p>`;
   const v = await modal({ title: items.length > 1 ? `${items.length} Rider erkannt – bitte prüfen` : 'Rider erkannt – bitte prüfen', wide: true, submit: 'Übernehmen', body });
@@ -7788,11 +7897,13 @@ async function reviewRiders(ctx, items) {
       applyRider(a, it.res, opt); if (a.status === 'Rider angefragt' && a.rider.inputs.length) a.status = 'Rider erhalten';
       Object.assign(a, actSan(a)); if (v['db_' + i]) saveToBands(a); ui.actOpen = a.id;
       if (v['img_' + i]) { const k = await addActImages(o, a, it.res.images.map(m => ({ blob: m.blob, note: `${m.kind} aus dem Rider (${it.file.name}, S. ${m.page})`, name: it.file.name }))); if (k) audit('Rider-Bilder angehängt', `${o.number} · ${a.name}: ${k}`); }
+      if (v['db_' + i]) await imgsToBand(o, a);
     } else {
       state.catalog.bands = bandsList();
       let b = t.startsWith('b:') && bandsList().find(x => x.id === t.slice(2));
       if (!b) { b = bandSan({ name }); state.catalog.bands.push(b); }
       applyRider(b, it.res, opt); Object.assign(b, bandSan(b)); ctx.last = b.id;
+      if (v['img_' + i]) { const k = await addBandImages(b, it.res.images.map(m => ({ blob: m.blob, note: `${m.kind} aus dem Rider (${it.file.name}, S. ${m.page})`, name: it.file.name }))); if (k) audit('Rider-Bilder in der Banddatenbank', `${b.name}: ${k}`); }
     }
     n++;
   }

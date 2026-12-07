@@ -1,5 +1,5 @@
 // StagePilot Service Worker – Offline-Betrieb. Speichert nur die App-Dateien, keine Nutzerdaten.
-const CACHE = 'stagepilot-1.0.26';
+const CACHE = 'stagepilot-1.0.27';
 const OCR_CACHE = 'stagepilot-ocr-1'; // Texterkennung: wird beim ersten Einlesen gespeichert und bleibt über Updates erhalten
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
