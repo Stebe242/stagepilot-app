@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-olCdtPGejfqVegTdDeXenbanGbLNYllWQ7L4R8pmyYU='; style-src 'sha256-fthRMd+0xIuUKa5s5LWO69fJGnb0LLvkjWf0TpR2Z+g='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ys3fqX3TPb9lkD4vvh93RK/gJS5E+0Vc657LXPfo8g4='; style-src 'sha256-fthRMd+0xIuUKa5s5LWO69fJGnb0LLvkjWf0TpR2Z+g='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -827,7 +827,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.11', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.12', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6064,7 +6064,7 @@ ROUTES.gear = (arg = '') => {
       <td class="small">${g.checkDue ? html`<span class="${g.checkDue < todayISO() ? 'warn-text' : ''}">${fmtD(g.checkDue)}</span>` : '–'}</td>
       <td class="nowrap"><a class="icon-btn" href="#/gear/item/${g.id}" title="Einzelstücke & Inventarnummern" aria-label="Einzelstücke ${g.name}">${icon('box')}</a><button class="icon-btn" data-act="gear-edit" data-id="${g.id}" aria-label="${g.name} bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="gear-del" data-id="${g.id}" aria-label="${g.name} löschen">${icon('trash')}</button></td></tr>`; })}
     </tbody></table></div>` : empty(gearList().length ? 'Nichts gefunden.' : 'Noch kein Equipment angelegt.', gearList().length ? '' : 'Legen Sie Geräte einzeln an oder importieren Sie eine Liste (CSV aus Excel).', gearList().length ? '' : html`<button class="btn primary" data-act="gear-new">${icon('plus')} Erstes Gerät</button><button class="btn" data-act="gear-csv-in">CSV importieren</button>`)}
-    <p class="hint">CSV-Spalten: Name; Kategorie; Bestand; Gewicht kg; Watt; Tagesmiete; Wiederbeschaffungswert; Seriennummer; Lagerort; Prüfart; nächste Prüfung (TT.MM.JJJJ)</p>
+    <p class="hint">CSV-Spalten: Name; Kategorie; Bestand; Gewicht kg; Watt; Tagesmiete; Wiederbeschaffungswert; Seriennummer; Lagerort; Prüfart; nächste Prüfung (TT.MM.JJJJ). Eine Inventarliste mit Nummern je Stück (Excel oder CSV) übernehmen Sie im Reiter <a href="#/gear/inv">Inventar</a>.</p>
     <input type="file" id="gear-file" accept=".csv,text/csv" hidden data-change="gear-file"></section>` : ''}
   ${GEAR_VIEWS[T] ? GEAR_VIEWS[T](a1) : ''}
   ${T === 'kits' ? html`<section class="card"><div class="card-head"><h2>Sets</h2><button class="btn primary" data-act="kit-edit">${icon('plus')} Set</button></div>
@@ -6199,10 +6199,10 @@ GEAR_VIEWS.inv = () => {
   return html`<section class="card">${scanBox('inv-scan', 'Gerät nachschlagen')}</section>
   <section class="card"><div class="toolbar"><div class="actions"><input type="search" id="iq" placeholder="Suchen …" value="${ui.invQ || ''}" data-input="inv-q" aria-label="Inventar durchsuchen">
     <select data-change="inv-s" aria-label="Status"><option value="">Alle Status</option>${UNIT_STATUS.map(s => html`<option ${s === fs ? 'selected' : ''}>${s} (${cnt(s)})</option>`)}</select></div>
-    <div class="actions">${list.length ? html`<button class="btn small" data-act="inv-labels" data-ids="${list.map(x => x.u.id).join(',')}">${icon('printer')} ${list.length} Etiketten drucken</button>` : ''}</div></div>
+    <div class="actions">${!cloudOn() || isOffice() ? html`<button class="btn small" data-act="inv-import">${icon('file')} Inventarliste übernehmen</button><input type="file" id="inv-import-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-change="inv-import-file">` : ''}${list.length ? html`<button class="btn small" data-act="inv-labels" data-ids="${list.map(x => x.u.id).join(',')}">${icon('printer')} ${list.length} Etiketten drucken</button>` : ''}</div></div>
   ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Inventar-Nr.</th><th>Gerät</th><th>Seriennr.</th><th>Status</th><th>Notiz</th></tr></thead><tbody>
     ${list.slice(0, 500).map(({ g, u }) => html`<tr><td><a href="#/gear/unit/${u.id}"><strong>${u.inv}</strong></a></td><td>${g.name}</td><td class="small">${u.serial || '–'}</td><td>${unitBadge(u.status)}</td><td class="small muted">${u.note}</td></tr>`)}</tbody></table></div>${list.length > 500 ? html`<p class="hint">Die ersten 500 von ${list.length} – bitte Suche nutzen.</p>` : ''}`
-    : empty(allUnits().length ? 'Nichts gefunden.' : 'Noch keine Einzelstücke erfasst.', allUnits().length ? '' : 'Öffnen Sie ein Gerät im Bestand und tippen Sie auf „Einzelstücke“, um Inventarnummern zu vergeben und Etiketten zu drucken. So wissen Sie bei jedem Stück, wo es ist und was damit passiert ist.')}
+    : empty(allUnits().length ? 'Nichts gefunden.' : 'Noch keine Einzelstücke erfasst.', allUnits().length ? '' : 'Öffnen Sie ein Gerät im Bestand und tippen Sie auf „Einzelstücke“, um Inventarnummern zu vergeben und Etiketten zu drucken. Haben Sie schon eine Inventarliste mit Nummern (Excel oder CSV)? Dann oben auf „Inventarliste übernehmen“ – Ihre Nummern bleiben erhalten.')}
   <details class="adv mt"><summary>Nummernkreis</summary><div class="inline-form"><label for="inv-pre">Präfix</label><input id="inv-pre" maxlength="10" value="${state.catalog.invPrefix}" data-change="inv-prefix"><span class="small muted">Nächste Nummer: ${(state.catalog.invPrefix || 'SP-') + String((state.catalog.invSeq || 0) + 1).padStart(4, '0')}</span></div></details></section>`;
 };
 INPUTS['inv-q'] = el => { ui.invQ = el.value; const pos = el.selectionStart; rerender(); const n = $('#iq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
@@ -8297,6 +8297,122 @@ ACTIONS['euer-csv'] = () => {
   for (const p of invoiceIncome(String(y))) rows.push([fmtD(p.date), 'Einnahme', 'Rechnung', p.text, p.gross.toFixed(2).replace('.', ','), p.rate + ' %', p.net.toFixed(2).replace('.', ','), p.vat.toFixed(2).replace('.', ',')]);
   for (const e of led().entries.filter(x => x.date.startsWith(String(y))).sort((a, b) => a.date.localeCompare(b.date))) { const s2 = bkSplit(e.amount, BK_NOVAT.has(e.cat) ? 0 : e.vat); rows.push([fmtD(e.date), e.type === 'in' ? 'Einnahme' : 'Ausgabe', bkLabel(e.type, e.cat), [e.payee, e.text].filter(Boolean).join(' · '), e.amount.toFixed(2).replace('.', ','), e.vat + ' %', s2.net.toFixed(2).replace('.', ','), s2.vat.toFixed(2).replace('.', ',')]); }
   download(`EUER_${y}.csv`, csv(rows), 'text/csv;charset=utf-8');
+};
+
+// ---- 33_invimport.js ----
+// ===================== Alte Inventarliste übernehmen (Excel .xlsx oder CSV) =====================
+// Eine Zeile je Stück: Inventarnummer, Bezeichnung, optional Kategorie, Seriennummer, Status, Kaufdatum, Preis, Lagerort, Notiz.
+// Vorhandene Nummern bleiben erhalten; gleiche Bezeichnung = gleiches Gerät im Mietpark. Der Nummernkreis läuft danach weiter.
+
+// ---------- Excel (.xlsx) ohne Bibliothek: ZIP + XML (gleiches Verfahren wie der Lieferanten-Import im HandwerkerPilot) ----------
+async function ixInflate(bytes) { const ds = new DecompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer()); }
+async function ixUnzip(buf, want) {
+  const b = new Uint8Array(buf), v = new DataView(buf), out = {};
+  let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('Keine gültige Excel-Datei.');
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), dec = new TextDecoder();
+  for (let i = 0; i < n; i++) {
+    if (v.getUint32(p, true) !== 0x02014b50) break;
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (!want(name)) continue;
+    const ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), data = b.subarray(ds, ds + csize);
+    out[name] = dec.decode(method === 8 ? await ixInflate(data) : data);
+  }
+  return out;
+}
+async function ixXlsx(buf) {
+  const f = await ixUnzip(buf, n => n === 'xl/sharedStrings.xml' || /^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+  const sheet = Object.keys(f).filter(k => k.startsWith('xl/worksheets/')).sort((a, b) => parseInt(a.replace(/\D/g, ''), 10) - parseInt(b.replace(/\D/g, ''), 10))[0];
+  if (!sheet) throw new Error('Keine Tabelle in der Excel-Datei gefunden.');
+  const dp = new DOMParser(), ss = f['xl/sharedStrings.xml'] ? [...dp.parseFromString(f['xl/sharedStrings.xml'], 'application/xml').getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  const col = r => { let n = 0; for (const ch of r.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  return [...dp.parseFromString(f[sheet], 'application/xml').getElementsByTagName('row')].map(row => {
+    const r = []; for (const c of row.getElementsByTagName('c')) { const t = c.getAttribute('t'), vv = c.getElementsByTagName('v')[0], is = c.getElementsByTagName('is')[0];
+      r[col(c.getAttribute('r') || 'A1')] = t === 's' ? ss[Number(vv && vv.textContent)] || '' : t === 'inlineStr' ? (is ? is.textContent : '') : (vv ? vv.textContent : ''); }
+    return Array.from(r, x => x ?? '');
+  }).filter(r => r.some(x => String(x).trim()));
+}
+// Text-Kodierung alter Listen: UTF-8, sonst Windows-1252 (Excel „CSV (Trennzeichen-getrennt)“)
+function ixText(buf) { const b = new Uint8Array(buf); try { return new TextDecoder('utf-8', { fatal: true }).decode(b).replace(/^﻿/, ''); } catch { return new TextDecoder('windows-1252').decode(b); } }
+function ixCsv(text) {
+  const first = text.split('\n')[0], sep = [';', '\t', ','].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const out = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === sep) { row.push(cur); cur = ''; } else if (c === '\n') { row.push(cur.replace(/\r$/, '')); out.push(row); row = []; cur = ''; } else cur += c; }
+  if (cur || row.length) { row.push(cur.replace(/\r$/, '')); out.push(row); }
+  return out.filter(r => r.some(x => String(x).trim()));
+}
+
+// ---------- Werte erkennen ----------
+const ixStatus = v => { const s = String(v || '').toLowerCase();
+  return /defekt|kaputt/.test(s) ? 'Defekt' : /repar|werkstatt/.test(s) ? 'Reparatur' : /vermiss|verlor|fehlt|gestohlen/.test(s) ? 'Vermisst' : /ausgemust|verkauft|entsorgt|aussortiert/.test(s) ? 'Ausgemustert' : /unterwegs|vermietet|verliehen|raus/.test(s) ? 'Unterwegs' : 'Lager'; };
+const ixDate = v => { const s = String(v ?? '').trim(); if (!s) return '';
+  let m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(s); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return D(`${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`) || ''; }
+  if (/^\d{4,5}(\.\d+)?$/.test(s)) { const n = Math.floor(Number(s)); if (n > 20000 && n < 80000) return new Date(Date.UTC(1899, 11, 30) + n * 864e5).toISOString().slice(0, 10); } // Excel-Datumszahl
+  m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? D(m[0]) || '' : ''; };
+const ixNum = v => { let s = String(v ?? '').trim().replace(/[€\s]/g, ''); if (/,\d{1,4}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const n = Number(s); return Number.isFinite(n) && n >= 0 ? n : 0; };
+const IX_CAT_GUESS = [['Funk', /funk|sender|empfänger|in-?ear|iem/], ['Ton', /mikro|mic|lautspr|box|top|sub|mischpult|mixer|endstufe|amp|di-?box|monitor/], ['Licht', /scheinwerfer|moving|spot|wash|par|led|strobe|hazer|nebel|fog|dimmer|licht/], ['Video', /beamer|projektor|leinwand|led-?wand|screen|kamera|video|hdmi/],
+  ['Rigging', /traverse|truss|kette|motor|stativ|lift|schäkel|sling|rigging|clamp/], ['Strom', /verteiler|strom|cee|schuko|aggregat|generator/], ['Kabel', /kabel|xlr|dmx|multicore|adapter/], ['DJ', /dj|cdj|controller|turntable|plattenspieler/], ['Backline', /gitarre|bass|drum|schlagzeug|keyboard|piano|backline/], ['Bühne', /bühne|podest|stage|geländer|treppe/], ['Transport', /case|kiste|transport|rack/]];
+const ixCat = (v, name) => { const c = GEAR_CATS.find(x => x.toLowerCase() === String(v || '').trim().toLowerCase()); if (c) return c; const t = (String(v || '') + ' ' + name).toLowerCase(); const g = IX_CAT_GUESS.find(([, re]) => re.test(t)); return g ? g[0] : 'Sonstiges'; };
+
+// ---------- Ablauf ----------
+ACTIONS['inv-import'] = () => { const f = $('#inv-import-file'); if (f) f.click(); };
+CHANGES['inv-import-file'] = async el => {
+  const file = el.files[0]; el.value = ''; if (!file) return;
+  if (cloudOn() && !isOffice()) throw new Error('Die Inventarliste kann nur der Chef bzw. das Büro übernehmen.');
+  if (file.size > 10e6) throw new Error('Die Datei ist zu groß (max. 10 MB).');
+  const buf = await file.arrayBuffer(), isX = /\.xlsx$/i.test(file.name) || new Uint8Array(buf.slice(0, 2))[0] === 0x50;
+  if (/\.xls$/i.test(file.name)) throw new Error('Alte Excel-Dateien (.xls) bitte in Excel als .xlsx oder CSV speichern und erneut wählen.');
+  const rows = (isX ? await ixXlsx(buf) : ixCsv(ixText(buf))).slice(0, 5001).map(r => r.map(x => String(x ?? '').trim()));
+  if (rows.length < 2) throw new Error('In der Datei wurden keine Zeilen gefunden (erste Zeile = Spaltenüberschriften).');
+  const head = rows[0], low = head.map(h => h.toLowerCase()), find = re => low.findIndex(h => re.test(h));
+  const F = [['inv', 'Inventarnummer *', /inv|^nr\.?$|^nummer|lfd|ident|barcode|etikett/], ['name', 'Bezeichnung *', /bezeich|^name|gerät|artikel|beschreib|modell|typ/], ['cat', 'Kategorie', /kateg|gruppe|bereich|art$/],
+    ['serial', 'Seriennummer', /serie|s\/n|^sn$/], ['status', 'Zustand / Status', /status|zustand/], ['bought', 'Kaufdatum', /kauf.*dat|datum|angeschafft|anschaff/], ['price', 'Kaufpreis netto', /preis|wert|kosten|ek/], ['store', 'Lagerort / Case', /lager|ort|case|regal|platz/], ['note', 'Notiz', /notiz|bemerk|hinweis|kommentar/]];
+  const used = new Set(), guess = {}; for (const [k, , re] of F) { const i = low.findIndex((h, j) => !used.has(j) && re.test(h)); guess[k] = i; if (i >= 0) used.add(i); }
+  const opts = sel => html`<option value="-1">– keine –</option>${head.map((h, i) => html`<option value="${i}" ${i === sel ? 'selected' : ''}>${h || 'Spalte ' + (i + 1)}</option>`)}`;
+  const m = await modal({ title: 'Inventarliste übernehmen', submit: 'Weiter', body: html`<p class="muted small">${file.name}: ${rows.length - 1} Zeilen. Bitte prüfen, welche Spalte was enthält – eine Zeile je Stück.</p>
+    <div class="fields">${F.map(([k, l]) => html`<div><label for="ix-${k}">${l}</label><select id="ix-${k}" name="${k}">${opts(guess[k])}</select></div>`)}
+    <div class="full"><label class="check plain"><input type="checkbox" name="fill" checked> Stücke ohne Nummer bekommen eine neue Nummer</label></div></div>
+    <p class="small muted">Erste Zeile: ${rows[1].slice(0, 6).join(' · ')}</p>`,
+    validate: d => { if (Number(d.name) < 0) throw new Error('Bitte die Spalte mit der Bezeichnung auswählen.'); if (Number(d.inv) < 0 && !d.fill) throw new Error('Bitte die Spalte mit der Inventarnummer auswählen.'); return d; } });
+  if (!m) return;
+  const c = (r, k) => Number(m[k]) >= 0 ? (r[Number(m[k])] || '') : '';
+  // Zeilen auswerten
+  const seen = new Set(), dup = [], items = [];
+  for (const r of rows.slice(1)) {
+    const name = S(c(r, 'name'), 200).trim(); if (!name) continue;
+    const inv = S(c(r, 'inv'), 40).trim().replace(/\.0$/, '');
+    if (inv) { const k = inv.toLowerCase(); if (seen.has(k)) { dup.push(inv); continue; } seen.add(k); }
+    items.push({ inv, name, cat: c(r, 'cat'), serial: c(r, 'serial'), status: ixStatus(c(r, 'status')), bought: ixDate(c(r, 'bought')), price: ixNum(c(r, 'price')), store: c(r, 'store'), note: c(r, 'note') });
+  }
+  if (!items.length) throw new Error('Keine Stücke erkannt – ist die Spalte „Bezeichnung“ richtig zugeordnet?');
+  // Nummernkreis: häufigstes Präfix der alten Nummern (z. B. „HZ-“ aus „HZ-0123“) übernehmen, wenn es noch keine eigenen Stücke gibt
+  const cat = state.catalog, hadUnits = allUnits().length > 0, pre = {};
+  for (const x of items) { const mm = /^(.*?)(\d+)$/.exec(x.inv); if (mm) { const p = pre[mm[1]] || (pre[mm[1]] = { n: 0, max: 0, w: mm[2].length }); p.n++; p.max = Math.max(p.max, +mm[2]); } }
+  const top = Object.entries(pre).sort((a, b) => b[1].n - a[1].n)[0];
+  const newPrefix = top && !hadUnits && top[1].n >= items.filter(x => x.inv).length * 0.6 && /^[\w.\-/]{0,10}$/.test(top[0]) ? top[0] : null;
+  const exist = items.filter(x => x.inv && findUnit(x.inv)).length, noNr = items.filter(x => !x.inv).length, gNames = new Set(items.map(x => x.name.toLowerCase()));
+  const gNew = [...gNames].filter(n => !gearList().some(g => g.name.toLowerCase() === n)).length;
+  const after = newPrefix !== null ? newPrefix + String(top[1].max + 1).padStart(Math.max(4, top[1].w), '0') : null;
+  if (!await confirmDlg({ title: `${items.length} Stücke übernehmen?`, confirm: 'Übernehmen', danger: false, message: `• ${items.length} Stücke in ${gNames.size} Geräten (${gNew} neu im Mietpark)\n• ${items.length - exist - noNr} mit Ihrer bisherigen Inventarnummer${exist ? `\n• ${exist} Nummern gibt es schon – diese Stücke werden aktualisiert` : ''}${noNr ? `\n• ${noNr} ohne Nummer${m.fill ? ' – bekommen eine neue' : ' – werden übersprungen'}` : ''}${dup.length ? `\n• ${dup.length} doppelte Nummern in der Liste werden übersprungen (z. B. ${dup.slice(0, 3).join(', ')})` : ''}${after ? `\n\nNeue Stücke bekommen danach fortlaufend ${after}, ${newPrefix}… ` : ''}` })) return;
+  if (newPrefix !== null) { cat.invPrefix = newPrefix; cat.invSeq = top[1].max; }
+  cat.gear = cat.gear || []; let add = 0, upd = 0; const touched = new Set();
+  for (const x of items) {
+    if (!x.inv && !m.fill) continue;
+    let g = cat.gear.find(y => y.name.toLowerCase() === x.name.toLowerCase());
+    if (!g) { g = gearSan({ name: x.name, cat: ixCat(x.cat, x.name), qty: 0, store: x.store }); g.units = []; cat.gear.push(g); }
+    g.units = g.units || []; touched.add(g);
+    const hit = x.inv ? findUnit(x.inv) : null, data = { serial: x.serial, status: x.status, bought: x.bought, price: x.price, note: x.note };
+    if (hit && hit.u.inv.toLowerCase() === x.inv.toLowerCase()) { const u = hit.u; for (const [k, v] of Object.entries(data)) if (v) u[k] = v; Object.assign(u, unitSan(u)); unitLog(u, 'Aus Inventarliste aktualisiert'); if (hit.g !== g) { hit.g.units = hit.g.units.filter(z => z !== u); g.units.push(u); touched.add(hit.g); } upd++; }
+    else { const u = unitSan({ ...data, inv: x.inv || nextInv() }); unitLog(u, 'Aus Inventarliste übernommen'); g.units.push(u); add++; }
+  }
+  // Nummernkreis hinter die höchste übernommene Nummer des aktuellen Präfixes setzen (keine doppelten Nummern)
+  const esc = (cat.invPrefix || 'SP-').replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&'), re = new RegExp('^' + esc + '(\\d+)$', 'i');
+  for (const { u } of allUnits()) { const mm = re.exec(u.inv); if (mm) cat.invSeq = Math.max(cat.invSeq || 0, +mm[1]); }
+  touched.forEach(syncGearQty);
+  audit('Inventarliste übernommen', `${add} neu, ${upd} aktualisiert`); persist(); go('#/gear/inv'); rerender();
+  toast([add && `${add} Stücke übernommen`, upd && `${upd} Stücke aktualisiert`].filter(Boolean).join(', ') + '.');
 };
 
 // ---- 99_boot.js ----
