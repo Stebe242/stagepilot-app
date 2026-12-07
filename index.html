@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-XbUaR69iIcru3fPn5CVkG6Ryl1QctXNULv1ek9e0EFM='; style-src 'sha256-OngqomgeZNmC04JkCxU4Ko6kYpZlSq14lWDQX92uMWQ='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-eXyGpthS74+cE0r0nhilXGnuI+37jmTLCbi2H+qA09s='; style-src 'sha256-OngqomgeZNmC04JkCxU4Ko6kYpZlSq14lWDQX92uMWQ='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -901,7 +901,7 @@ input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.41', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.42', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1218,6 +1218,7 @@ async function requestPersistentStorage() { try { if (navigator.storage && navig
 if (navigator.standalone === true) document.documentElement.classList.add('ios-app');
 // ===================== Icons =====================
 const ICONS = {
+  bell: 'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0',
   home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
   clipboard: 'M9 3h6v3H9zM8 4.5H5V21h14V4.5h-3M8 11h8M8 15h6',
   pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
@@ -1870,7 +1871,7 @@ ROUTES.backup = () => {
 ROUTES.settings = () => {
   const s = state.settings;
   return html`${pageHead('Einstellungen', 'Betriebsdaten, Sicherheit und Speicher.')}
-  ${cloudCard()}${onlineSettingsCard()}${tradesCard()}${featuresCard()}${themeCard()}${installCard()}
+  ${cloudCard()}${onlineSettingsCard()}${tradesCard()}${featuresCard()}${typeof pushCard === 'function' ? pushCard() : ''}${themeCard()}${installCard()}
   <div class="grid2">
   <section class="card"><h2>Betriebsdaten</h2><p class="muted small">Erscheinen im Kopf von Ausdrucken und Auftragsberichten.</p>
     <div class="logo-box">${s.logo ? html`<img class="logo-prev" src="${s.logo}" alt="Ihr Firmenlogo">` : html`<div class="logo-prev empty">Kein Logo</div>`}<div><strong>Firmenlogo</strong><p class="muted small">Erscheint auf Angeboten, Rechnungen, Berichten und allen Ausdrucken${s.logoInApp ? ' sowie oben in der App' : ''}. PNG oder JPG, am besten mit transparentem oder weißem Hintergrund.</p>
@@ -3985,7 +3986,7 @@ async function cloudSync(opt = {}) {
     await syncPhotoBlobs();
     cloud.lastOk = nowISO(); cloud.rejected = p.rejected;
     await cloudPersist();
-    setCloud('ok'); onlineTick();
+    setCloud('ok'); onlineTick(); if (typeof pushTick === 'function') pushTick();
     if (res.conflicts) toast(`${res.conflicts} Datensatz/Datensätze wurde(n) gleichzeitig auf mehreren Geräten geändert und zusammengeführt. Bitte kurz prüfen.`, 'info');
     if (p.rejected && opt.manual) toast(`${p.rejected} Änderung(en) durften nicht übertragen werden (fehlende Berechtigung) und bleiben nur auf diesem Gerät.`, 'info');
     if ((res.changed || info.roleChanged || info.membersChanged || info.assignChanged) && !dlg.open && !document.body.classList.contains('printing')) rerender();
@@ -9848,6 +9849,97 @@ CHANGES['scope-pick'] = el => { const k = el.value, s = SCOPES.find(x => x[0] ==
   el.form.querySelectorAll('#scope-tabs input[type=checkbox]').forEach(c => { const t = c.name.slice(2); c.checked = !s[3] || s[3].includes(t) || otabKids(t).some(x => s[3].includes(x)); }); };
 // Art „Vermietung (ohne Personal)“ gewählt → Umfang „Nur Vermietung“ vorschlagen (solange noch nichts gewählt ist)
 CHANGES['of-type'] = el => { const s = $('#f-scope'); if (s && !s.value && /^Vermietung/.test(el.value) && SCOPE_KEYS.includes('dryhire')) s.value = 'dryhire'; };
+
+// ---- 41_push.js ----
+// ===================== Push-Benachrichtigungen =====================
+// Gleiche Datei in StagePilot und HandwerkerPilot. Nur mit Team-Abgleich (Server). Das Gerät meldet sich mit seiner
+// Push-Adresse an; der Server schickt bei neuen Anfragen/Einteilungen eine allgemeine Meldung ohne Inhalte.
+// Für Erinnerungen kennt der Server nur die Uhrzeit (z. B. „Vortag 18 Uhr“), nicht Kunde, Ort oder Auftrag.
+const VAPID_PUB = 'BBLyEhKj0ElEyCA-mpYoAdbzWtF_nn6wNRALoDaDSSaSXLLccuSPRuErBwsIov8WuoOXurJWwQYg5N7iCjjsTdw';
+const PUSH_REM_KEY = APP.name + ':pushrem';
+const pushOk = () => typeof PWA_ON !== 'undefined' && PWA_ON && 'PushManager' in window && 'Notification' in window;
+const pushSt = { row: null, loaded: false, busy: false };
+const PUSH_PREFS = () => [
+  ['asks', APP_ID === 'stagepilot' ? 'Neue Anfragen und Einteilungen für mich' : 'Wenn ich einem Auftrag zugeteilt werde'],
+  ...(APP_ID === 'stagepilot' && isOffice() ? [['answers', 'Antworten der Mitarbeiter auf Personal-Anfragen']] : []),
+  ['remind', APP_ID === 'stagepilot' ? 'Erinnerung vor meinen Einsätzen (Vortag 18 Uhr und 2 Std. vorher)' : 'Erinnerung am Vortag (18 Uhr) vor meinen Aufträgen']];
+const b64uBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function pushReg() { return swReg || await navigator.serviceWorker.ready; }
+async function pushLoad() {
+  if (!cloudOn() || !pushOk() || Notification.permission === 'denied') { pushSt.row = null; pushSt.loaded = true; return; }
+  try { const s = await (await pushReg()).pushManager.getSubscription();
+    pushSt.row = s ? ((await api(`push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}&company_id=eq.${cloud.cid}&select=id,prefs`)) || [])[0] || null : null;
+  } catch { /* offline – Zustand später */ }
+  pushSt.loaded = true;
+}
+function pushCard() {
+  if (!cloudOn()) return '';
+  if (!pushSt.loaded) { pushSt.loaded = true; pushLoad().then(() => { if (location.hash.startsWith('#/settings')) keepPlace('#push-card', rerender); }); }
+  const ios = typeof isIOS === 'function' && isIOS(), inst = typeof isStandalone === 'function' && isStandalone(), denied = pushOk() && Notification.permission === 'denied';
+  const p = (pushSt.row && pushSt.row.prefs) || {};
+  return html`<section class="card" id="push-card"><div class="card-head"><h2>${icon('bell')} Benachrichtigungen</h2>${pushSt.row ? html`<span class="badge ok">auf diesem Gerät an</span>` : ''}</div>
+    ${!pushOk() ? html`<p class="muted small">${ios && !inst ? 'Auf iPhone und iPad gibt es Mitteilungen nur, wenn die App auf dem Home-Bildschirm installiert ist: in Safari „Teilen“ → „Zum Home-Bildschirm“, dann die App von dort öffnen (ab iOS 16.4).' : 'Dieser Browser unterstützt keine Mitteilungen.'}</p>`
+    : denied ? html`<p class="warn-text small">Mitteilungen sind für diese App blockiert. Bitte in den Einstellungen des Geräts bzw. Browsers erlauben und die Seite neu laden.</p>`
+    : pushSt.row ? html`<div class="radio-group">${PUSH_PREFS().map(([k, l]) => html`<label class="check plain"><input type="checkbox" data-change="push-pref" data-k="${k}" ${p[k] !== false ? 'checked' : ''}><span>${l}</span></label>`)}</div>
+      <div class="row-actions mt"><button class="btn small" data-act="push-test">Testmeldung</button><button class="btn small ghost" data-act="push-off">Auf diesem Gerät ausschalten</button></div>`
+    : html`<p class="small">${APP_ID === 'stagepilot' ? 'Sofort Bescheid bekommen, wenn Sie für einen Einsatz angefragt oder eingeteilt werden – und eine Erinnerung vor dem Einsatz.' : 'Sofort Bescheid bekommen, wenn Sie einem Auftrag zugeteilt werden – und eine Erinnerung am Vortag.'}</p>
+      <button class="btn primary" data-act="push-on" ${pushSt.busy ? 'disabled' : ''}>${icon('bell')} Auf diesem Gerät einschalten</button>`}
+    <p class="hint">Datenschutz: Die Meldungen enthalten keine Kunden, Orte oder Auftragsinhalte. Zugestellt werden sie über den Mitteilungsdienst von Apple bzw. Google; für Erinnerungen speichert der Server nur die Uhrzeit.</p></section>`;
+}
+ACTIONS['push-on'] = async () => {
+  if (!cloudOn()) throw new Error('Benachrichtigungen gibt es nur mit Team-Abgleich.');
+  if (!pushOk()) throw new Error('Dieser Browser unterstützt keine Mitteilungen.');
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error('Mitteilungen wurden nicht erlaubt. Sie können das in den Einstellungen des Geräts bzw. Browsers ändern.');
+  pushSt.busy = true;
+  try {
+    const reg = await pushReg(); let s = await reg.pushManager.getSubscription();
+    if (s && s.options && s.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))) !== btoa(String.fromCharCode(...b64uBytes(VAPID_PUB)))) { await s.unsubscribe(); s = null; }
+    if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(VAPID_PUB) });
+    const j = s.toJSON();
+    await rpc('push_register', { p_company: cloud.cid, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_prefs: {} });
+    await pushLoad(); localStorage.removeItem(PUSH_REM_KEY); pushTick();
+  } finally { pushSt.busy = false; }
+  keepPlace('#push-card', rerender); toast('Benachrichtigungen sind auf diesem Gerät eingeschaltet.');
+};
+ACTIONS['push-off'] = async () => {
+  try { const s = await (await pushReg()).pushManager.getSubscription(); if (s) { await api(`push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: 'DELETE' }); await s.unsubscribe(); } } catch (e) { if (pushSt.row) throw e; }
+  pushSt.row = null; keepPlace('#push-card', rerender); toast('Benachrichtigungen auf diesem Gerät ausgeschaltet.');
+};
+CHANGES['push-pref'] = async el => {
+  if (!pushSt.row) return; const prefs = { ...(pushSt.row.prefs || {}), [el.dataset.k]: el.checked };
+  await api(`push_subs?id=eq.${pushSt.row.id}`, { method: 'PATCH', body: { prefs } }); pushSt.row.prefs = prefs;
+  if (el.dataset.k === 'remind') { localStorage.removeItem(PUSH_REM_KEY); pushTick(); }
+};
+ACTIONS['push-test'] = async () => { await rpc('push_test', { p_company: cloud.cid }); toast('Testmeldung verschickt – sie sollte in wenigen Sekunden erscheinen.'); };
+
+// ---------- Erinnerungen: nur Zeitpunkte zum Server ----------
+function pushRemList() {
+  const out = new Map(), now = Date.now(), max = now + 110 * 864e5;
+  const add = (ms, kind) => { if (ms > now + 60000 && ms < max) out.set(kind + ms, { at: new Date(ms).toISOString(), kind }); };
+  const slot = (date, time) => { if (!D(date)) return; const d = new Date(date + 'T18:00:00'); d.setDate(d.getDate() - 1); add(d.getTime(), 'remind_day');
+    if (time && /^\d\d:\d\d$/.test(time)) add(new Date(date + 'T' + time + ':00').getTime() - 2 * 36e5, 'remind_soon'); };
+  const live = o => o && o.status !== 'Erledigt' && o.status !== 'Angebot';
+  if (APP_ID === 'stagepilot') {
+    if (typeof myAsks === 'function') for (const a of myAsks()) { const v = myAvail(a); if (!v || a.done) continue; for (const s of a.slots) if (v.answers[s.id] === 'ja') slot(s.date, s.start); }
+    if (isOffice()) for (const o of state.orders) if (live(o) && o.start) slot(typeof evDay === 'function' ? evDay(o, 'getIn') : o.start, o.event && o.event.getIn);
+  } else for (const o of state.orders) if (live(o) && o.start) slot(o.start, '');
+  return [...out.values()].sort((a, b) => a.at.localeCompare(b.at)).slice(0, 250);
+}
+let pushRemBusy = false;
+async function pushTick() {
+  if (!cloudOn() || pushRemBusy || !state) return; pushRemBusy = true;
+  try {
+    const list = pushRemList(), sig = cloud.cid + ':' + JSON.stringify(list); if (localStorage.getItem(PUSH_REM_KEY) === sig) return;
+    const subs = await api(`push_subs?company_id=eq.${cloud.cid}&select=prefs`) || [];
+    const want = subs.some(s => !s.prefs || s.prefs.remind !== false) ? list : [];
+    await api(`push_reminders?company_id=eq.${cloud.cid}&sent=is.false`, { method: 'DELETE' });
+    if (want.length) await api('push_reminders', { method: 'POST', body: want.map(r => ({ company_id: cloud.cid, at: r.at, kind: r.kind })) });
+    localStorage.setItem(PUSH_REM_KEY, subs.length ? sig : '');
+  } catch { /* nächster Abgleich versucht es erneut */ } finally { pushRemBusy = false; }
+}
+// Tippen auf eine Meldung: der Service Worker schickt das Ziel (z. B. #/asks)
+if (typeof navigator !== 'undefined' && navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const g = e.data && e.data.go; if (typeof g === 'string' && /^#\/[\w/-]*$/.test(g) && state) location.hash = g; });
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
