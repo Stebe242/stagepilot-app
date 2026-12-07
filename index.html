@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4AT3hq21iQkYwblys9dpQdlUCGh83xER34cYKrmkb9o='; style-src 'sha256-fpLmcZ36Ksa4B21R4G9o7PYxQZwDfDQt9qJboqodrkA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-JxgR/oAxHdPYsXVsHBbIPYpImCXYgP+Ac3weir3vfdg='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -848,6 +848,14 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 .unit-conds{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
 .unit-conds label{display:inline-flex;align-items:center;gap:6px;margin:0}
 .unit-conds select{width:auto;padding:4px 8px;font-size:13px}
+
+/* Adressvorschläge (39_geo.js) */
+.geo-wrap{position:relative}
+.geo-sug{position:absolute;left:0;right:0;top:100%;z-index:50;margin-top:4px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-height:280px;overflow:auto;padding:4px}
+.geo-sug p{margin:6px 10px}
+.geo-opt{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer}
+.geo-opt:hover,.geo-opt:focus{background:var(--panel2);outline:none}
+.inline-input{display:flex;gap:6px;align-items:center}.inline-input input{flex:1;min-width:0}
 </style>
 </head>
 <body class="gated">
@@ -871,7 +879,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.31', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.32', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1270,7 +1278,7 @@ function modal({ title, body, submit = 'Speichern', cancel = 'Abbrechen', danger
     });
     dlg.querySelectorAll('[data-dlg-cancel]').forEach(b => b.addEventListener('click', () => closeDlg(null)));
     dlg.showModal();
-    const first = form.querySelector('.dlg-body input:not([type=hidden]):not([type=checkbox]),.dlg-body select,.dlg-body textarea') || form.querySelector('button[type=submit]') || form.querySelector('button');
+    const first = form.querySelector('.dlg-body input:not([type=hidden]):not([type=checkbox]):not([readonly]),.dlg-body select,.dlg-body textarea') || form.querySelector('button[type=submit]') || form.querySelector('button');
     if (first && !TOUCH()) first.focus(); else if (first) form.querySelector('.dlg-body').scrollTop = 0;
   });
 }
@@ -1862,6 +1870,7 @@ ROUTES.info = () => {
     <li>Keine Fremdbibliotheken – keine Abhängigkeiten von Drittanbietern (SBOM: nur Eigenentwicklung)</li></ul></section></div>
   <div class="grid2">
   <section class="card"><h2>Datenschutz</h2>${syncOn() ? html`<p>Dieses Gerät ist mit dem Betrieb <strong>${cloud.cname}</strong> verbunden, der Team-Abgleich ist eingeschaltet. Daten und Fotos werden auf dem Gerät verschlüsselt und nur als Chiffrat an den Server (Supabase, Rechenzentrum in der EU/Irland) übertragen. Der Server kennt E-Mail-Adressen der Konten, Rollen, Zeitstempel und Datensatzgrößen – aber keine Inhalte.</p>` : cloudOn() ? html`<p>Dieses Gerät ist mit dem Konto <strong>${cloud.email}</strong> (Betrieb ${cloud.cname}) verbunden. Der Server (EU/Irland) kennt nur E-Mail-Adresse, Betriebsnamen und Anmeldezeitpunkte. <strong>Ihre Betriebsdaten werden nicht übertragen</strong>, solange der Team-Abgleich aus ist. Keine Cookies, kein Tracking.</p>` : html`<p>Dieses Gerät ist mit keinem Konto verbunden. Alle Daten liegen ausschließlich lokal in diesem Browser. Keine Cookies, kein Tracking.</p>`}<p>Online-Links (Angebot annehmen, Kundenportal, Anfrageformular u. a.): Inhalt und Einsendungen werden mit einem eigenen Schlüssel verschlüsselt, der nur im Link hinter dem # steht. Der Server speichert nur Chiffrate; Fotos und Dateien werden spätestens 30 Tage nach Ablauf eines Links gelöscht. Weisen Sie in Ihrer Datenschutzerklärung darauf hin und hinterlegen Sie deren Adresse unter Einstellungen → Anfrageformular.</p><p class="muted">Sie als Betrieb sind für die gespeicherten Kundendaten Verantwortlicher im Sinne der DSGVO. Unterstützende Funktionen: Datenauskunft je Kunde (Art. 15), Löschen je Kunde (Art. 17), Export (Art. 20).</p></section>
+  ${featOn('geo') ? html`<section class="card"><h2>Adressvorschläge & Entfernung</h2><p>Wenn Sie im Auftrag einen Ort eintippen, geht nur dieser Adresstext an <strong>photon.komoot.io</strong> (komoot GmbH, Deutschland), um Vorschläge aus OpenStreetMap zu holen. Für die Kilometer gehen die Koordinaten von Betriebs- und Zieladresse an <strong>routing.openstreetmap.de</strong> (FOSSGIS e.V., Deutschland). Namen, Kunden oder andere Daten werden nicht gesendet. Abschaltbar unter Einstellungen → Funktionen.</p></section>` : ''}
   <section class="card"><h2>Bekannte Einschränkungen</h2><ul><li>Team-Betrieb: Werden Daten gleichzeitig offline auf mehreren Geräten geändert, werden Listen zusammengeführt, bei einzelnen Feldern gilt die zuletzt übertragene Änderung.</li><li>Team-Betrieb: Entfernte Teammitglieder behalten Daten, die bereits auf ihren Geräten gespeichert waren; der Betriebsschlüssel wird in dieser Version nicht gewechselt.</li><li>Ein vergessenes Passwort setzt der Chef mit seinem Wiederherstellungsschlüssel zurück, Büro und Mitarbeiter mit einem Link vom Chef. Den Wiederherstellungsschlüssel unbedingt aufbewahren.</li><li>Bei Nutzung als lokal geöffnete Datei sind keine automatischen Updates möglich – neue Versionen müssen manuell geöffnet werden.</li><li>Wird der Browser-Speicher gelöscht („Browserdaten löschen“), sind die Daten ohne Backup verloren.</li><li>Keine Buchhaltung: Rechnungen und DATEV-Export ersetzen keine Finanzbuchhaltung; die Aufbewahrung nach GoBD (z. B. durch Ihren Steuerberater) bleibt Ihre Aufgabe.</li><li>Die Zeiterfassung ist eine Arbeitshilfe; Preise im Katalog sind Beispielwerte.</li></ul></section></div>
   ${APP.stage ? html`<div class="alert warn"><p><strong>${APP.stage}:</strong> Diese Version dient der Erprobung und ist noch nicht für den Produktivbetrieb freigegeben. Sie erfüllt noch nicht alle Anforderungen der EU-Verordnung über Cyberresilienz (CRA).</p></div>` : ''}`;
 };
@@ -1966,8 +1975,8 @@ async function orderForm(o, preset = {}) {
     <div><label for="f-end">Geplantes Ende</label><input id="f-end" name="end" type="date" value="${base.end}"></div>
     <div><label for="f-status">Status</label><select id="f-status" name="status">${STATUS.map(t => html`<option ${t === base.status ? 'selected' : ''}>${t}</option>`)}</select></div>
     <div><label for="f-value">Auftragswert netto (€)</label><input id="f-value" name="value" type="number" min="0" step="0.01" value="${base.value || ''}" inputmode="decimal"></div>
-    <div class="full"><label for="f-addr">Veranstaltungsort</label><input id="f-addr" name="address" maxlength="300" value="${base.address}" placeholder="Straße, PLZ, Ort"></div>
-    <div><label for="f-km">Entfernung (km, einfache Strecke)</label><input id="f-km" name="km" type="number" min="0" max="20000" step="0.1" inputmode="decimal" value="${base.km || ''}" placeholder="z. B. 45"></div>
+    <div class="full"><label for="f-addr">Veranstaltungsort</label><div class="geo-wrap"><input id="f-addr" name="address" maxlength="300" value="${base.address}" placeholder="${featOn('geo') ? 'Tippen, z. B. „Königspfad Neuss“ – Vorschläge erscheinen' : 'Straße, PLZ, Ort'}" autocomplete="off" data-input="geo-q" data-km="#f-km"></div></div>
+    <div><label for="f-km">Entfernung (km, einfache Strecke)</label><div class="inline-input"><input id="f-km" name="km" type="number" min="0" max="20000" step="0.1" inputmode="decimal" value="${base.km || ''}" placeholder="z. B. 45">${featOn('geo') ? html`<button type="button" class="btn small" data-act="geo-km" data-src="#f-addr" data-km="#f-km" title="Fahrstrecke ab Betriebsadresse berechnen">Berechnen</button>` : ''}</div><p class="small muted" id="f-km-note" aria-live="polite"></p></div>
     <div class="kvbox"><span class="muted small">Hin und zurück wird automatisch verdoppelt. Leistungen mit der Einheit „km“ übernehmen die Strecke ins Angebot.</span></div>
     <div class="full"><label for="f-desc">Leistungsumfang / Beschreibung</label><textarea id="f-desc" name="description" maxlength="${LIMITS.long}">${base.description}</textarea></div></div>`;
   const r = await modal({ title: isNew ? 'Neuer Auftrag' : `Auftrag ${o.number} bearbeiten`, body, wide: true, submit: isNew ? 'Auftrag anlegen' : 'Änderungen speichern',
@@ -2438,13 +2447,17 @@ ACTIONS['lock'] = () => lock();
 function showGate(tpl, wide) {
   document.body.classList.add('gated'); const g = $('#gate'); g.hidden = false;
   render(g, html`<div class="gate-card ${wide ? 'wide' : ''}">${tpl}</div>`);
-  const f = g.querySelector('input:not([type=checkbox])'); if (f) f.focus();
+  const f = g.querySelector('input:not([type=checkbox]):not([readonly]):not([hidden])'); if (f) f.focus();
 }
 function hideGate() { document.body.classList.remove('gated'); $('#gate').hidden = true; render('#gate', raw('')); }
+// Benutzername fürs Passwort-Ausfüllen (Safari/Schlüsselbund schlagen gespeicherte Passwörter nur mit Benutzerfeld direkt vor)
+const lockUser = () => { let em = ''; try { em = (typeof cloud !== 'undefined' && cloud && cloud.email) || ''; } catch { em = ''; }
+  return em ? html`<label for="ul-em">Konto</label><input id="ul-em" name="username" type="email" autocomplete="username" value="${em}" readonly>`
+    : html`<input name="username" type="text" autocomplete="username" value="${APP.name}" readonly hidden aria-hidden="true" tabindex="-1">`; };
 function showLock() {
   showGate(html`<h1>${icon('lock')} Gesperrt</h1><p class="muted">Ihre Daten sind verschlüsselt. Bitte ${bioOn() ? `mit ${BIO_NAME()} oder Passwort` : 'Passwort eingeben'}.</p>
   ${bioOn() ? html`<button type="button" class="btn primary big bio-btn" data-act="bio-unlock">${icon('lock')} Mit ${BIO_NAME()} entsperren</button><p class="gate-or">oder mit Passwort</p>` : ''}
-  <form data-form="unlock" class="stack"><label for="ul-pw">Passwort</label><input id="ul-pw" name="pw" type="password" autocomplete="current-password" required maxlength="200"><p class="form-error" id="ul-err" role="alert" hidden></p><button class="btn ${bioOn() ? '' : 'primary'} big" type="submit">Entsperren</button></form>
+  <form data-form="unlock" class="stack">${lockUser()}<label for="ul-pw">Passwort</label><input id="ul-pw" name="pw" type="password" autocomplete="current-password" required maxlength="200"><p class="form-error" id="ul-err" role="alert" hidden></p><button class="btn ${bioOn() ? '' : 'primary'} big" type="submit">Entsperren</button></form>
   <details class="adv"><summary>Passwort vergessen?</summary>
   <p class="hint"><strong>Im Team als Chef:</strong> Mit Ihrem Wiederherstellungsschlüssel legen Sie ein neues Passwort fest. Die Betriebsdaten werden danach neu geladen.</p><button class="btn small" data-act="pw-recover-chef">Mit Wiederherstellungsschlüssel zurücksetzen …</button>
   <p class="hint mt"><strong>Im Team als Büro oder Mitarbeiter:</strong> Bitten Sie den Chef um einen Link zum Zurücksetzen (Einstellungen → Team → „Passwort zurücksetzen“) und öffnen Sie ihn auf diesem Gerät.</p>
@@ -3966,7 +3979,7 @@ ACTIONS['cloud-chip'] = async () => {
 };
 ACTIONS['cloud-sync'] = ACTIONS['cloud-chip'];
 async function cloudRelogin() {
-  const r = await modal({ title: 'Erneut anmelden', submit: 'Anmelden', body: html`<p>Die Anmeldung beim Server ist abgelaufen. Ihre Daten sind sicher auf diesem Gerät gespeichert. Bitte Passwort eingeben, um den Abgleich fortzusetzen.</p><p class="small muted">Konto: ${cloud.email}</p><label for="rl-pw">Passwort</label><input id="rl-pw" name="pw" type="password" autocomplete="current-password" required maxlength="200">`,
+  const r = await modal({ title: 'Erneut anmelden', submit: 'Anmelden', body: html`<p>Die Anmeldung beim Server ist abgelaufen. Ihre Daten sind sicher auf diesem Gerät gespeichert. Bitte Passwort eingeben, um den Abgleich fortzusetzen.</p><label for="rl-em">Konto</label><input id="rl-em" name="username" type="email" autocomplete="username" value="${cloud.email}" readonly><label for="rl-pw" class="mt">Passwort</label><input id="rl-pw" name="pw" type="password" autocomplete="current-password" required maxlength="200">`,
     validate: async d => { const s = await cloudSecrets(d.pw, cloud.email); setSession(await authCall('token?grant_type=password', { email: cloud.email, password: s.secret })); await cloudPersist(); return true; } });
   if (r) { setCloud('pending'); await cloudSync({ full: true, manual: true, members: true }); if (cloudStatus === 'ok') toast('Angemeldet – Abgleich abgeschlossen.'); }
 }
@@ -4170,13 +4183,16 @@ async function renderTeamBox() {
   const host = $('#team-box'); if (!host || !isOffice()) return;
   try {
     await refreshMembers(); await cloudPersist();
-    const invites = isChef() ? await api(`invites?company_id=eq.${cloud.cid}&used_by=is.null&select=id,role,name_enc,created_at,expires_at&order=created_at.desc`) : [];
-    for (const i of invites) i.name = i.name_enc ? await decName(i.name_enc) : '';
+    const invites = isChef() ? await api(`invites?company_id=eq.${cloud.cid}&used_by=is.null&select=id,role,name_enc,email_enc,perms,created_at,expires_at&order=created_at.desc`) : [];
+    for (const i of invites) { i.name = i.name_enc ? await decName(i.name_enc) : ''; i.email = i.email_enc ? await decName(i.email_enc) : ''; i.perms = sanPerms(i.perms); }
+    invCache = invites;
     const ROLE_OPTS = m => html`<label class="sr-only" for="mr-${m.id}">Rolle von ${m.name}</label><select id="mr-${m.id}" data-change="member-role" data-id="${m.id}">${Object.entries(ROLES).map(([k, l]) => html`<option value="${k}" ${k === m.role ? 'selected' : ''}>${l}${k === 'chef' && m.title === 'buero' ? ' (angezeigt als Büro)' : ''}</option>`)}</select>`;
     const rh = await recoveryHint();
     render(host, html`${rh}<div class="list">${cloud.members.map(m => html`<div class="item"><div class="item-main"><strong>${m.name}${m.id === cloud.uid ? ' (Sie)' : ''}</strong><span class="small muted">${roleName(m)} · ${ROLE_INFO[m.role]}${permLine(m)}${m.active ? '' : ' · pausiert'}</span></div>
       <div class="item-meta">${isChef() && m.id !== cloud.uid ? html`${ROLE_OPTS(m)}${m.role === 'mitarbeiter' ? html`<button class="btn small ghost" data-act="member-perms" data-id="${m.id}" title="Was darf ${m.name} sehen und ändern?">${icon('lock')} Rechte</button>` : ''}<button class="btn small ghost" data-act="member-reset" data-id="${m.id}" title="Link zum Zurücksetzen des Passworts erzeugen">Passwort zurücksetzen</button><button class="btn small ghost" data-act="member-active" data-id="${m.id}">${m.active ? 'Pausieren' : 'Aktivieren'}</button><button class="icon-btn" data-act="member-del" data-id="${m.id}" aria-label="${m.name} entfernen" title="Aus dem Betrieb entfernen">${icon('trash')}</button>` : html`<span class="badge">${roleName(m)}</span>`}</div></div>`)}</div>
-      ${invites.length ? html`<h3 class="mt">Offene Einladungen</h3><div class="list">${invites.map(i => html`<div class="item"><div class="item-main"><strong>${i.name || 'Einladung'}</strong><span class="small muted">${ROLES[i.role]} · gültig bis ${fmtDT(i.expires_at)}</span></div><div class="item-meta"><button class="icon-btn" data-act="invite-del" data-id="${i.id}" aria-label="Einladung zurückziehen" title="Zurückziehen">${icon('trash')}</button></div></div>`)}</div>` : ''}`);
+      ${invites.length ? html`<h3 class="mt">Offene Einladungen</h3><p class="small muted">Noch nicht angenommen. Den Link sieht man hier aus Sicherheitsgründen nicht mehr – mit „Neuer Link“ bekommen Sie einen frischen (der alte wird ungültig).</p><div class="list">${invites.map(i => { const exp = new Date(i.expires_at) <= new Date();
+        return html`<div class="item inv-item"><div class="item-main"><strong>${i.name || 'Einladung'}</strong> ${exp ? html`<span class="badge danger">abgelaufen</span>` : html`<span class="badge warn">wartet auf Annahme</span>`}<span class="small muted">${i.email || 'keine E-Mail-Adresse hinterlegt'} · ${ROLES[i.role] || i.role}${permLine(i)}</span><span class="small muted">eingeladen am ${fmtDT(i.created_at)} · ${exp ? 'abgelaufen am' : 'gültig bis'} ${fmtDT(i.expires_at)}</span></div>
+        <div class="item-meta"><button class="btn small ghost" data-act="invite-edit" data-id="${i.id}">${icon('edit')} Bearbeiten</button><button class="btn small ghost" data-act="invite-renew" data-id="${i.id}" title="Neuen Link erzeugen und erneut senden">${icon('mail')} Neuer Link</button><button class="btn small ghost danger-text" data-act="invite-del" data-id="${i.id}">${icon('trash')} Zurückziehen</button></div></div>`; })}</div>` : ''}`);
   } catch (e) { render(host, html`<p class="small warn-text">${e.kind === 'offline' ? 'Teamliste nur mit Internetverbindung verfügbar.' : msgOf(e)}</p>`); }
 }
 const permLine = m => m.role !== 'mitarbeiter' ? '' : (() => { const on = PERMS.filter(p => m.perms && m.perms[p[0]]).map(p => p[1]); return on.length ? ' · darf: ' + on.join(', ') : ' · Grundrechte'; })();
@@ -4190,28 +4206,54 @@ ACTIONS['member-perms'] = async d => {
   if (!rows.length) throw new Error('Keine Berechtigung.');
   m.perms = perms; audit('Rechte geändert', `${m.name}: ${PERMS.filter(p => perms[p[0]]).map(p => p[1]).join(', ') || 'Grundrechte'}`); persist(); toast(`Rechte von ${m.name} gespeichert. Sie gelten beim nächsten Abgleich auf dessen Gerät.`); renderTeamBox();
 };
-ACTIONS['invite-new'] = async () => {
-  if (!syncOn() && !await syncEnable()) return;
-  const r = await modal({ title: 'Person einladen', submit: 'Einladungslink erzeugen', body: html`<div class="fields"><div class="full"><label for="in-na">Name *</label><input id="in-na" name="name" required maxlength="100" placeholder="z. B. Max Mustermann"></div>
-    <div class="full"><label for="in-em">E-Mail-Adresse <span class="muted small">(optional – dann öffnet sich Ihr Mailprogramm mit fertiger Einladung)</span></label><input id="in-em" name="email" type="email" maxlength="200" autocomplete="off" placeholder="name@beispiel.de"></div>
-    <div class="full"><span class="label">Rolle</span><div class="radio-group">${Object.entries(ROLES).map(([k, l]) => html`<label class="check plain"><input type="radio" name="role" value="${k}" ${k === 'mitarbeiter' ? 'checked' : ''}><span><strong>${l}</strong> – ${ROLE_INFO[k]}</span></label>`)}</div></div></div>`,
-    validate: async d => {
-      if (!S(d.name).trim()) throw new Error('Bitte einen Namen angeben.');
-      const secret = rand(32), key = await importAes(secret);
-      const raw = unb64(cloud.cdk);
-      const rows = await api('invites?select=id', { method: 'POST', prefer: 'return=representation', body: { company_id: cloud.cid, role: E(d.role, Object.keys(ROLES), 'mitarbeiter'), wrapped_key: await sealC(key, raw, 'hp-invite'), name_enc: await encName(d.name) } });
-      const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : CLOUD.app;
-      return { link: `${base}#/join/${rows[0].id}.${b64u(secret)}`, name: S(d.name, 100).trim(), role: d.role, email: S(d.email, 200).trim() };
-    } });
-  if (!r) return;
+let invCache = [];
+// Formular für neue und offene Einladungen: Name, E-Mail, Rolle und – für Mitarbeiter – die Rechte gleich mit
+const inviteForm = (i = {}) => html`<div class="fields"><div class="full"><label for="in-na">Name *</label><input id="in-na" name="name" required maxlength="100" value="${i.name || ''}" placeholder="z. B. Max Mustermann"></div>
+    <div class="full"><label for="in-em">E-Mail-Adresse <span class="muted small">(empfohlen – dann öffnet sich Ihr Mailprogramm mit fertiger Einladung, und Sie sehen später, an wen sie ging)</span></label><input id="in-em" name="email" type="email" maxlength="200" autocomplete="off" value="${i.email || ''}" placeholder="name@beispiel.de"></div>
+    <div class="full"><span class="label">Rolle</span><div class="radio-group">${Object.entries(ROLES).map(([k, l]) => html`<label class="check plain"><input type="radio" name="role" value="${k}" data-change="inv-role" ${k === (i.role || 'mitarbeiter') ? 'checked' : ''}><span><strong>${l}</strong> – ${ROLE_INFO[k]}</span></label>`)}</div></div>
+    <div class="full" id="in-perms" ${(i.role || 'mitarbeiter') === 'mitarbeiter' ? '' : 'hidden'}><span class="label">Rechte als Mitarbeiter <span class="muted small">(später jederzeit änderbar)</span></span><p class="small muted">Immer erlaubt: zugewiesene Aufträge ansehen, abhaken, Zeiten buchen, Fotos, Verladen und Rücknahme.</p>
+      <div class="radio-group">${PERMS.map(([k, l, t]) => html`<label class="check plain"><input type="checkbox" name="p_${k}" ${i.perms && i.perms[k] ? 'checked' : ''}><span><strong>${l}</strong> – ${t}</span></label>`)}</div></div></div>`;
+CHANGES['inv-role'] = el => { const w = $('#in-perms'); if (w) w.hidden = el.value !== 'mitarbeiter'; };
+const inviteData = d => {
+  const name = S(d.name, 100).trim(), email = S(d.email, 200).trim(); if (!name) throw new Error('Bitte einen Namen angeben.');
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Die E-Mail-Adresse sieht nicht gültig aus.');
+  const role = E(d.role, Object.keys(ROLES), 'mitarbeiter');
+  return { name, email, role, perms: role === 'mitarbeiter' ? sanPerms(Object.fromEntries(PERM_KEYS.map(k => [k, !!d['p_' + k]]))) : {} };
+};
+async function inviteCreate(x) {
+  const secret = rand(32), key = await importAes(secret), raw = unb64(cloud.cdk);
+  const rows = await api('invites?select=id', { method: 'POST', prefer: 'return=representation', body: { company_id: cloud.cid, role: x.role, wrapped_key: await sealC(key, raw, 'hp-invite'), name_enc: await encName(x.name), email_enc: x.email ? await encName(x.email) : null, perms: x.perms } });
+  const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : CLOUD.app;
+  return { ...x, link: `${base}#/join/${rows[0].id}.${b64u(secret)}` };
+}
+async function inviteShow(r, renewed) {
   renderTeamBox();
   linkMail = { to: r.email, kind: 'invite', name: r.name, link: r.link, role: ROLES[r.role] };
   if (r.email) openLinkMail();
-  await modal({ title: 'Einladungslink', submit: 'Fertig', cancel: '', wide: true, body: html`<p>Senden Sie diesen Link an <strong>${r.name}</strong> (${ROLES[r.role]}). Er ist <strong>7 Tage</strong> gültig und kann nur einmal verwendet werden.</p>
+  await modal({ title: renewed ? 'Neuer Einladungslink' : 'Einladungslink', submit: 'Fertig', cancel: '', wide: true, body: html`<p>Senden Sie diesen Link an <strong>${r.name}</strong> (${ROLES[r.role]}${r.role === 'mitarbeiter' ? ` · ${PERMS.filter(p => r.perms[p[0]]).map(p => p[1]).join(', ') || 'Grundrechte'}` : ''}). Er ist <strong>7 Tage</strong> gültig und kann nur einmal verwendet werden.${renewed ? ' Der bisherige Link funktioniert nicht mehr.' : ''}</p>
     <label for="inv-link">Einladungslink</label><textarea id="inv-link" class="mono" rows="3" readonly>${r.link}</textarea>
     <label for="lm-to" class="mt">E-Mail-Adresse</label><input id="lm-to" type="email" maxlength="200" autocomplete="off" value="${(linkMail && linkMail.to) || ''}" placeholder="name@beispiel.de">
     <div class="row-actions"><button type="button" class="btn small primary" data-act="link-mail">${icon('mail')} Mailprogramm öffnen</button><button type="button" class="btn small" data-act="inv-copy">Kopieren</button>${navigator.share ? html`<button type="button" class="btn small" data-act="inv-share">Teilen …</button>` : ''}</div>
-    <p class="hint">Der Link enthält den Schlüssel zu Ihren Betriebsdaten. Bitte nur direkt an die Person senden (z. B. per Messenger), nicht öffentlich teilen.</p>` });
+    <p class="hint">Der Link enthält den Schlüssel zu Ihren Betriebsdaten. Bitte nur direkt an die Person senden (z. B. per Messenger), nicht öffentlich teilen. Offene Einladungen sehen, ändern oder zurückziehen Sie unter Einstellungen → Team.</p>` });
+}
+ACTIONS['invite-new'] = async () => {
+  if (!syncOn() && !await syncEnable()) return;
+  const r = await modal({ title: 'Person einladen', submit: 'Einladungslink erzeugen', wide: true, body: inviteForm(), validate: async d => inviteCreate(inviteData(d)) });
+  if (r) await inviteShow(r);
+};
+ACTIONS['invite-edit'] = async d => {
+  const i = invCache.find(x => x.id === d.id); if (!i || !isChef()) return;
+  const r = await modal({ title: 'Einladung bearbeiten', submit: 'Speichern', wide: true, body: html`${inviteForm(i)}<p class="hint">Der Link bleibt derselbe. Die Rolle und Rechte gelten, sobald die Person die Einladung annimmt.</p>`, validate: async dd => {
+    const x = inviteData(dd);
+    const rows = await api(`invites?id=eq.${i.id}&select=id`, { method: 'PATCH', prefer: 'return=representation', body: { role: x.role, name_enc: await encName(x.name), email_enc: x.email ? await encName(x.email) : null, perms: x.perms } });
+    if (!rows.length) throw new Error('Die Einladung wurde schon angenommen oder gelöscht.'); return x; } });
+  if (!r) return; Object.assign(i, r); audit('Einladung geändert', r.name); toast('Einladung gespeichert.'); await renderTeamBox();
+};
+ACTIONS['invite-renew'] = async d => {
+  const i = invCache.find(x => x.id === d.id); if (!i || !isChef()) return;
+  if (!await confirmDlg({ title: `Neuen Link für ${i.name || 'diese Einladung'}?`, confirm: 'Neuen Link erzeugen', danger: false, message: 'Der bisherige Link wird ungültig. Der neue ist wieder 7 Tage gültig.' })) return;
+  const r = await inviteCreate({ name: i.name || 'Mitarbeiter', email: i.email, role: i.role, perms: i.perms || {} });
+  await api(`invites?id=eq.${i.id}`, { method: 'DELETE' }); audit('Einladung erneuert', r.name); await inviteShow(r, true);
 };
 // Einladungs- bzw. Reset-Link per E-Mail: öffnet das eigene Mailprogramm mit fertigem Text (mailto, kein Server)
 let linkMail = null;
@@ -4230,7 +4272,9 @@ ACTIONS['link-mail'] = () => {
 };
 ACTIONS['inv-copy'] = async () => { const t = $('#inv-link'); try { await navigator.clipboard.writeText(t.value); toast('Link kopiert.'); } catch { t.select(); toast('Bitte markierten Link kopieren (Strg+C).', 'info'); } };
 ACTIONS['inv-share'] = async () => { try { await navigator.share({ title: 'Einladung zu StagePilot', text: `Einladung zu ${cloud.cname} in StagePilot:`, url: $('#inv-link').value }); } catch { /* abgebrochen */ } };
-ACTIONS['invite-del'] = async d => { await api(`invites?id=eq.${d.id}`, { method: 'DELETE' }); toast('Einladung zurückgezogen.'); renderTeamBox(); };
+ACTIONS['invite-del'] = async d => { const i = invCache.find(x => x.id === d.id);
+  if (!await confirmDlg({ title: 'Einladung zurückziehen?', confirm: 'Zurückziehen', message: `${i && i.name ? i.name : 'Die Person'}${i && i.email ? ` (${i.email})` : ''} kann den Link danach nicht mehr verwenden.` })) return;
+  await api(`invites?id=eq.${d.id}`, { method: 'DELETE' }); audit('Einladung zurückgezogen', i ? i.name : ''); toast('Einladung zurückgezogen.'); renderTeamBox(); };
 CHANGES['member-role'] = async el => {
   const m = cloud.members.find(x => x.id === el.dataset.id); if (!m) return;
   try { const rows = await api(`memberships?company_id=eq.${cloud.cid}&user_id=eq.${m.id}&select=role`, { method: 'PATCH', body: { role: el.value }, prefer: 'return=representation' }); if (!rows.length) throw new Error('Keine Berechtigung.'); toast(`${m.name} ist jetzt ${ROLES[el.value]}.`); }
@@ -5760,6 +5804,7 @@ const FEATURES = [
   { k: 'checklists', label: 'Checklisten', desc: 'Checklisten je Einsatz aus Vorlagen (Aufbau, Rigging, Strom …)', routes: ['checklists'] },
   { k: 'sites', label: 'Einsatzübersicht', desc: 'Alle laufenden Einsätze auf einen Blick', routes: ['sites'] },
   { k: 'plan', label: 'Wochenplan', desc: 'Termine und Crew der Woche', routes: ['plan'] },
+  { k: 'geo', label: 'Adressvorschläge & Entfernung', desc: 'Beim Eintippen des Orts schlägt die App passende Adressen vor und berechnet die Fahrstrecke ab Ihrer Betriebsadresse. Dafür geht nur die eingetippte Adresse an OpenStreetMap-Dienste (photon.komoot.io, routing.openstreetmap.de).', simple: true },
   { k: 'exports', label: 'Export & Druck', desc: 'CSV-Exporte, Listen und Berichte', routes: ['exports'] },
   // aus HandwerkerPilot übernommen, in StagePilot nicht genutzt
   { k: 'aufmass', label: 'Aufmaß', desc: '', tabs: ['aufmass'], hidden: true },
@@ -9503,6 +9548,87 @@ ACTIONS['inv-labels'] = async d => {
     <p class="hint">Tipp: Erst ein Etikett testen. Steht es quer, Breite und Höhe tauschen.</p>`,
     validate: async () => { const u = URL.createObjectURL(blob), w = window.open(u, '_blank'); if (!w) await deliverPdf({ blob, name, title: name }, TOUCH()); setTimeout(() => URL.revokeObjectURL(u), 120000); return true; } });
   audit('Etiketten erstellt', `${list.length} × ${fmtN(r.w)}×${fmtN(r.h)} mm`);
+};
+
+// ---- 39_geo.js ----
+// ===================== Adressvorschläge und Fahrstrecke =====================
+// Gleiche Datei in HandwerkerPilot und StagePilot. Beim Tippen im Ort/Adressfeld kommen Vorschläge aus OpenStreetMap
+// (Photon von komoot), die Strecke ab der Betriebsadresse rechnet der OSRM-Server der FOSSGIS (routing.openstreetmap.de).
+// Gesendet wird nur der eingetippte Adresstext bzw. die Koordinaten – keine Namen, keine Kundendaten. Abschaltbar unter
+// Einstellungen → Funktionen („Adressvorschläge & Entfernung“).
+const GEO = { search: 'https://photon.komoot.io/api/', route: 'https://routing.openstreetmap.de/routed-car/route/v1/driving/' };
+const geoOn = () => featOn('geo') && navigator.onLine !== false;
+let geoTimer = 0, geoSeq = 0, geoHome = null;
+const geoLabel = p => { const a = p.street ? [p.street, p.housenumber].filter(Boolean).join(' ') : (p.name || ''), b = [p.postcode, p.city || (p.name !== a ? p.name : '') || p.county].filter(Boolean).join(' ');
+  return [a, b].filter(Boolean).join(', ') || p.name || ''; };
+async function geoFind(q, limit = 6) {
+  const bias = geoHome ? `&lat=${geoHome[1]}&lon=${geoHome[0]}` : '&lat=51.2&lon=10.4';
+  const r = await fetch(`${GEO.search}?q=${encodeURIComponent(S(q, 200))}&lang=de&limit=${limit}${bias}`, { referrerPolicy: 'no-referrer' });
+  if (!r.ok) throw new Error('Adresssuche gerade nicht erreichbar.');
+  const j = await r.json(), seen = new Set();
+  return arr(j && j.features).filter(f => f && f.geometry && Array.isArray(f.geometry.coordinates) && f.properties).map(f => ({ label: geoLabel(f.properties), sub: [f.properties.state, f.properties.country !== 'Deutschland' ? f.properties.country : ''].filter(Boolean).join(', '), ll: f.geometry.coordinates.slice(0, 2).map(Number) }))
+    .filter(x => x.label && x.ll.every(Number.isFinite) && !seen.has(x.label) && seen.add(x.label));
+}
+// Startpunkt: Betriebsadresse aus den Einstellungen (einmal je Sitzung nachgeschlagen)
+async function geoStart() {
+  const s = state.settings, a = [s.street, [s.zip, s.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  if (!a.trim()) throw new Error('Für die Entfernung fehlt Ihre Betriebsadresse (Einstellungen → Betrieb).');
+  if (geoHome && geoHome.q === a) return geoHome;
+  const h = (await geoFind(a, 1))[0]; if (!h) throw new Error('Ihre Betriebsadresse wurde auf der Karte nicht gefunden.');
+  geoHome = Object.assign(h.ll.slice(), { q: a }); return geoHome;
+}
+async function geoRoute(to) {
+  const from = await geoStart();
+  const r = await fetch(`${GEO.route}${from[0]},${from[1]};${to[0]},${to[1]}?overview=false`, { referrerPolicy: 'no-referrer' });
+  const j = r.ok ? await r.json() : null, rt = j && j.routes && j.routes[0];
+  if (!rt || !(rt.distance >= 0)) throw new Error('Keine Route gefunden.');
+  return { km: Math.round(rt.distance / 100) / 10, min: Math.round(rt.duration / 60) };
+}
+const geoBox = el => { let b = el.parentElement.querySelector('.geo-sug'); if (!b) { b = document.createElement('div'); b.className = 'geo-sug'; b.setAttribute('role', 'listbox'); el.after(b); } return b; };
+const geoClose = el => { const b = el && el.parentElement && el.parentElement.querySelector('.geo-sug'); if (b) b.remove(); };
+// Strecke eintragen: Ziel-Feld per data-km="#f-km", Hinweis darunter
+async function geoFill(el, ll) {
+  const kmEl = el.dataset.km && $(el.dataset.km), note = el.dataset.km && $(el.dataset.km + '-note'); if (!kmEl) return;
+  if (note) note.textContent = 'Strecke wird berechnet …';
+  try { const r = await geoRoute(ll); kmEl.value = String(r.km); kmEl.dispatchEvent(new Event('input', { bubbles: true }));
+    if (note) note.textContent = `Fahrstrecke ab Ihrer Betriebsadresse: ${fmtN(r.km, 1)} km, ca. ${r.min >= 60 ? `${Math.floor(r.min / 60)} Std. ${r.min % 60} Min.` : r.min + ' Min.'} (OpenStreetMap)`; }
+  catch (e) { if (note) note.textContent = msgOf(e); }
+}
+INPUTS['geo-q'] = el => {
+  clearTimeout(geoTimer); delete el.dataset.ll; const q = el.value.trim();
+  if (!geoOn() || q.length < 4) { geoClose(el); return; }
+  geoTimer = setTimeout(async () => { const n = ++geoSeq; let list;
+    try { list = await geoFind(q); } catch { list = null; }
+    if (n !== geoSeq || document.activeElement !== el) return;
+    const b = geoBox(el);
+    if (!list) { b.innerHTML = ''; b.append(Object.assign(document.createElement('p'), { className: 'small muted', textContent: 'Adressvorschläge gerade nicht erreichbar.' })); return; }
+    if (!list.length) { geoClose(el); return; }
+    b.replaceChildren(...list.map((x, i) => { const o = document.createElement('button'); o.type = 'button'; o.className = 'geo-opt'; o.setAttribute('role', 'option'); o.dataset.i = i;
+      o.append(Object.assign(document.createElement('strong'), { textContent: x.label }), ...(x.sub ? [Object.assign(document.createElement('span'), { className: 'small muted', textContent: ' ' + x.sub })] : []));
+      o.addEventListener('mousedown', e => e.preventDefault());
+      o.addEventListener('click', () => { el.value = x.label; el.dataset.ll = x.ll.join(','); geoClose(el); el.focus(); geoFill(el, x.ll); });
+      return o; }));
+  }, 350);
+};
+// Tastatur: Pfeil runter in die Vorschläge, Escape schließt; Fokus weg → Liste zu
+document.addEventListener('keydown', e => {
+  const el = e.target; if (!el || !el.closest) return;
+  if (el.dataset && el.dataset.input === 'geo-q') { if (e.key === 'Escape' && el.parentElement.querySelector('.geo-sug')) { geoClose(el); e.stopPropagation(); e.preventDefault(); } else if (e.key === 'ArrowDown') { const o = el.parentElement.querySelector('.geo-opt'); if (o) { e.preventDefault(); o.focus(); } } return; }
+  if (el.classList && el.classList.contains('geo-opt')) { const box = el.parentElement, inp = box.previousElementSibling;
+    if (e.key === 'ArrowDown' && el.nextElementSibling) { e.preventDefault(); el.nextElementSibling.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); (el.previousElementSibling || inp).focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); box.remove(); inp.focus(); } }
+}, true);
+document.addEventListener('focusout', e => { const el = e.target; if (el && el.dataset && el.dataset.input === 'geo-q') setTimeout(() => { const b = el.parentElement && el.parentElement.querySelector('.geo-sug'); if (b && !b.contains(document.activeElement)) b.remove(); }, 150); });
+// Knopf „berechnen“ neben dem km-Feld: nimmt den gewählten Vorschlag oder sucht die eingetippte Adresse
+ACTIONS['geo-km'] = async d => {
+  const el = $(d.src), note = $(d.km + '-note'); if (!el) return;
+  if (!featOn('geo')) { toast('Adressvorschläge & Entfernung sind unter Einstellungen → Funktionen ausgeschaltet.', 'info'); return; }
+  const q = el.value.trim(); if (!q) { toast('Bitte zuerst den Ort / die Adresse eintragen.', 'info'); el.focus(); return; }
+  let ll = el.dataset.ll ? el.dataset.ll.split(',').map(Number) : null;
+  if (!ll) { if (note) note.textContent = 'Adresse wird gesucht …'; let h; try { h = (await geoFind(q, 1))[0]; } catch (e) { if (note) note.textContent = msgOf(e); return; }
+    if (!h) { if (note) note.textContent = 'Adresse nicht gefunden – bitte genauer eingeben (Straße, PLZ, Ort).'; return; } ll = h.ll; }
+  await geoFill(el, ll);
 };
 
 // ---- 99_boot.js ----
