@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ys3fqX3TPb9lkD4vvh93RK/gJS5E+0Vc657LXPfo8g4='; style-src 'sha256-fthRMd+0xIuUKa5s5LWO69fJGnb0LLvkjWf0TpR2Z+g='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-3L2tMRGLPZ2IkHSWjQnAsoEJpg31JTiypjNZnNe1ZUQ='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -702,6 +702,8 @@ img.ph-wait{min-height:90px;background:repeating-linear-gradient(45deg,rgba(255,
 .chip-check:has(input:checked){border-color:var(--gold,#a77bff);background:rgba(167,123,255,.12)}
 .seg-choice.three{grid-template-columns:repeat(3,minmax(0,1fr))}.seg-choice .choice{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 @media(max-width:640px){.seg-choice.three{grid-template-columns:1fr}}
+.feat-step{margin:18px 0 2px;font-size:15px}.seg-choice .choice .short,.seg-desc{display:none}.seg-choice .choice strong span{color:inherit;font-size:inherit}
+@media(max-width:640px){.seg-choice.compact,.seg-choice.three.compact{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:8px 0 4px}.seg-choice.compact .choice{padding:10px 6px;text-align:center;align-items:center;justify-content:center}.seg-choice.compact .choice>span{display:none}.seg-choice.compact .choice .long{display:none}.seg-choice.compact .choice .short{display:inline}.seg-desc{display:block;margin:0 0 8px}}
 .gate-mode .choice,.gate-profile .choice{cursor:pointer}.gate-profile .choice:has(input:checked),.gate-mode .choice:has(input:checked){border-color:var(--gold,#a77bff);box-shadow:0 0 0 1px var(--gold,#a77bff) inset;background:rgba(167,123,255,.08)}
 .gate-profile .choice:has(input:focus-visible),.gate-mode .choice:has(input:focus-visible){outline:2px solid var(--gold,#a77bff);outline-offset:2px}
 /* Mietpark & Packliste */
@@ -827,7 +829,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.12', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.13', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -992,7 +994,7 @@ const ID = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : n
 const TS = v => typeof v === 'string' && v.length < 40 && !isNaN(Date.parse(v)) ? new Date(v).toISOString() : nowISO();
 function sanChecklist(c) {
   if (!c || typeof c !== 'object' || !Array.isArray(c.items)) return null;
-  return { title: S(c.title, 100) || 'Checkliste', items: c.items.slice(0, 300).map(i => typeof i === 'string' ? { id: uid(), text: S(i), done: false } : { id: ID(i && i.id) || uid(), text: S(i && i.text), done: !!i && i.done === true }).filter(i => i.text) };
+  return { title: S(c.title, 100) || 'Checkliste', items: c.items.slice(0, 300).map(i => typeof i === 'string' ? { id: uid(), text: S(i), done: false } : { id: ID(i && i.id) || uid(), text: S(i && i.text), done: !!i && i.done === true, by: i && i.done ? S(i.by, 100) : '', at: i && i.done && i.at ? TS(i.at) : '' }).filter(i => i.text) };
 }
 // PLZ und Ort getrennt; zipCity bleibt als zusammengesetzter Wert (ältere Versionen/Team-Geräte schreiben nur zipCity)
 function splitZipCity(v) {
@@ -1531,7 +1533,7 @@ function checklistTpl(o) {
     <form data-form="cl-apply" data-order="${o.id}" class="inline-form"><label class="sr-only" for="tpl-${o.id}">Vorlage</label><select id="tpl-${o.id}" name="tpl">${Object.entries(TEMPLATES).filter(([k]) => tplMine(k) || k === TYPE_TEMPLATE[o.type]).map(([k, t]) => html`<option value="${k}" ${k === TYPE_TEMPLATE[o.type] ? 'selected' : ''}>${t.title} (${t.items.length} Punkte)</option>`)}${state.catalog.templates.map(t => html`<option value="c:${t.id}">${t.title} (eigene Vorlage)</option>`)}<option value="leer">Leere Checkliste</option></select><button class="btn primary" type="submit">Checkliste anlegen</button></form>`;
   const d = cl.items.filter(i => i.done).length, n = cl.items.length, p = pct(d, n);
   return html`<div class="card-head"><h2>Checkliste: ${cl.title}</h2><span class="badge ${n && d === n ? 'ok' : ''}">${d} / ${n}${n && d === n ? ' ✓' : ''}</span></div>${progress(p)}
-  <ul class="checklist">${cl.items.map(i => html`<li><label class="check"><input type="checkbox" data-change="cl-toggle" data-order="${o.id}" data-id="${i.id}" ${i.done ? 'checked' : ''}><span>${i.text}</span></label><button class="icon-btn" data-act="cl-del" data-order="${o.id}" data-id="${i.id}" aria-label="Punkt „${i.text}“ entfernen" title="Entfernen">${icon('trash')}</button></li>`)}</ul>
+  <ul class="checklist">${cl.items.map(i => html`<li><label class="check"><input type="checkbox" data-change="cl-toggle" data-order="${o.id}" data-id="${i.id}" ${i.done ? 'checked' : ''}><span>${i.text}${clMark(i) ? html`<br><span class="small muted">✓ ${clMark(i)}</span>` : ''}</span></label><button class="icon-btn" data-act="cl-del" data-order="${o.id}" data-id="${i.id}" aria-label="Punkt „${i.text}“ entfernen" title="Entfernen">${icon('trash')}</button></li>`)}</ul>
   ${n ? '' : html`<p class="muted small">Noch keine Punkte.</p>`}
   <form data-form="cl-add" data-order="${o.id}" class="inline-form"><label class="sr-only" for="cla-${o.id}">Neuer Checklistenpunkt</label><input id="cla-${o.id}" name="text" required maxlength="200" placeholder="Eigenen Punkt hinzufügen, z. B. Materialreste entsorgt"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
   <div class="row-actions"><button class="btn ghost small" data-act="cl-reset" data-order="${o.id}">Häkchen zurücksetzen</button><button class="btn ghost small" data-act="cl-save-tpl" data-order="${o.id}">Als Vorlage speichern</button><button class="btn ghost small" data-act="cl-remove" data-order="${o.id}">Checkliste entfernen</button></div>`;
@@ -1964,9 +1966,12 @@ FORMS['cl-add'] = (d, f) => {
   o.checklist.items.push({ id: uid(), text, done: false }); persist(); rerender();
   const inp = document.getElementById('cla-' + o.id); if (inp) inp.focus();
 };
+// Wer hat abgehakt: im Team der angemeldete Mitarbeiter, sonst der Inhaber laut Betriebsdaten
+const clWho = () => (typeof cloudOn === 'function' && cloudOn() && cloud && cloud.name) || state.settings.owner || '';
+const clMark = i => i.done && (i.by || i.at) ? [i.by, i.at && fmtDT(i.at)].filter(Boolean).join(' · ') : '';
 CHANGES['cl-toggle'] = el => {
   const o = ord(el.dataset.order), it = o && o.checklist && o.checklist.items.find(i => i.id === el.dataset.id); if (!it) return;
-  it.done = el.checked; persist(); rerender();
+  it.done = el.checked; it.by = it.done ? clWho() : ''; it.at = it.done ? nowISO() : ''; persist(); rerender();
   if (o.checklist.items.every(i => i.done)) toast('Checkliste vollständig abgeschlossen! ✓');
 };
 ACTIONS['cl-del'] = d => {
@@ -1978,7 +1983,7 @@ ACTIONS['cl-del'] = d => {
 ACTIONS['cl-reset'] = async d => {
   const o = ord(d.order); if (!o || !o.checklist) return;
   if (!await confirmDlg({ title: 'Häkchen zurücksetzen?', message: 'Alle Punkte dieser Checkliste werden wieder als offen markiert.', confirm: 'Zurücksetzen', danger: false })) return;
-  o.checklist.items.forEach(i => { i.done = false; }); persist(); rerender();
+  o.checklist.items.forEach(i => { i.done = false; i.by = ''; i.at = ''; }); persist(); rerender();
 };
 ACTIONS['cl-remove'] = async d => {
   const o = ord(d.order); if (!o || !o.checklist) return;
@@ -2110,14 +2115,14 @@ ACTIONS['print-all'] = () => printDoc(html`${printHead('Betriebsübersicht')}
   <h2>Aufträge (${state.orders.length})</h2><table><thead><tr><th>Nr.</th><th>Auftrag</th><th>Kunde</th><th>Ort</th><th>Status</th><th>Zeitraum</th></tr></thead><tbody>${[...state.orders].sort((a, b) => RANK[a.status] - RANK[b.status]).map(o => html`<tr><td>${o.number}</td><td>${o.title}</td><td>${custName(o)}</td><td>${o.address}</td><td>${o.status}</td><td>${fmtD(o.start)} – ${fmtD(o.end)}</td></tr>`)}</tbody></table>
   <h2>Offene Aufgaben</h2><table><thead><tr><th></th><th>Aufgabe</th><th>Auftrag</th><th>Priorität</th><th>Fällig</th></tr></thead><tbody>${sortTasks(state.tasks.filter(t => !t.done)).map(t => { const o = ord(t.orderId); return html`<tr><td>☐</td><td>${t.text}</td><td>${o ? o.number + ' – ' + o.title : '–'}</td><td>${t.priority}</td><td>${fmtD(t.due)}</td></tr>`; })}</tbody></table>
   <h2>Kunden (${state.customers.length})</h2><table><thead><tr><th>Name</th><th>Ansprechpartner</th><th>Adresse</th><th>Telefon</th><th>E-Mail</th></tr></thead><tbody>${[...state.customers].sort(byText('name')).map(c => html`<tr><td>${c.name}</td><td>${c.contact}</td><td>${custAddr(c)}</td><td>${c.phone}</td><td>${c.email}</td></tr>`)}</tbody></table>
-  <h2>Checklisten</h2>${state.orders.filter(o => o.checklist).map(o => html`<h3>${o.number} – ${o.title}: ${o.checklist.title}</h3>${o.checklist.items.map(i => html`<div class="p-item">${i.done ? '☑' : '☐'} ${i.text}</div>`)}`)}
+  <h2>Checklisten</h2>${state.orders.filter(o => o.checklist).map(o => html`<h3>${o.number} – ${o.title}: ${o.checklist.title}</h3>${o.checklist.items.map(i => html`<div class="p-item">${i.done ? '☑' : '☐'} ${i.text}${clMark(i) ? html` <span class="small">(${clMark(i)})</span>` : ''}</div>`)}`)}
   <div class="p-foot">${APP.name} ${APP.version} · Vertraulich – enthält personenbezogene Daten</div>`);
 ACTIONS['order-print'] = d => {
   const o = ord(d.id); if (!o) return; const c = cust(o.customerId);
   const ts = sortTasks(state.tasks.filter(t => t.orderId === o.id)), ps = state.photos.filter(p => p.orderId === o.id);
   return printDoc(html`${printHead('Auftragsbericht', `${o.number} · ${o.title}`)}
   <h2>Auftrag</h2><table><tbody><tr><th>Auftraggeber</th><td>${c ? html`${c.name}${c.contact ? ' (' + c.contact + ')' : ''}<br>${custAddr(c)}${c.phone ? html`<br>Tel. ${c.phone}` : ''}` : '–'}</td></tr><tr><th>Ort</th><td>${o.address || '–'}</td></tr><tr><th>Art / Status</th><td>${o.type} · ${o.status}</td></tr><tr><th>Zeitraum</th><td>${fmtD(o.start)} – ${fmtD(o.end)}</td></tr><tr><th>Leistungsumfang</th><td class="prewrap">${o.description || '–'}</td></tr></tbody></table>
-  ${o.checklist ? html`<h2>Checkliste: ${o.checklist.title}</h2>${o.checklist.items.map(i => html`<div class="p-item">${i.done ? '☑' : '☐'} ${i.text}</div>`)}` : ''}
+  ${o.checklist ? html`<h2>Checkliste: ${o.checklist.title}</h2>${o.checklist.items.map(i => html`<div class="p-item">${i.done ? '☑' : '☐'} ${i.text}${clMark(i) ? html` <span class="small">(${clMark(i)})</span>` : ''}</div>`)}` : ''}
   ${ts.length ? html`<h2>Aufgaben</h2>${ts.map(t => html`<div class="p-item">${t.done ? '☑' : '☐'} ${t.text}${t.due ? ' – fällig ' + fmtD(t.due) : ''}</div>`)}` : ''}
   ${CATS.map(cat => { const items = ps.filter(p => p.category === cat); return items.length ? html`<h2>Fotos: ${cat}</h2><div class="p-photos">${items.map(p => html`<figure><img data-photo="${p.id}" alt="${cat}"><figcaption>${fmtDT(p.date)}${p.note ? ' – ' + p.note : ''}</figcaption></figure>`)}</div>` : ''; })}
   <h2>Abnahme</h2><p>Die oben beschriebenen Leistungen wurden ☐ ohne Mängel ☐ mit folgenden Mängeln/Restarbeiten abgenommen:</p><p>__________________________________________________________________________________</p><p>__________________________________________________________________________________</p>
@@ -4159,6 +4164,11 @@ function buildDemo() {
   const units = (g, n, status = {}) => { g.units = Array.from({ length: n }, (_, i) => unitSan({ inv: nextInv(), serial: 'SN-' + (73100 + Math.floor(rnd() * 900)), status: status[i] || 'Lager', bought: addDays(T, -400 - i * 7), price: g.value, log: [{ at: ts(addDays(T, -400)), text: 'Angelegt' }] })); syncGearQty(g); };
   units(gid.funk, 8, { 7: 'Reparatur' }); units(gid.mh, 12);
   // Sets
+  // Stromanschluss und Kaution je Stück (Beispiele)
+  for (const [k, plug, dep] of [['top', 'powerCON TRUE1', 150], ['sub', 'powerCON TRUE1', 250], ['la', 'powerCON TRUE1', 400], ['lasub', 'powerCON TRUE1', 500], ['wedge', 'powerCON TRUE1', 120], ['desk', 'Kaltgeräte (IEC C13)', 800],
+    ['sm58', '', 30], ['funk', 'Akku / ohne Netzanschluss', 100], ['headset', 'Akku / ohne Netzanschluss', 100], ['mh', 'powerCON TRUE1', 400], ['wash', 'powerCON TRUE1', 400], ['par', 'powerCON (blau)', 50], ['uplight', 'Akku / ohne Netzanschluss', 60],
+    ['hazer', 'Kaltgeräte (IEC C13)', 150], ['lpult', 'Kaltgeräte (IEC C13)', 300], ['beamer', 'Kaltgeräte (IEC C13)', 500], ['ledw', 'powerCON TRUE1', 200], ['hoist', 'CEE 16 A rot (400 V)', 300], ['distro', 'CEE 32 A rot (400 V)', 200],
+    ['djdesk', 'Kaltgeräte (IEC C13)', 300], ['bassamp', 'Schuko', 150]]) { if (plug) gid[k].plug = plug; gid[k].deposit = dep; }
   const K = (name, items) => cat.kits.push(kitSan({ name: name + ' (Beispiel)', items: items.map(([k, n]) => [gid[k].id, n]) }));
   K('DJ Hochzeit Basis', [['top', 2], ['sub', 2], ['djdesk', 1], ['djtable', 1], ['funk', 2], ['uplight', 12], ['par', 4], ['xlr', 6], ['schuko', 6]]);
   K('PA mittel bis 300 Personen', [['top', 4], ['sub', 4], ['desk', 1], ['wedge', 4], ['xlr', 20], ['schuko', 6], ['cee32', 1], ['distro', 1]]);
@@ -5537,9 +5547,9 @@ function featuresCard() {
   const mode = featMode(), locked = featLocked();
   return html`<section class="card" id="funktionen"><div class="card-head"><h2>${icon('sliders')} Funktionen</h2><span class="badge ${mode === 'simple' ? 'ok' : ''}">${mode === 'all' ? 'Alle Funktionen' : mode === 'simple' ? 'Einfach-Modus' : 'Eigene Auswahl'}</span></div>
     <p class="muted small">Blenden Sie aus, was Sie nicht brauchen. Ausgeschaltete Funktionen verschwinden aus Menü und Aufträgen. Ihre Daten bleiben erhalten und sind nach dem Einschalten wieder da.${cloudOn() ? ' Die Auswahl gilt für den ganzen Betrieb.' : ''}</p>
-    ${locked ? html`<p class="small warn-text">Die Funktionen legt der Chef bzw. das Büro fest.</p>` : html`${profileTpl()}<div class="seg-choice">
+    ${locked ? html`<p class="small warn-text">Die Funktionen legt der Chef bzw. das Büro fest.</p>` : html`${typeof profileTpl === 'function' ? html`${profileTpl()}<h3 class="feat-step">2. Wie viel soll die App können?</h3>` : ''}<div class="seg-choice compact">
       <button class="choice ${mode === 'simple' ? 'active' : ''}" data-act="feat-simple" aria-pressed="${mode === 'simple'}"><strong>Einfach-Modus</strong><span>Aufträge, Angebote, Rechnungen, Mietpark mit Packlisten, Ablauf mit Bands &amp; DJ, Fotos und Aufgaben.</span></button>
-      <button class="choice ${mode === 'all' ? 'active' : ''}" data-act="feat-all" aria-pressed="${mode === 'all'}"><strong>Alle Funktionen</strong><span>Zusätzlich Traversen &amp; Strom, Zeiterfassung, Protokoll, Übergabe, Checklisten, Wochenplan und mehr.</span></button></div>`}
+      <button class="choice ${mode === 'all' ? 'active' : ''}" data-act="feat-all" aria-pressed="${mode === 'all'}"><strong>Alle Funktionen</strong><span>Zusätzlich Traversen &amp; Strom, Zeiterfassung, Protokoll, Übergabe, Checklisten, Wochenplan und mehr.</span></button></div>${mode !== 'custom' ? html`<p class="seg-desc small muted">${mode === 'simple' ? 'Aufträge, Angebote, Rechnungen, Mietpark mit Packlisten, Ablauf mit Bands & DJ, Fotos und Aufgaben.' : 'Zusätzlich Traversen & Strom, Zeiterfassung, Protokoll, Übergabe, Checklisten, Wochenplan und mehr.'}</p>` : ''}`}
     <details class="adv" ${mode === 'custom' ? 'open' : ''}><summary>Einzeln ein- und ausschalten</summary>
       <div class="feat-list">${FEATURES.filter(f => !f.hidden).map(f => html`<label class="check plain feat"><input type="checkbox" data-change="feat-toggle" data-k="${f.k}" ${featOn(f.k) ? 'checked' : ''} ${locked ? 'disabled' : ''}><span><strong>${f.label}</strong><small class="muted">${f.desc}</small></span></label>`)}</div>
       <p class="hint">Immer verfügbar: Dashboard, Aufträge, Kunden, Datensicherung und Einstellungen.</p></details></section>`;
@@ -5794,7 +5804,7 @@ function applyProfile(st, p, simple) {
   st.settings.profile = p; st.settings.trades = [...pr.trades];
   st.settings.featOff = sanFeatOff([...pr.off, ...(simple ? SIMPLE_OFF.filter(k => k !== 'djtools' || p !== 'dj') : [])]);
 }
-const profileTpl = () => { const cur = state.settings.profile; return html`<p class="small"><strong>Was machen Sie?</strong> Setzt passende Bereiche und Funktionen – einzeln können Sie danach alles an- und abwählen.</p><div class="seg-choice three">${Object.entries(PROFILES).map(([k, p]) => html`<button class="choice ${cur === k ? 'active' : ''}" data-act="feat-profile" data-p="${k}" aria-pressed="${cur === k}"><strong>${p.label}</strong><span>${p.desc}</span></button>`)}</div>`; };
+const profileTpl = () => { const cur = state.settings.profile, P = PROFILES[cur]; return html`<h3 class="feat-step">1. Was machen Sie?</h3><p class="small muted">Setzt passende Bereiche und Funktionen.</p><div class="seg-choice three compact">${Object.entries(PROFILES).map(([k, p]) => html`<button class="choice ${cur === k ? 'active' : ''}" data-act="feat-profile" data-p="${k}" aria-pressed="${cur === k}"><strong>${k === 'technik' ? html`<span class="long">${p.label}</span><span class="short">Technik</span>` : p.label}</strong><span>${p.desc}</span></button>`)}</div>${P ? html`<p class="seg-desc small muted">${P.desc}</p>` : ''}`; };
 ACTIONS['feat-profile'] = d => {
   if (featLocked()) throw new Error('Die Funktionen legt der Chef bzw. das Büro für den ganzen Betrieb fest.');
   applyProfile(state, d.p, false); audit('Profil gewählt', PROFILES[d.p].label); persist(); rerender();
@@ -5883,6 +5893,13 @@ const accountBanner = () => cloudOn() ? '' : html`<div class="alert warn"><p><st
 // Jede Packliste (o.pack) speichert Name, Gewicht, Leistung und Preis als Kopie, damit Mitarbeiter
 // sie auch ohne Zugriff auf den Katalog sehen und abhaken können.
 const GEAR_CATS = ['Ton', 'Licht', 'Video', 'Rigging', 'Strom', 'Kabel', 'Funk', 'DJ', 'Backline', 'Bühne', 'Transport', 'Sonstiges'];
+// Stromanschluss am Gerät (für die Kabelliste) – Kaution je Stück für Vermietungen
+const PLUGS = ['Kaltgeräte (IEC C13)', 'Kaltgeräte warm (IEC C15)', 'powerCON (blau)', 'powerCON TRUE1', 'Schuko', 'CEE 16 A blau (230 V)', 'CEE 16 A rot (400 V)', 'CEE 32 A rot (400 V)', 'CEE 63 A rot (400 V)', 'Akku / ohne Netzanschluss'];
+const plugOf = v => { const t = String(v || '').toLowerCase().replace(/\s+/g, ''); if (!t) return '';
+  const ex = PLUGS.find(p => p.toLowerCase().replace(/\s+/g, '') === t); if (ex) return ex;
+  if (/true1|true-1/.test(t)) return 'powerCON TRUE1'; if (/powercon|nac3/.test(t)) return 'powerCON (blau)'; if (/c15|warm/.test(t)) return 'Kaltgeräte warm (IEC C15)'; if (/kalt|c13|iec/.test(t)) return 'Kaltgeräte (IEC C13)'; if (/schuko/.test(t)) return 'Schuko';
+  if (/cee|drehstrom|kraftstrom/.test(t)) { if (/63/.test(t)) return 'CEE 63 A rot (400 V)'; if (/32/.test(t)) return 'CEE 32 A rot (400 V)'; if (/rot|400|5pol|5-pol/.test(t)) return 'CEE 16 A rot (400 V)'; return 'CEE 16 A blau (230 V)'; }
+  if (/akku|batt/.test(t)) return 'Akku / ohne Netzanschluss'; return ''; };
 const CHECK_TYPES = ['DGUV V3 (elektrisch)', 'DGUV V17/18 (Rigging, Kettenzug)', 'Sichtprüfung', 'Hersteller-Wartung', 'Sonstige'];
 Object.assign(ICONS, {
   box: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
@@ -5896,7 +5913,7 @@ Object.assign(TITLES, { gear: 'Mietpark', bands: 'Bands & Acts' });
 const gearSan = g => ({
   id: ID(g.id) || uid(), name: S(g.name, 200).trim() || 'Gerät', cat: E(g.cat, GEAR_CATS, 'Sonstiges'), qty: Math.round(num(g.qty, 100000)),
   weight: num(g.weight, 100000), power: Math.round(num(g.power, 1000000)), value: num(g.value), rate: num(g.rate), serial: S(g.serial, 500),
-  store: S(g.store, 100), units: arr(g.units).filter(u => u && typeof u === 'object').slice(0, 2000).map(unitSan), checkType: g.checkType ? E(g.checkType, CHECK_TYPES, 'Sonstige') : '', checkDue: D(g.checkDue) || '', interval: Math.round(num(g.interval, 120)) || 12, notes: S(g.notes, 2000)
+  store: S(g.store, 100), units: arr(g.units).filter(u => u && typeof u === 'object').slice(0, 2000).map(unitSan), checkType: g.checkType ? E(g.checkType, CHECK_TYPES, 'Sonstige') : '', plug: plugOf(g.plug), deposit: num(g.deposit), checkDue: D(g.checkDue) || '', interval: Math.round(num(g.interval, 120)) || 12, notes: S(g.notes, 2000)
 });
 const kitSan = k => ({ id: ID(k.id) || uid(), name: S(k.name, 200).trim() || 'Set', items: arr(k.items).filter(i => Array.isArray(i) && ID(i[0])).slice(0, 500).map(i => [i[0], Math.max(1, Math.round(num(i[1], 10000)))]) });
 const packRowSan = r => ({
@@ -5939,8 +5956,12 @@ function rowAvail(o, row) {
 const packTotals = o => {
   const rows = packOf(o).rows;
   return { pcs: rows.reduce((a, r) => a + r.qty, 0), kg: rows.reduce((a, r) => a + r.qty * r.weight, 0), w: rows.reduce((a, r) => a + r.qty * r.power, 0), rate: rows.reduce((a, r) => a + r.qty * r.rate, 0),
+    deposit: rows.reduce((a, r) => { const g = gearById(r.gearId); return a + r.qty * (g ? g.deposit || 0 : 0); }, 0), plugs: plugSum(rows),
     out: rows.reduce((a, r) => a + Math.min(r.out, r.qty), 0), back: rows.reduce((a, r) => a + Math.min(r.back, r.qty), 0), missing: rows.filter(r => r.out > 0 && r.back < Math.min(r.out, r.qty)) };
 };
+// Benötigte Stromanschlüsse: Menge × Anschluss laut Mietpark, häufigste zuerst
+function plugSum(rows) { const m = {}; for (const r of rows) { const g = gearById(r.gearId); if (g && g.plug && r.qty) m[g.plug] = (m[g.plug] || 0) + r.qty; } return Object.entries(m).sort((a, b) => b[1] - a[1]); }
+const plugLine = list => list.map(([p, n]) => `${n}× ${p}`).join(' · ');
 const packConflicts = o => packOf(o).rows.map(r => [r, rowAvail(o, r)]).filter(([, a]) => a && !a.unknown && a.free < 0);
 function addToPack(o, g, qty) {
   const p = packOf(o), ex = p.rows.find(r => r.gearId === g.id);
@@ -5963,7 +5984,8 @@ OTAB_VIEW.pack = o => {
       <div class="kvbox"><span class="muted small">${r ? `${days} Tag${days > 1 ? 'e' : ''}` : 'Kein Datum – Verfügbarkeit wird nicht geprüft'}</span></div></div>
     ${packScanTpl(o)}
     ${conf.length ? html`<div class="alert danger"><p><strong>Nicht genug Bestand:</strong> ${conf.map(([row, a]) => `${row.name} (${-a.free} fehlen)`).join(', ')}. Andere Aufträge im selben Zeitraum belegen diese Geräte. Zumieten, tauschen oder Menge anpassen.</p></div>` : ''}
-    <div class="metrics small-metrics">${[['Positionen', p.rows.length], ['Stück', t.pcs], ['Gewicht', fmtN(t.kg, 0) + ' kg'], ['Anschlussleistung', fmtN(t.w / 1000, 1) + ' kW'], ...(worker ? [] : [['Mietwert je Tag', eur(t.rate)]])].map(([l, v]) => html`<div class="metric static"><span class="muted small">${l}</span><strong>${v}</strong></div>`)}</div>
+    <div class="metrics small-metrics">${[['Positionen', p.rows.length], ['Stück', t.pcs], ['Gewicht', fmtN(t.kg, 0) + ' kg'], ['Anschlussleistung', fmtN(t.w / 1000, 1) + ' kW'], ...(worker ? [] : [['Mietwert je Tag', eur(t.rate)]]), ...(!worker && t.deposit ? [['Kaution', eur(t.deposit)]] : [])].map(([l, v]) => html`<div class="metric static"><span class="muted small">${l}</span><strong>${v}</strong></div>`)}</div>
+    ${t.plugs.length ? html`<p class="small"><strong>Stromanschlüsse an den Geräten:</strong> ${plugLine(t.plugs)} <span class="muted">– passende Kabel einpacken</span></p>` : ''}
     ${p.rows.length ? html`<div class="row-actions"><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="out">Alles verladen ✓</button><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="back">Alles zurück ✓</button><button class="btn small" data-act="pack-print" data-order="${o.id}">${icon('printer')} Packliste drucken</button>${worker || !featOn('offers') ? '' : html`<button class="btn small" data-act="pack-offer" data-order="${o.id}">${icon('euro')} Ins Angebot übernehmen</button>`}</div>
     <div class="table-wrap"><table class="calc pack"><thead><tr><th>Gerät</th><th class="num">Menge</th><th>Verfügbar</th><th class="num">Verladen</th><th class="num">Zurück</th><th class="num">kg</th>${worker ? '' : html`<th class="num">Tagesmiete</th>`}<th></th></tr></thead>
     ${byCat.map(([c, list]) => html`<tbody><tr class="grp"><th colspan="${worker ? 7 : 8}">${c}</th></tr>${list.map(row => { const miss = row.out > 0 && row.back < Math.min(row.out, row.qty); return html`<tr class="${row.back >= row.qty && row.qty ? 'done' : ''}">
@@ -6021,13 +6043,16 @@ ACTIONS['pack-offer'] = async d => {
   const days = daysIn(packRange(o)), def = days <= 1 ? 1 : Math.round((1 + (days - 1) * 0.5) * 100) / 100;
   const r = await modal({ title: 'Mietpositionen ins Angebot', submit: 'Übernehmen', body: html`<p class="muted small">${rows.length} Positionen mit Tagesmiete. Üblich ist z. B. 1. Tag voll, jeder weitere Tag zur Hälfte.</p>
     <div class="fields"><div><label for="po-f">Berechnungsfaktor (Miettage)</label><input id="po-f" name="f" value="${String(def).replace('.', ',')}" inputmode="decimal"></div>
-    <div><label for="po-m">Darstellung</label><select id="po-m" name="mode"><option value="each">Jede Position einzeln</option><option value="cat">Je Bereich zusammengefasst</option><option value="one">Eine Pauschale</option></select></div></div>` });
+    <div><label for="po-m">Darstellung</label><select id="po-m" name="mode"><option value="each">Jede Position einzeln</option><option value="cat">Je Bereich zusammengefasst</option><option value="one">Eine Pauschale</option></select></div>
+    ${packTotals(o).deposit ? html`<div class="full"><label class="check plain"><input type="checkbox" name="dep" checked> Kaution ${eur(packTotals(o).deposit)} im Angebot nennen (Hinweis im Schlusstext, keine Umsatzsteuer)</label></div>` : ''}</div>` });
   if (!r) return; const f = num(r.f, 365) || 1;
   if (!o.offer) ACTIONS['offer-create']({ order: o.id });
   const items = o.offer.items, it = (title, qty, unit, price) => items.push({ id: uid(), title, unit, qty, price: Math.round(price * 100) / 100, basis: 'manual', mats: [] });
   if (r.mode === 'each') rows.forEach(x => it(`Miete ${x.name}`, x.qty, 'Stk', x.rate * f));
   else if (r.mode === 'cat') GEAR_CATS.forEach(c => { const l = rows.filter(x => x.cat === c); if (l.length) it(`Mietpaket ${c}: ${l.map(x => `${x.qty}× ${x.name}`).join(', ')}`, 1, 'Psch', l.reduce((a, x) => a + x.qty * x.rate, 0) * f); });
   else it(`Technik-Miete laut Packliste (${rows.reduce((a, x) => a + x.qty, 0)} Teile)`, 1, 'Psch', rows.reduce((a, x) => a + x.qty * x.rate, 0) * f);
+  const dep = packTotals(o).deposit;
+  if (r.dep && dep) { const line = `Kaution: ${eur(dep)}, zahlbar bei Abholung bzw. Anlieferung. Sie wird nach vollständiger und unbeschädigter Rückgabe erstattet.`; o.offer.outro = (o.offer.outro || '').replace(/^Kaution: .*$\n?/m, '').replace(/^\n+/, ''); o.offer.outro = line + (o.offer.outro ? '\n\n' + o.offer.outro : ''); }
   audit('Mietpositionen ins Angebot', o.offer.number); persist(); go('#/order/' + o.id + '/angebot'); toast('Mietpositionen übernommen.');
 };
 ACTIONS['pack-damage'] = d => {
@@ -6040,7 +6065,8 @@ ACTIONS['pack-print'] = d => {
   printDoc(html`<div class="p-doc"><h1>Packliste ${o.number}</h1><p><strong>${o.title}</strong> · ${custName(o)}<br>${o.address || ''}${r ? html`<br>Mietzeitraum ${fmtD(r.from)}${r.to !== r.from ? ' – ' + fmtD(r.to) : ''}` : ''}</p>
     <table class="p-table"><thead><tr><th>☐</th><th>Menge</th><th>Gerät</th><th>Notiz</th><th class="num">kg</th><th>☐ zurück</th></tr></thead>
     ${GEAR_CATS.map(c => [c, p.rows.filter(x => x.cat === c)]).filter(([, l]) => l.length).map(([c, l]) => html`<tbody><tr><th colspan="6">${c}</th></tr>${l.map(x => html`<tr><td>☐</td><td>${x.qty}</td><td>${x.name}</td><td>${x.note}</td><td class="num">${fmtN(x.qty * x.weight, 1)}</td><td>☐</td></tr>`)}</tbody>`)}</table>
-    <p>Gesamt: ${t.pcs} Teile · ${fmtN(t.kg, 0)} kg · ${fmtN(t.w / 1000, 1)} kW Anschlussleistung</p>
+    <p>Gesamt: ${t.pcs} Teile · ${fmtN(t.kg, 0)} kg · ${fmtN(t.w / 1000, 1)} kW Anschlussleistung${t.deposit ? ` · Kaution ${eur(t.deposit)}` : ''}</p>
+    ${t.plugs.length ? html`<p>Stromanschlüsse: ${plugLine(t.plugs)}</p>` : ''}
     <p class="small">Verladen von: ______________________ &nbsp; Zurück geprüft von: ______________________</p><p class="small">${s.company}</p></div>`);
 };
 
@@ -6059,12 +6085,12 @@ ROUTES.gear = (arg = '') => {
     <div class="actions"><button class="btn small" data-act="gear-csv-in">CSV importieren</button><button class="btn small" data-act="gear-csv-out">CSV exportieren</button></div></div>
     <p class="small muted">${gearList().length} Geräte · ${gearList().reduce((a, g) => a + g.qty, 0)} Stück · Wiederbeschaffungswert ${eur(total)}</p>
     ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Gerät</th><th>Kategorie</th><th class="num">Bestand</th><th class="num">heute unterwegs</th><th class="num">kg</th><th class="num">Watt</th><th class="num">Tagesmiete</th><th>Prüfung</th><th></th></tr></thead><tbody>
-    ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><strong>${g.name}</strong>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${g.qty}${g.units && g.units.length && g.units.length !== g.qty ? html`<br><span class="small muted">${g.units.length - g.qty} n. einsatzb.</span>` : ''}</td>
+    ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><strong>${g.name}</strong>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}${g.plug ? html`<br><span class="small muted">${icon('bolt')} ${g.plug}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${g.qty}${g.units && g.units.length && g.units.length !== g.qty ? html`<br><span class="small muted">${g.units.length - g.qty} n. einsatzb.</span>` : ''}</td>
       <td class="num">${b.hard ? html`<span class="badge ${b.hard > g.qty ? 'danger' : 'warn'}" title="${b.who.map(w => w.o.number).join(', ')}">${b.hard}</span>` : '–'}</td><td class="num">${fmtN(g.weight, 1)}</td><td class="num">${g.power || '–'}</td><td class="num nowrap">${eur(g.rate)}</td>
       <td class="small">${g.checkDue ? html`<span class="${g.checkDue < todayISO() ? 'warn-text' : ''}">${fmtD(g.checkDue)}</span>` : '–'}</td>
       <td class="nowrap"><a class="icon-btn" href="#/gear/item/${g.id}" title="Einzelstücke & Inventarnummern" aria-label="Einzelstücke ${g.name}">${icon('box')}</a><button class="icon-btn" data-act="gear-edit" data-id="${g.id}" aria-label="${g.name} bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="gear-del" data-id="${g.id}" aria-label="${g.name} löschen">${icon('trash')}</button></td></tr>`; })}
     </tbody></table></div>` : empty(gearList().length ? 'Nichts gefunden.' : 'Noch kein Equipment angelegt.', gearList().length ? '' : 'Legen Sie Geräte einzeln an oder importieren Sie eine Liste (CSV aus Excel).', gearList().length ? '' : html`<button class="btn primary" data-act="gear-new">${icon('plus')} Erstes Gerät</button><button class="btn" data-act="gear-csv-in">CSV importieren</button>`)}
-    <p class="hint">CSV-Spalten: Name; Kategorie; Bestand; Gewicht kg; Watt; Tagesmiete; Wiederbeschaffungswert; Seriennummer; Lagerort; Prüfart; nächste Prüfung (TT.MM.JJJJ). Eine Inventarliste mit Nummern je Stück (Excel oder CSV) übernehmen Sie im Reiter <a href="#/gear/inv">Inventar</a>.</p>
+    <p class="hint">CSV-Spalten: Name; Kategorie; Bestand; Gewicht kg; Watt; Tagesmiete; Wiederbeschaffungswert; Seriennummer; Lagerort; Prüfart; nächste Prüfung (TT.MM.JJJJ); Stromanschluss; Kaution. Eine Inventarliste mit Nummern je Stück (Excel oder CSV) übernehmen Sie im Reiter <a href="#/gear/inv">Inventar</a>.</p>
     <input type="file" id="gear-file" accept=".csv,text/csv" hidden data-change="gear-file"></section>` : ''}
   ${GEAR_VIEWS[T] ? GEAR_VIEWS[T](a1) : ''}
   ${T === 'kits' ? html`<section class="card"><div class="card-head"><h2>Sets</h2><button class="btn primary" data-act="kit-edit">${icon('plus')} Set</button></div>
@@ -6081,6 +6107,8 @@ const gearForm = g => html`<div class="fields"><div class="full"><label for="ge-
   <div><label for="ge-q">Bestand (Stück)</label><input id="ge-q" name="qty" inputmode="numeric" value="${g.qty}" ${g.units && g.units.length ? 'readonly title="Wird aus den Einzelstücken berechnet"' : ''}></div>
   <div><label for="ge-w">Gewicht je Stück (kg)</label><input id="ge-w" name="weight" inputmode="decimal" value="${fmtN(g.weight, 2)}"></div>
   <div><label for="ge-p">Leistung je Stück (Watt)</label><input id="ge-p" name="power" inputmode="numeric" value="${g.power || ''}"></div>
+  <div><label for="ge-pl">Stromanschluss</label><select id="ge-pl" name="plug"><option value="">–</option>${PLUGS.map(x => html`<option ${x === g.plug ? 'selected' : ''}>${x}</option>`)}</select></div>
+  <div><label for="ge-dp">Kaution je Stück (€)</label><input id="ge-dp" name="deposit" inputmode="decimal" value="${g.deposit ? fmtN(g.deposit) : ''}" placeholder="bei Vermietung"></div>
   <div><label for="ge-r">Tagesmiete netto (€)</label><input id="ge-r" name="rate" inputmode="decimal" value="${fmtN(g.rate)}"></div>
   <div><label for="ge-v">Wiederbeschaffungswert je Stück (€)</label><input id="ge-v" name="value" inputmode="decimal" value="${fmtN(g.value)}"></div>
   <div><label for="ge-s">Seriennummer(n)</label><input id="ge-s" name="serial" maxlength="500" value="${g.serial}"></div>
@@ -6094,7 +6122,7 @@ ACTIONS['gear-new'] = ACTIONS['gear-edit'] = async d => {
   const g0 = d.id ? gearById(d.id) : null, g = g0 || gearSan({ cat: ui.gearCat || 'Ton', qty: 1, interval: 12 });
   const r = await modal({ title: g0 ? 'Gerät bearbeiten' : 'Neues Gerät', wide: true, body: gearForm(g) });
   if (!r) return;
-  const n = gearSan({ ...g, ...r, id: g.id, weight: parseDec(r.weight), rate: parseDec(r.rate), value: parseDec(r.value) });
+  const n = gearSan({ ...g, ...r, id: g.id, weight: parseDec(r.weight), rate: parseDec(r.rate), value: parseDec(r.value), deposit: parseDec(r.deposit) });
   state.catalog.gear = state.catalog.gear || [];
   if (g0) { Object.assign(g0, n); syncGearQty(g0); } else state.catalog.gear.push(n);
   audit(g0 ? 'Gerät geändert' : 'Gerät angelegt', n.name); persist(); rerender();
@@ -6123,8 +6151,8 @@ ACTIONS['kit-del'] = async d => { const k = (state.catalog.kits || []).find(x =>
 // CSV (Excel, Semikolon)
 const csvCell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 ACTIONS['gear-csv-out'] = () => {
-  const head = ['Name', 'Kategorie', 'Bestand', 'Gewicht kg', 'Watt', 'Tagesmiete', 'Wiederbeschaffungswert', 'Seriennummer', 'Lagerort', 'Prüfart', 'nächste Prüfung'];
-  const rows = gearList().map(g => [g.name, g.cat, g.qty, fmtN(g.weight, 2), g.power, fmtN(g.rate), fmtN(g.value), g.serial, g.store, g.checkType, g.checkDue ? fmtD(g.checkDue) : '']);
+  const head = ['Name', 'Kategorie', 'Bestand', 'Gewicht kg', 'Watt', 'Tagesmiete', 'Wiederbeschaffungswert', 'Seriennummer', 'Lagerort', 'Prüfart', 'nächste Prüfung', 'Stromanschluss', 'Kaution'];
+  const rows = gearList().map(g => [g.name, g.cat, g.qty, fmtN(g.weight, 2), g.power, fmtN(g.rate), fmtN(g.value), g.serial, g.store, g.checkType, g.checkDue ? fmtD(g.checkDue) : '', g.plug, g.deposit ? fmtN(g.deposit) : '']);
   download(`StagePilot_Mietpark_${stamp()}.csv`, '﻿' + [head, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 };
 ACTIONS['gear-csv-in'] = () => $('#gear-file').click();
@@ -6142,15 +6170,15 @@ CHANGES['gear-file'] = async el => {
   const rows = parseCsv((await f.text()).replace(/^﻿/, '')); if (!rows.length) return;
   const head = rows[0].map(h => h.trim().toLowerCase()), hasHead = head.some(h => /name|bezeichnung|gerät/.test(h)), data = hasHead ? rows.slice(1) : rows;
   const col = (re, def) => { const i = hasHead ? head.findIndex(h => re.test(h)) : -1; return i >= 0 ? i : def; };
-  const C = { name: col(/name|bezeichnung|gerät/, 0), cat: col(/kateg|bereich/, 1), qty: col(/bestand|anzahl|menge|stück/, 2), w: col(/gewicht|kg/, 3), p: col(/watt|leistung/, 4), r: col(/miete|preis/, 5), v: col(/wert/, 6), s: col(/serien/, 7), l: col(/lager|case/, 8), ct: col(/prüfart/, 9), cd: col(/nächste|fällig|prüfung/, 10) };
+  const C = { name: col(/name|bezeichnung|gerät/, 0), cat: col(/kateg|bereich/, 1), qty: col(/bestand|anzahl|menge|stück/, 2), w: col(/gewicht|kg/, 3), p: col(/watt|leistung/, 4), r: col(/miete|preis/, 5), v: col(/wert/, 6), s: col(/serien/, 7), l: col(/lager|case/, 8), ct: col(/prüfart/, 9), cd: col(/nächste|fällig|prüfung/, 10), pl: col(/anschluss|stecker/, hasHead ? -1 : 11), dp: col(/kaution|pfand/, hasHead ? -1 : 12) };
   const deDate = v => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(v || '').trim()); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : D(String(v || '').trim()); };
   const catOf = v => GEAR_CATS.find(c => c.toLowerCase() === String(v || '').trim().toLowerCase()) || 'Sonstiges';
-  const list = data.map(r => gearSan({ name: r[C.name], cat: catOf(r[C.cat]), qty: parseDec(r[C.qty]) || 1, weight: parseDec(r[C.w]), power: parseDec(r[C.p]), rate: parseDec(r[C.r]), value: parseDec(r[C.v]), serial: r[C.s], store: r[C.l], checkType: CHECK_TYPES.find(t => t.toLowerCase().startsWith(String(r[C.ct] || '').trim().toLowerCase().slice(0, 8)) && r[C.ct]) || '', checkDue: deDate(r[C.cd]) })).filter(g => g.name && g.name !== 'Gerät');
+  const list = data.map(r => gearSan({ name: r[C.name], cat: catOf(r[C.cat]), qty: parseDec(r[C.qty]) || 1, weight: parseDec(r[C.w]), power: parseDec(r[C.p]), rate: parseDec(r[C.r]), value: parseDec(r[C.v]), serial: r[C.s], store: r[C.l], checkType: CHECK_TYPES.find(t => t.toLowerCase().startsWith(String(r[C.ct] || '').trim().toLowerCase().slice(0, 8)) && r[C.ct]) || '', checkDue: deDate(r[C.cd]), plug: r[C.pl], deposit: parseDec(r[C.dp]) })).filter(g => g.name && g.name !== 'Gerät');
   if (!list.length) { toast('In der Datei wurden keine Geräte erkannt.', 'error'); return; }
   const r = await confirmDlg({ title: `${list.length} Geräte importieren?`, confirm: 'Importieren', danger: false, message: `Beispiel: ${list.slice(0, 3).map(g => `${g.qty}× ${g.name} (${g.cat})`).join(', ')} …\n\nGeräte mit gleichem Namen werden aktualisiert, neue hinzugefügt.` });
   if (!r) return;
   state.catalog.gear = state.catalog.gear || []; let upd = 0;
-  for (const g of list) { const ex = state.catalog.gear.find(x => x.name.toLowerCase() === g.name.toLowerCase()); if (ex) { Object.assign(ex, { ...g, id: ex.id }); upd++; } else state.catalog.gear.push(g); }
+  for (const g of list) { const ex = state.catalog.gear.find(x => x.name.toLowerCase() === g.name.toLowerCase()); if (ex) { Object.assign(ex, { ...g, id: ex.id, units: ex.units || [], plug: g.plug || ex.plug, deposit: g.deposit || ex.deposit, notes: g.notes || ex.notes }); syncGearQty(ex); upd++; } else state.catalog.gear.push(g); }
   audit('Mietpark importiert', `${list.length} Geräte`); persist(); rerender(); toast(`${list.length - upd} neu, ${upd} aktualisiert.`);
 };
 ORDER_EXT.push(x => ({ pack: x.pack ? sanPack(x.pack) : null }));
@@ -6760,6 +6788,7 @@ OTAB_VIEW.technik = o => {
     : html`<p class="muted">Legen Sie die Stromanschlüsse vor Ort an (z. B. „Bühne links – CEE 32 A“). ${o.event && o.event.power ? html`Laut Eckdaten: <strong>${o.event.power}</strong>` : ''}</p>`}
     ${consAll.length ? html`<h3 class="phase">Verbraucher</h3><div class="table-wrap"><table class="calc"><thead><tr><th>Verbraucher</th><th class="num">Watt</th><th class="num">A</th><th>Anschluss / Phase</th>${w ? '' : html`<th></th>`}</tr></thead><tbody>
       ${consAll.map(c => { const l = c.src === 'load' && rig.loads.find(x => x.id === c.id); return html`<tr class="${c.phase && feedOf(o, c.feed) ? '' : 'rig-warn-row'}"><td>${l ? fIn('loads', l, 'name', 'text', 'placeholder="z. B. Catering, Kühlwagen"') : c.name}</td><td class="num">${l ? fIn('loads', l, 'w', 'num') : fmtN(c.w, 0)}</td><td class="num">${fmtN(c.w / (VOLT * PF), 1)}</td><td>${feedSel(c.src, c.src === 'pack' ? pack.find(r => r.id === c.id) : l)}</td>${w ? '' : html`<td>${l ? html`<button class="icon-btn" data-act="rig-del" ${ra('loads', l)} aria-label="Verbraucher löschen">${icon('trash')}</button>` : ''}</td>`}</tr>`; })}</tbody></table></div>
+      ${plugSum(packOf(o).rows).length ? html`<p class="small"><strong>Stromanschlüsse an den Geräten:</strong> ${plugLine(plugSum(packOf(o).rows))}</p>` : ''}
       <p class="hint">Watt aus dem Mietpark („Leistung je Stück“) × Menge auf der Packliste. Strom = Watt ÷ (230 V × 0,9).</p>`
     : empty('Keine Verbraucher.', 'Geräte mit Leistungsangabe auf der Packliste erscheinen hier automatisch; weitere Verbraucher (Catering, Bar …) können Sie ergänzen.')}
   </section>
