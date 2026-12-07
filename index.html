@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-o6MCbh+1iFevMIUbnGWCG1htfIFI0eoD9VeUwE/ZYX8='; style-src 'sha256-vqPWTo5IoBrAD2h/6676v7vlz18hnnzURJZx5PsK1aw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-SM9vO6LyBLwxhpPbKL5G7lX8fC9rWEs2XgVdVYkOgnA='; style-src 'sha256-NP1sw9xsoVvf4kBZYw8WiDfvJ6yF1P7ReAfu2gjPybE='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -889,6 +889,7 @@ input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-
 @media (max-width:640px){.mcal{gap:3px}.mcal-d{min-height:56px;padding:4px}.mcal-p{display:none}.mcal-d.has strong{font-size:12.5px}}
 tr.sum td{border-top:2px solid var(--line2)}
 .tv-seg .seg-btn.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:600}
+#print table.p-labels .p-lbl-brand{display:flex;align-items:center;gap:6px;margin-top:4px}#print table.p-labels img.p-lbl-logo{float:none;width:auto;height:auto;max-height:28px;max-width:110px;margin:0;image-rendering:auto}
 </style>
 </head>
 <body class="gated">
@@ -912,7 +913,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.44', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.45', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1887,7 +1888,7 @@ ROUTES.settings = () => {
   <section class="card"><h2>Betriebsdaten</h2><p class="muted small">Erscheinen im Kopf von Ausdrucken und Auftragsberichten.</p>
     <div class="logo-box">${s.logo ? html`<img class="logo-prev" src="${s.logo}" alt="Ihr Firmenlogo">` : html`<div class="logo-prev empty">Kein Logo</div>`}<div><strong>Firmenlogo</strong><p class="muted small">Erscheint auf Angeboten, Rechnungen, Berichten und allen Ausdrucken${s.logoInApp ? ' sowie oben in der App' : ''}. PNG oder JPG, am besten mit transparentem oder weißem Hintergrund.</p>
     ${canCompany() ? html`<div class="row-actions"><label class="btn ${s.logo ? '' : 'primary'}">${icon('camera')} ${s.logo ? 'Logo ändern' : 'Logo hochladen'}<input type="file" accept="image/png,image/jpeg,image/webp" data-change="logo-upload" class="sr-only"></label>${s.logo ? html`<button class="btn ghost" data-act="logo-del">${icon('trash')} Entfernen</button>` : ''}</div>` : ''}
-    ${s.logo ? html`<label class="check plain"><input type="checkbox" data-change="logo-inapp" ${s.logoInApp ? 'checked' : ''} ${canCompany() ? '' : 'disabled'}><span>Logo auch oben in der App anzeigen</span></label>` : ''}</div></div>
+    ${s.logo ? html`<label class="check plain"><input type="checkbox" data-change="logo-inapp" ${s.logoInApp ? 'checked' : ''} ${canCompany() ? '' : 'disabled'}><span>Logo auch oben in der App anzeigen</span></label>` : ''}</div></div>${typeof labelLogoTpl === 'function' && featRoute('gear') ? labelLogoTpl() : ''}
     ${canCompany() ? '' : html`<p class="hint">Nur der Chef kann die Betriebsdaten ändern. Sie sehen sie nur.</p>`}<form data-form="settings-company" class="fields"><fieldset class="plain-fs full fields" ${canCompany() ? '' : 'disabled'}><div class="full"><label for="s-co">Firmenname</label><input id="s-co" name="company" maxlength="200" value="${s.company}" autocomplete="organization"></div><div><label for="s-ow">Inhaber / Ansprechpartner</label><input id="s-ow" name="owner" maxlength="200" value="${s.owner}" autocomplete="name"></div><div><label for="s-ph">Telefon</label><input id="s-ph" name="phone" maxlength="50" value="${s.phone}" type="tel" autocomplete="tel"></div><div><label for="s-st">Straße, Hausnummer</label><input id="s-st" name="street" maxlength="200" value="${s.street}" autocomplete="street-address"></div><div class="zip-city"><div><label for="s-zip">PLZ</label><input id="s-zip" name="zip" maxlength="10" value="${s.zip}" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" title="5-stellige Postleitzahl"></div><div><label for="s-city">Ort</label><input id="s-city" name="city" maxlength="200" value="${s.city}" autocomplete="address-level2"></div></div><div class="full"><label for="s-em">E-Mail</label><input id="s-em" name="email" maxlength="120" value="${s.email}" type="email" autocomplete="email"></div><div class="full"><button class="btn primary" type="submit">Betriebsdaten speichern</button></div></fieldset></form></section>
   <section class="card"><h2>Sicherheit</h2>
     ${meta && meta.encrypted ? html`<div class="alert ok"><p><strong>Passwortschutz aktiv.</strong> Alle Daten und Fotos sind auf diesem Gerät verschlüsselt (AES-256-GCM, Schlüsselableitung PBKDF2-SHA256 mit ${KDF_ITER.toLocaleString('de-DE')} Runden).</p></div>
@@ -6910,10 +6911,11 @@ GEAR_VIEWS.unit = id => {
 };
 // Etiketten: 3 Spalten, je QR + Nummer + Gerät
 // A4-Bogen mit 3 Spalten (Auswahl des Druckwegs: 37_labels.js)
-function labelsA4(list) {
+function labelsA4(list, brand = 'name') {
   const rows = []; for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3));
+  const co = /name|both/.test(brand) ? state.settings.company : '', lg = /logo|both/.test(brand) && typeof labelLogoSrc === 'function' ? labelLogoSrc() : '';
   printDoc(html`<div class="p-labels-doc"><h1>Inventar-Etiketten</h1><p class="small">${list.length} Etiketten${state.settings.company ? ' · ' + state.settings.company : ''} · zum Ausschneiden oder auf Etikettenbogen drucken</p>
-    <table class="p-labels"><tbody>${rows.map(r => html`<tr>${r.map(({ g, u }) => html`<td><img src="${qrPng(u.inv, 4)}" alt="" width="96" height="96"><div><strong>${u.inv}</strong><br><span>${g.name}</span>${state.settings.company ? html`<br><span class="small">${state.settings.company}</span>` : ''}</div></td>`)}${r.length < 3 ? raw('<td></td>'.repeat(3 - r.length)) : ''}</tr>`)}</tbody></table></div>`);
+    <table class="p-labels"><tbody>${rows.map(r => html`<tr>${r.map(({ g, u }) => html`<td><img src="${qrPng(u.inv, 4)}" alt="" width="96" height="96"><div><strong>${u.inv}</strong><br><span>${g.name}</span>${lg || co ? html`<div class="p-lbl-brand">${lg ? html`<img class="p-lbl-logo" src="${lg}" alt="">` : ''}${co ? html`<span class="small">${co}</span>` : ''}</div>` : ''}</div></td>`)}${r.length < 3 ? raw('<td></td>'.repeat(3 - r.length)) : ''}</tr>`)}</tbody></table></div>`);
 };
 
 // ---------- Scannen per Kamera (wo der Browser BarcodeDetector kennt) ----------
@@ -9643,8 +9645,34 @@ ${refs.filter(r => r.number).slice(0, 1).map(r => `<ram:InvoiceReferencedDocumen
 // Direkt an den Drucker schicken kann eine Web-App aus Sicherheitsgründen nicht – der Druckdialog bleibt immer dazwischen.
 const LABEL_PRESETS = [[30, 32, '30 × 32 mm'], [25, 25, '25 × 25 mm (DYMO 11353 / S0929120 quadratisch)'], [32, 57, '32 × 57 mm (DYMO 11354 / S0722540) hochkant'], [57, 32, '57 × 32 mm (DYMO 11354 / S0722540) quer'],
   [54, 25, '54 × 25 mm (DYMO 11352 / S0722520)'], [89, 36, '89 × 36 mm (DYMO 99012 Adressetikett)'], [62, 29, '62 × 29 mm (Brother DK-11209)']];
-const labelCfg = () => { const c = state.catalog.labels || {}; return { fmt: c.fmt === 'roll' ? 'roll' : 'a4', w: num(c.w, 200) || 30, h: num(c.h, 200) || 32, company: c.company === true }; };
-CAT_EXT.push(c => { const l = c.labels && typeof c.labels === 'object' ? c.labels : {}; return { labels: { fmt: l.fmt === 'roll' ? 'roll' : 'a4', w: Math.min(200, Math.max(10, num(l.w, 200) || 30)), h: Math.min(200, Math.max(10, num(l.h, 200) || 32)), company: l.company === true } }; });
+// Zusätzlich aufs Etikett: nichts, Firmenname, Logo oder beides. Logo: eigenes Etiketten-Logo, sonst das Firmenlogo.
+const LABEL_BRANDS = [['none', 'Nur Nummer und Gerät'], ['name', 'Firmenname'], ['logo', 'Logo'], ['both', 'Logo und Firmenname']];
+const labelBrand = l => LABEL_BRANDS.some(b => b[0] === l.brand) ? l.brand : l.company === true ? 'name' : 'none';
+const labelCfg = () => { const c = state.catalog.labels || {}; return { fmt: c.fmt === 'roll' ? 'roll' : 'a4', w: num(c.w, 200) || 30, h: num(c.h, 200) || 32, brand: labelBrand(c) }; };
+const labelLogoSrc = () => (state.catalog && state.catalog.labelLogo) || (state.settings && state.settings.logo) || '';
+CAT_EXT.push(c => { const l = c.labels && typeof c.labels === 'object' ? c.labels : {}; return { labels: { fmt: l.fmt === 'roll' ? 'roll' : 'a4', w: Math.min(200, Math.max(10, num(l.w, 200) || 30)), h: Math.min(200, Math.max(10, num(l.h, 200) || 32)), brand: labelBrand(l) },
+  labelLogo: typeof c.labelLogo === 'string' && c.labelLogo.length < 400000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(c.labelLogo) ? c.labelLogo : '' }; });
+// Logo fürs PDF: auf weißen Grund, als JPEG (DCTDecode kann jedes PDF-Programm direkt anzeigen)
+async function labelLogoJpeg(src) {
+  const img = new Image(); img.src = src; await img.decode();
+  const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+  const bin = atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]);
+  return { bytes: Uint8Array.from(bin, ch => ch.charCodeAt(0)), w: c.width, h: c.height };
+}
+// Einstellungen → Betriebsdaten: eigenes Logo nur für Etiketten (z. B. schwarz-weiß für Thermodrucker)
+function labelLogoTpl() {
+  const c = state.catalog, may = !isWorker() || canDo('edit');
+  return html`<div class="logo-box mt" id="label-logo">${c.labelLogo ? html`<img class="logo-prev" src="${c.labelLogo}" alt="Etiketten-Logo">` : html`<div class="logo-prev empty">wie Firmenlogo</div>`}<div><strong>Logo für Inventar-Etiketten</strong> <span class="muted small">(optional)</span><p class="muted small">Ohne eigenes Etiketten-Logo wird das Firmenlogo verwendet. Tipp für Etikettendrucker: eine schwarz-weiße Fassung ohne feine Details, am besten quer.</p>
+    ${may ? html`<div class="row-actions"><label class="btn small">${icon('camera')} ${c.labelLogo ? 'Etiketten-Logo ändern' : 'Etiketten-Logo hochladen'}<input type="file" accept="image/png,image/jpeg,image/webp" data-change="label-logo-upload" class="sr-only"></label>${c.labelLogo ? html`<button class="btn small ghost" data-act="label-logo-del">${icon('trash')} Entfernen</button>` : ''}</div>` : ''}</div></div>`;
+}
+CHANGES['label-logo-upload'] = async el => {
+  if (isWorker()) throw new Error('Dafür fehlt Ihnen die Berechtigung.');
+  const f = el.files && el.files[0]; el.value = ''; if (!f) return;
+  state.catalog.labelLogo = await logoFromFile(f); audit('Etiketten-Logo geändert'); persist(); keepPlace('#label-logo', rerender); toast('Etiketten-Logo gespeichert.');
+};
+ACTIONS['label-logo-del'] = () => { if (isWorker()) throw new Error('Dafür fehlt Ihnen die Berechtigung.'); state.catalog.labelLogo = ''; audit('Etiketten-Logo entfernt'); persist(); keepPlace('#label-logo', rerender); toast('Etiketten-Logo entfernt – es gilt wieder das Firmenlogo.'); };
 
 // Text auf Breite kürzen (Helvetica ≈ Arial: im Browser gemessen)
 let labelCtx = null;
@@ -9666,38 +9694,53 @@ function labelWrap(text, pt, maxPt, n, bold) {
   return out.map(l => labelFit(l, pt, maxPt, bold));
 }
 // Inhalt eines Etiketts (PDF-Befehle). Koordinaten in pt, Ursprung unten links.
-function labelPage(item, W, H, withCompany) {
-  const mm = PDF_MM, m = 1.5 * mm, out = [], fsN = Math.max(5, Math.min(9, Math.min(W, H) / mm * 0.28)), fsS = Math.max(4, fsN * 0.72), co = withCompany && state.settings.company;
+// br = { name: Firmenname oder '', logo: { w, h } oder null } – erscheint als Streifen unten
+function labelPage(item, W, H, br) {
+  const mm = PDF_MM, m = 1.5 * mm, out = [], fsN = Math.max(5, Math.min(9, Math.min(W, H) / mm * 0.28)), fsS = Math.max(4, fsN * 0.72);
+  br = br && (br.name || br.logo) ? br : null; const co = br && br.name;
   const qr = QR.encode(item.code), n = qr.length + 2; // 1 Modul Ruhezone je Seite zusätzlich zum Rand
   const txt = (s, x, y, size, bold) => out.push(`BT 0 0 0 rg ${bold ? '/F2' : '/F1'} ${pdfNum(size)} Tf ${pdfNum(x)} ${pdfNum(y)} Td (${pdfText(s)}) Tj ET`);
   const drawQr = (x0, yTop, size) => { const s = size / n; let d = '';
     qr.forEach((row, y) => row.forEach((v, x) => { if (v) d += `${pdfNum(x0 + (x + 1) * s)} ${pdfNum(yTop - (y + 2) * s)} ${pdfNum(s + 0.02)} ${pdfNum(s + 0.02)} re `; }));
     out.push('0 0 0 rg ' + d + 'f'); };
+  // Streifen mit Logo und/oder Firmenname, links oder mittig
+  const drawBrand = (x, y, w, h, center) => {
+    let lw = 0, lh = 0; const fs = Math.min(fsS, h * 0.8);
+    if (br.logo) { const ar = br.logo.w / br.logo.h; lw = Math.min(w * (co ? 0.5 : 1), h * ar); lh = lw / ar; }
+    labelCtx = labelCtx || document.createElement('canvas').getContext('2d');
+    const gap = lw && co ? 1 * mm : 0, t = co ? labelFit(co, fs, w - lw - gap) : ''; labelCtx.font = `${fs}px Arial`; const tw = t ? labelCtx.measureText(t).width : 0;
+    let x0 = center ? x + (w - lw - gap - tw) / 2 : x;
+    if (lw) { out.push(`q ${pdfNum(lw)} 0 0 ${pdfNum(lh)} ${pdfNum(x0)} ${pdfNum(y + (h - lh) / 2)} cm /Im1 Do Q`); x0 += lw + gap; }
+    if (t) txt(t, x0, y + (h - fs * 0.72) / 2, fs);
+  };
   if (W > H * 1.3) { // quer: QR links, Text rechts
     const q = H - 2 * m; drawQr(m, H - m, q);
     const x = m + q + 1 * mm, tw = W - x - m; let y = H - m - fsN;
     txt(labelFit(item.code, fsN * 1.15, tw, true), x, y, fsN * 1.15, true); y -= fsS * 1.5;
-    for (const l of labelWrap(item.name, fsS, tw, co ? 2 : 3)) { txt(l, x, y, fsS); y -= fsS * 1.2; }
-    if (co) txt(labelFit(co, fsS * 0.9, tw), x, m + 0.5 * mm, fsS * 0.9);
+    for (const l of labelWrap(item.name, fsS, tw, br ? 2 : 3)) { txt(l, x, y, fsS); y -= fsS * 1.2; }
+    if (br) drawBrand(x, m, tw, br.logo ? Math.max(fsS * 1.2, Math.min(H * 0.26, y - m + fsS * 0.2)) : fsS * 1.1, false);
   } else { // hochkant/quadratisch: QR oben, Text darunter
-    const lines = co && H > W * 1.15 ? 3 : 2, textH = fsN * 1.1 + (lines - 1) * fsS * 1.15 + 0.5 * mm;
+    const bh = !br ? 0 : br.logo ? Math.max(fsS * 1.3, H * 0.15) : fsS * 1.15, textH = fsN * 1.1 + fsS * 1.15 + bh + 0.5 * mm;
     const q = Math.min(W - 2 * m, H - 2 * m - textH); drawQr((W - q) / 2, H - m, q);
     const tw = W - 2 * m, cx = s => { labelCtx.font = `${s.b ? 'bold ' : ''}${s.pt}px Arial`; return (W - labelCtx.measureText(s.t).width) / 2; };
     let y = H - m - q - fsN * 0.95;
     const a = { t: labelFit(item.code, fsN, tw, true), pt: fsN, b: true }; txt(a.t, cx(a), y, fsN, true); y -= fsS * 1.15;
     const bName = { t: labelFit(item.name, fsS, tw), pt: fsS }; txt(bName.t, cx(bName), y, fsS); y -= fsS * 1.15;
-    if (lines === 3) { const c = { t: labelFit(co, fsS, tw), pt: fsS }; txt(c.t, cx(c), y, fsS); }
+    if (br) drawBrand(m, m, tw, Math.min(bh, y - m - fsS * 0.25), true);
   }
   return out.join('\n');
 }
-async function labelPdf(items, wMm, hMm, withCompany) {
+// brand: 'none' | 'name' | 'logo' | 'both'
+async function labelPdf(items, wMm, hMm, brand) {
   const W = wMm * PDF_MM, H = hMm * PDF_MM, objs = [], add = p => { objs.push(p); return objs.length; };
   const cat = add(null), pages = add(null), f1 = add(['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']), f2 = add(['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>']);
-  const kids = [];
+  const kids = [], src = /logo|both/.test(brand) ? labelLogoSrc() : '', lg = src ? await labelLogoJpeg(src) : null;
+  const br = { name: /name|both/.test(brand) ? state.settings.company || '' : '', logo: lg ? { w: lg.w, h: lg.h } : null };
+  const im = lg ? add([`<< /Type /XObject /Subtype /Image /Width ${lg.w} /Height ${lg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${lg.bytes.length} >>\nstream\n`, lg.bytes, '\nendstream']) : 0;
   for (const it of items) {
-    const { bytes, filter } = await pdfDeflate(labelPage(it, W, H, withCompany));
+    const { bytes, filter } = await pdfDeflate(labelPage(it, W, H, br));
     const c = add([`<< ${filter}/Length ${bytes.length} >>\nstream\n`, bytes, '\nendstream']);
-    kids.push(add([`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${pdfNum(W)} ${pdfNum(H)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`]));
+    kids.push(add([`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${pdfNum(W)} ${pdfNum(H)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${im ? ` /XObject << /Im1 ${im} 0 R >>` : ''} >> /Contents ${c} 0 R >>`]));
   }
   objs[cat - 1] = [`<< /Type /Catalog /Pages ${pages} 0 R /ViewerPreferences << /PrintScaling /None /PickTrayByPDFSize true >> >>`];
   objs[pages - 1] = [`<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`];
@@ -9715,13 +9758,15 @@ ACTIONS['inv-labels'] = async d => {
     <label class="check plain"><input type="radio" name="fmt" value="a4" ${c.fmt === 'a4' ? 'checked' : ''}><span><strong>A4-Bogen</strong> – 3 Spalten zum Ausschneiden oder auf Etikettenbogen</span></label></div>
     <div class="fields mt"><div class="full"><label for="lb-p">Etikettengröße (Breite × Höhe)</label><select id="lb-p" name="preset">${LABEL_PRESETS.map(p => html`<option value="${p[0]}x${p[1]}" ${pre === p ? 'selected' : ''}>${p[2]}</option>`)}<option value="" ${pre ? '' : 'selected'}>Eigene Größe (unten eintragen)</option></select></div>
       <div><label for="lb-w">Breite (mm)</label><input id="lb-w" name="w" inputmode="decimal" value="${fmtN(c.w)}"></div><div><label for="lb-h">Höhe (mm)</label><input id="lb-h" name="h" inputmode="decimal" value="${fmtN(c.h)}"></div>
-      <div class="full"><label class="check plain"><input type="checkbox" name="company" ${c.company ? 'checked' : ''}><span>Firmenname mitdrucken (wenn Platz ist)</span></label></div></div>
+      <div class="full"><label for="lb-b">Zusätzlich aufs Etikett</label><select id="lb-b" name="brand">${LABEL_BRANDS.map(([k, l]) => html`<option value="${k}" ${c.brand === k ? 'selected' : ''}>${l}</option>`)}</select>
+        <p class="hint">${state.catalog.labelLogo ? 'Logo: Ihr eigenes Etiketten-Logo.' : state.settings.logo ? 'Logo: Ihr Firmenlogo. Ein eigenes Logo nur für Etiketten können Sie unter Einstellungen → Betriebsdaten hinterlegen.' : 'Noch kein Logo hinterlegt (Einstellungen → Betriebsdaten).'}</p></div></div>
     <p class="hint">Breite = Seite, die quer aus dem Drucker kommt. Bei einer Größe aus der Liste gilt die Liste, sonst Ihre Eingabe.</p>`,
-    validate: x => { let [w, h] = x.preset ? x.preset.split('x').map(Number) : [parseDec(x.w), parseDec(x.h)]; if (x.fmt === 'roll' && (!(w >= 10 && w <= 200) || !(h >= 10 && h <= 200))) throw new Error('Bitte Breite und Höhe zwischen 10 und 200 mm angeben.'); return { ...x, w, h }; } });
+    validate: x => { if (/logo|both/.test(x.brand) && !labelLogoSrc()) throw new Error('Es ist noch kein Logo hinterlegt. Bitte unter Einstellungen → Betriebsdaten ein Logo hochladen oder „Firmenname“ wählen.'); let [w, h] = x.preset ? x.preset.split('x').map(Number) : [parseDec(x.w), parseDec(x.h)]; if (x.fmt === 'roll' && (!(w >= 10 && w <= 200) || !(h >= 10 && h <= 200))) throw new Error('Bitte Breite und Höhe zwischen 10 und 200 mm angeben.'); return { ...x, w, h }; } });
   if (!r) return;
-  state.catalog.labels = { fmt: r.fmt === 'roll' ? 'roll' : 'a4', w: r.w || c.w, h: r.h || c.h, company: !!r.company }; persist();
-  if (r.fmt !== 'roll') return labelsA4(list);
-  const blob = await labelPdf(list.map(({ g, u }) => ({ code: u.inv, name: g.name })), r.w, r.h, !!r.company), name = `Etiketten_${fmtN(r.w)}x${fmtN(r.h)}mm.pdf`;
+  const brand = labelBrand(r);
+  state.catalog.labels = { fmt: r.fmt === 'roll' ? 'roll' : 'a4', w: r.w || c.w, h: r.h || c.h, brand }; persist();
+  if (r.fmt !== 'roll') return labelsA4(list, brand);
+  const blob = await labelPdf(list.map(({ g, u }) => ({ code: u.inv, name: g.name })), r.w, r.h, brand), name = `Etiketten_${fmtN(r.w)}x${fmtN(r.h)}mm.pdf`;
   await modal({ title: 'Etiketten sind fertig', submit: 'PDF öffnen', body: html`<p><strong>${list.length} Etikett${list.length === 1 ? '' : 'en'}</strong> · ${fmtN(r.w)} × ${fmtN(r.h)} mm · ${name}</p>
     <ol class="small"><li>PDF öffnen und drucken (Strg+P bzw. ⌘P).</li><li>Drucker: Ihren Etikettendrucker wählen (z. B. „DYMO LabelWriter“).</li><li>Papierformat bzw. Etikett: <strong>${fmtN(r.w)} × ${fmtN(r.h)} mm</strong> (beim DYMO in den Druckereinstellungen das passende Etikett wählen).</li><li>Skalierung: <strong>100 % / Tatsächliche Größe</strong>, Ränder: keine.</li></ol>
     <p class="hint">Tipp: Erst ein Etikett testen. Steht es quer, Breite und Höhe tauschen.</p>`,
