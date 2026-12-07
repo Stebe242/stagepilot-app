@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-uqXNg5mMdnvyLFAW3awV/H38j05dVXKoEWIzW/5Q1Wg='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZxsLs79nwg19efDKsIDGnfnhBjx4C390E0Dy4WuKnD8='; style-src 'sha256-kmBzkB6wMV5ggwp61Q0z4rj2bO03C2++qpIG3skalqI='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -879,7 +879,7 @@ table.pack tr.cond-warn td{background:color-mix(in srgb,var(--orange,#e8a23a) 10
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.34', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.35', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -2428,7 +2428,7 @@ ACTIONS['reset-all'] = async () => {
 };
 async function wipeAll(keepHash) {
   await saveChain.catch(() => {}); blockSaves = true; dek = null; state = null; revokeAllPhotos();
-  try { localStorage.removeItem(LEGACY_KEY); } catch { /* ignorieren */ }
+  try { localStorage.removeItem(LEGACY_KEY); localStorage.removeItem(ACCT_KEY); } catch { /* ignorieren */ }
   if (bc) bc.postMessage({ t: 'wiped', from: TAB });
   if (db) db.close();
   await new Promise(res => { const r = indexedDB.deleteDatabase(DB_NAME); r.onsuccess = r.onerror = r.onblocked = () => res(); });
@@ -2451,12 +2451,15 @@ ACTIONS['lock'] = () => lock();
 function showGate(tpl, wide) {
   document.body.classList.add('gated'); const g = $('#gate'); g.hidden = false;
   render(g, html`<div class="gate-card ${wide ? 'wide' : ''}">${tpl}</div>`);
-  const f = g.querySelector('input:not([type=checkbox]):not([readonly]):not([hidden])'); if (f && autoFocusOk(f)) f.focus();
+  const f = g.querySelector('input:not([type=checkbox]):not([readonly]):not([hidden]):not([autocomplete=username])'); if (f && autoFocusOk(f)) f.focus();
 }
 function hideGate() { document.body.classList.remove('gated'); $('#gate').hidden = true; render('#gate', raw('')); }
 // Benutzername fürs Passwort-Ausfüllen (Safari/Schlüsselbund schlagen gespeicherte Passwörter nur mit Benutzerfeld direkt vor)
-const lockUser = () => { let em = ''; try { em = (typeof cloud !== 'undefined' && cloud && cloud.email) || ''; } catch { em = ''; }
-  return em ? html`<label for="ul-em">Konto</label><input id="ul-em" name="username" type="email" autocomplete="username" value="${em}" readonly>`
+// Die Konto-E-Mail liegt sonst nur verschlüsselt vor – im gesperrten Zustand kennt die App sie daher aus diesem Merker
+const ACCT_KEY = APP.name + ':acct';
+const acctRemember = em => { try { if (em) localStorage.setItem(ACCT_KEY, em); else localStorage.removeItem(ACCT_KEY); } catch { /* privat / voll */ } };
+const lockUser = () => { let em = ''; try { em = (typeof cloud !== 'undefined' && cloud && cloud.email) || localStorage.getItem(ACCT_KEY) || ''; } catch { em = ''; }
+  return em ? html`<label for="ul-em">E-Mail-Adresse</label><input id="ul-em" name="username" type="email" autocomplete="username" value="${em}" maxlength="200">`
     : ''; };
 function showLock() {
   showGate(html`<h1>${icon('lock')} Gesperrt</h1><p class="muted">Ihre Daten sind verschlüsselt. Bitte ${bioOn() ? `mit ${BIO_NAME()} oder Passwort` : 'Passwort eingeben'}.</p>
@@ -3618,7 +3621,7 @@ async function pageAll(path) {
 let cloudSaveChain = Promise.resolve();
 function cloudPersist() {
   if (!cloud || !dek) return Promise.resolve();
-  const snap = JSON.stringify(cloud);
+  const snap = JSON.stringify(cloud); acctRemember(cloud.email);
   cloudSaveChain = cloudSaveChain.then(async () => { await idbPut('cloud', await seal(enc.encode(snap))); if (bc) bc.postMessage({ t: 'cloud', from: TAB }); }).catch(err => console.error(err));
   return cloudSaveChain;
 }
@@ -3627,7 +3630,7 @@ async function cloudLoad() {
   if (!v) { cloud = null; cdkKey = null; return; }
   const c = JSON.parse(dec.decode(await unseal(v)));
   c.recs = c.recs || {}; c.members = c.members || []; c.assign = c.assign || [];
-  cloud = c; cdkKey = await importAes(unb64(c.cdk));
+  cloud = c; cdkKey = await importAes(unb64(c.cdk)); acctRemember(c.email);
 }
 // Nur neu laden, wenn ein anderes Fenster die Verbindungsdaten geändert hat (z. B. erneuerte Anmeldung)
 let cloudDirty = false;
@@ -5629,7 +5632,7 @@ async function recoveryHint() {
 }
 
 // ===================== Konto bzw. Betrieb selbst löschen (Art. 17 DSGVO) =====================
-async function cloudDetach() { await cloudSaveChain.catch(() => {}); await tx('readwrite', s => { s.delete('cloud'); }); cloudForget(); }
+async function cloudDetach() { acctRemember(''); await cloudSaveChain.catch(() => {}); await tx('readwrite', s => { s.delete('cloud'); }); cloudForget(); }
 function deleteZoneTpl() {
   if (!cloudOn()) return '';
   return html`<details class="adv mt"><summary>Konto${isChef() ? ' oder Betrieb' : ''} löschen</summary>
@@ -6264,6 +6267,7 @@ const packOf = o => { const p = o.pack || (o.pack = sanPack()); p.rows.forEach(r
 const packRange = o => { const p = packOf(o), from = p.from || o.start || '', to = p.to || o.end || from; return from ? { from, to: to < from ? from : to } : null; };
 const daysIn = r => r ? Math.round((new Date(r.to + 'T12:00:00') - new Date(r.from + 'T12:00:00')) / 86400000) + 1 : 1;
 const overlaps = (a, b) => a && b && a.from <= b.to && b.from <= a.to;
+const rowOpen = x => Math.max(0, x.qty - Math.min(x.back || 0, x.qty));
 const packDone = o => packOf(o).rows.every(r => r.back >= r.qty);
 // Belegung eines Geräts im Zeitraum r durch andere Aufträge: fest (Aktiv/Pausiert/Erledigt, noch nicht zurück) und angefragt (Angebot)
 function gearBooked(gearId, r, exceptId) {
@@ -6272,17 +6276,37 @@ function gearBooked(gearId, r, exceptId) {
   for (const o of state.orders) {
     if (o.id === exceptId || !o.pack || !o.pack.rows.length) continue;
     const rr = packRange(o); if (!overlaps(rr, r)) continue;
-    if (o.status === 'Erledigt' && packDone(o)) continue;
-    const n = o.pack.rows.filter(x => x.gearId === gearId).reduce((a, x) => a + x.qty, 0); if (!n) continue;
+    // Zurückgebuchte Stücke sind wieder frei – belegt ist nur, was noch nicht zurück ist
+    const n = o.pack.rows.filter(x => x.gearId === gearId).reduce((a, x) => a + rowOpen(x), 0); if (!n) continue;
     if (o.status === 'Angebot') soft += n; else hard += n;
     who.push({ o, n, soft: o.status === 'Angebot' });
   }
   return { hard, soft, who };
 }
+// Wo ist ein Gerät gerade? Aufträge mit noch nicht zurückgebuchten Stücken: unterwegs (verladen oder Zeitraum läuft) und geplant
+function gearWhere(g) {
+  const t = todayISO(), now = [], next = [];
+  for (const o of state.orders) { if (!o.pack || !o.pack.rows.length) continue;
+    const rows = o.pack.rows.filter(x => x.gearId === g.id); if (!rows.length) continue;
+    const open = rows.reduce((a, x) => a + rowOpen(x), 0); if (!open) continue;
+    const loaded = rows.reduce((a, x) => a + Math.max(0, Math.min(x.out, x.qty) - Math.min(x.back, x.qty)), 0), r = packRange(o);
+    const e = { o, open, loaded, r, soft: o.status === 'Angebot' };
+    if (loaded > 0 || (!e.soft && r && r.from <= t && r.to >= t)) now.push(e);
+    else if (r && r.from > t) next.push(e);
+    else if (!e.soft && r && r.to < t && o.status !== 'Erledigt') now.push({ ...e, late: true }); }
+  next.sort((a, b) => a.r.from.localeCompare(b.r.from));
+  return { now, next };
+}
+const gearWhereTpl = g => { const { now, next } = gearWhere(g), rng = r => r ? `${fmtD(r.from)}${r.to !== r.from ? ' – ' + fmtD(r.to) : ''}` : 'ohne Datum';
+  const line = (e, kind) => html`<div class="item"><div class="item-main"><a href="#/order/${e.o.id}/pack"><strong>${e.o.number} · ${e.o.title}</strong></a><span class="small muted">${custName(e.o)}${e.o.address ? ' · ' + e.o.address : ''} · ${rng(e.r)}</span></div>
+    <div class="item-meta"><span class="badge ${kind === 'now' ? (e.late ? 'danger' : 'warn') : e.soft ? '' : 'ok'}">${kind === 'now' ? `${e.open} Stk ${e.loaded ? 'unterwegs' : 'eingeplant'}${e.late ? ' – überfällig' : ''}` : `${e.open} Stk ${e.soft ? 'angefragt' : 'reserviert'}`}</span></div></div>`;
+  return html`<section class="card" id="gear-where"><h2>${icon('box')} Wo ist ${g.name}?</h2>
+    ${now.length ? html`<h3>Gerade unterwegs bzw. im Einsatz</h3><div class="list">${now.map(e => line(e, 'now'))}</div>` : html`<p class="muted">Zurzeit ist nichts davon unterwegs – alles im Lager${multiDepot() ? ` (${depotName(gearDepot(g))})` : ''}.</p>`}
+    ${next.length ? html`<h3 class="mt">Demnächst</h3><div class="list">${next.slice(0, 10).map(e => line(e, 'next'))}</div>` : ''}</section>`; };
 function rowAvail(o, row) {
   const g = gearById(row.gearId); if (!g) return null;
   const r = packRange(o); if (!r) return { unknown: true, stock: gearStock(g) };
-  const stock = gearStock(g), b = gearBooked(g.id, r, o.id), sameHere = packOf(o).rows.filter(x => x.gearId === g.id).reduce((a, x) => a + x.qty, 0);
+  const stock = gearStock(g), b = gearBooked(g.id, r, o.id), sameHere = packOf(o).rows.filter(x => x.gearId === g.id).reduce((a, x) => a + rowOpen(x), 0);
   return { stock, hard: b.hard, soft: b.soft, free: stock - b.hard - sameHere, freeSoft: stock - b.hard - b.soft - sameHere, who: b.who };
 }
 const packTotals = o => {
@@ -6397,10 +6421,12 @@ CHANGES['pack-num'] = el => {
   const o = ord(el.dataset.order), row = o && packOf(o).rows.find(r => r.id === el.dataset.id); if (!row) return;
   const k = el.dataset.k; if (k === 'qty' && !canDo('pack_edit')) return;
   row[k] = Math.max(0, Math.round(num(el.value, 100000))); if (k !== 'qty') row[k] = Math.min(row[k], row.qty);
-  if (k === 'back') condFit(row);
+  if (k === 'back') { condFit(row); if (row.back >= row.qty) unitsHome(o, row); }
   persist(); rerender();
 };
-ACTIONS['pack-all'] = d => { const o = ord(d.order); if (!o) return; for (const r of packOf(o).rows) { r[d.k] = r.qty; if (d.k === 'back' && !isWorker()) for (const inv of r.units) { const f = findUnit(inv), c = COND.find(x => x[0] === r.ucond[inv]); if (f && f.u.status === 'Unterwegs') { f.u.status = c ? c[2] : 'Lager'; unitLog(f.u, `Zurück von ${o.number}${c ? ': ' + c[1] : ''}`); syncGearQty(f.g); } } } audit(d.k === 'out' ? 'Packliste verladen' : 'Rücknahme vollständig', o.number); persist(); rerender(); };
+// Einzelstücke (Inventarnummern) einer vollständig zurückgebuchten Zeile: Unterwegs → Lager bzw. Zustand
+function unitsHome(o, r) { if (isWorker()) return; for (const inv of r.units) { const f = findUnit(inv), c = COND.find(x => x[0] === r.ucond[inv]); if (f && f.u.status === 'Unterwegs') { f.u.status = c ? c[2] : 'Lager'; unitLog(f.u, `Zurück von ${o.number}${c ? ': ' + c[1] : ''}`); syncGearQty(f.g); } } }
+ACTIONS['pack-all'] = d => { const o = ord(d.order); if (!o) return; for (const r of packOf(o).rows) { r[d.k] = r.qty; if (d.k === 'back') unitsHome(o, r); } audit(d.k === 'out' ? 'Packliste verladen' : 'Rücknahme vollständig', o.number); persist(); rerender(); };
 ACTIONS['pack-del'] = d => { const o = ord(d.order); if (!o || !canDo('pack_edit')) return; const p = packOf(o); p.rows = p.rows.filter(r => r.id !== d.id); persist(); rerender(); };
 ACTIONS['pack-note'] = async d => {
   const o = ord(d.order), row = o && packOf(o).rows.find(r => r.id === d.id); if (!row || !(canDo('pack_add') || canDo('pack_edit'))) return;
@@ -6494,9 +6520,9 @@ ROUTES.gear = (arg = '') => {
     <div class="actions">${invToolsTpl(list)}${isWorker() ? '' : html`<button class="btn small" data-act="gear-csv-in">CSV importieren</button><button class="btn small" data-act="gear-csv-out">CSV exportieren</button>`}</div></div>
     <p class="small muted">${md && dv !== 'all' ? html`<strong>${depotName(dv)}:</strong> ` : ''}${gearList().filter(inD).length} Geräte · ${gearList().filter(inD).reduce((a, g) => a + g.qty, 0)} Stück · ${allUnits().length} mit Inventarnummer${np ? '' : ` · Wiederbeschaffungswert ${eur(total)}`}</p>
     ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr>${gth('name', 'Gerät')}${gth('cat', 'Kategorie')}${gth('qty', 'Bestand', 'num')}${gth('inv', 'Inventar-Nr.')}${gth('out', 'heute unterwegs', 'num')}${gth('kg', 'kg', 'num')}${gth('w', 'Watt', 'num')}${np ? '' : gth('rate', 'Tagesmiete', 'num')}${gth('check', 'Prüfung')}<th></th></tr></thead><tbody>
-    ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><strong>${g.name}</strong>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}${g.plug ? html`<br><span class="small muted">${icon('bolt')} ${g.plug}</span>` : ''}${md && dv === 'all' ? html`<br><span class="badge">${depotName(gearDepot(g))}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${g.qty}${g.units && g.units.length && g.units.length !== g.qty ? html`<br><span class="small muted">${g.units.length - g.qty} n. einsatzb.</span>` : ''}</td>
+    ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><a href="#/gear/item/${g.id}" title="Details, Einzelstücke und wo es gerade ist"><strong>${g.name}</strong></a>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}${g.plug ? html`<br><span class="small muted">${icon('bolt')} ${g.plug}</span>` : ''}${md && dv === 'all' ? html`<br><span class="badge">${depotName(gearDepot(g))}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${g.qty}${g.units && g.units.length && g.units.length !== g.qty ? html`<br><span class="small muted">${g.units.length - g.qty} n. einsatzb.</span>` : ''}</td>
       <td class="small">${(g.units || []).length ? html`<a href="#/gear/item/${g.id}">${invRange(g.units)}</a>${us ? html`<br><span class="muted">${g.units.filter(u => u.status === us).map(u => u.inv).join(', ')}</span>` : ''}` : html`<a class="muted" href="#/gear/item/${g.id}">ohne Nr.</a>`}</td>
-      <td class="num">${b.hard ? html`<span class="badge ${b.hard > g.qty ? 'danger' : 'warn'}" title="${b.who.map(w => w.o.number).join(', ')}">${b.hard}</span>` : '–'}</td><td class="num">${fmtN(g.weight, 1)}</td><td class="num">${g.power || '–'}</td>${np ? '' : html`<td class="num nowrap">${eur(g.rate)}</td>`}
+      <td class="num">${b.hard ? html`<a href="#/gear/item/${g.id}" class="badge ${b.hard > g.qty ? 'danger' : 'warn'}" title="Wo? ${b.who.map(w => w.o.number + ' ' + w.o.title).join(', ')}">${b.hard}</a>` : '–'}</td><td class="num">${fmtN(g.weight, 1)}</td><td class="num">${g.power || '–'}</td>${np ? '' : html`<td class="num nowrap">${eur(g.rate)}</td>`}
       <td class="small">${g.checkDue ? html`<span class="${g.checkDue < todayISO() ? 'warn-text' : ''}">${fmtD(g.checkDue)}</span>` : '–'}</td>
       <td class="nowrap"><a class="icon-btn" href="#/gear/item/${g.id}" title="Einzelstücke & Inventarnummern" aria-label="Einzelstücke ${g.name}">${icon('box')}</a>${isWorker() ? '' : html`<button class="icon-btn" data-act="gear-edit" data-id="${g.id}" aria-label="${g.name} bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="gear-del" data-id="${g.id}" aria-label="${g.name} löschen">${icon('trash')}</button>`}</td></tr>`; })}
     </tbody></table></div>` : empty(gearList().length ? 'Nichts gefunden.' : 'Noch kein Equipment angelegt.', gearList().length ? '' : 'Legen Sie Geräte einzeln an oder importieren Sie eine Liste (CSV aus Excel).', gearList().length ? '' : html`<button class="btn primary" data-act="gear-new">${icon('plus')} Erstes Gerät</button><button class="btn" data-act="gear-csv-in">CSV importieren</button>`)}
@@ -6725,7 +6751,7 @@ ACTIONS['inv-scan'] = d => { const f = findUnit(d.code); if (!f) { toast(`„${d
 GEAR_VIEWS.item = id => {
   const g = gearById(id); if (!g) return empty('Gerät nicht gefunden.');
   const units = g.units || [];
-  return html`<section class="card"><div class="card-head"><h2>${g.name} <span class="muted small">· ${g.cat}</span></h2><div class="actions"><button class="btn primary" data-act="unit-add" data-id="${g.id}">${icon('plus')} Einzelstücke anlegen</button>${units.length ? html`<button class="btn" data-act="inv-labels" data-ids="${units.map(u => u.id).join(',')}">${icon('printer')} Etiketten</button>` : ''}</div></div>
+  return html`${gearWhereTpl(g)}<section class="card"><div class="card-head"><h2>${g.name} <span class="muted small">· ${g.cat}</span></h2><div class="actions"><button class="btn primary" data-act="unit-add" data-id="${g.id}">${icon('plus')} Einzelstücke anlegen</button>${units.length ? html`<button class="btn" data-act="inv-labels" data-ids="${units.map(u => u.id).join(',')}">${icon('printer')} Etiketten</button>` : ''}</div></div>
     <p class="muted small">${units.length ? `${units.length} Einzelstücke · einsatzbereit ${units.filter(u => UNIT_USABLE.has(u.status)).length} · unterwegs ${units.filter(u => u.status === 'Unterwegs').length}. Der Bestand für Packlisten wird aus den einsatzbereiten Stücken berechnet (defekte, vermisste und ausgemusterte zählen nicht).` : `Bisher nur als Menge erfasst (${g.qty} Stück). Mit Einzelstücken bekommt jedes Gerät eine Inventarnummer mit QR-Etikett und eine eigene Historie.`}</p>
     ${units.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Inventar-Nr.</th><th>Seriennr.</th><th>Status</th><th>Gekauft</th><th class="num">Preis</th><th>Notiz</th><th></th></tr></thead><tbody>
       ${units.map(u => html`<tr><td><a href="#/gear/unit/${u.id}"><strong>${u.inv}</strong></a></td><td class="small">${u.serial || '–'}</td>
