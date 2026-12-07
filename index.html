@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-EWksqz6w2i7JMSbthXu8IsOrdctFydg5AcElM5+uO1U='; style-src 'sha256-Ryte6L/H67FDm5afUowtLJWwJ+2+st8oddWjQ3Z3FrE='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5J140U0Jp/D7PizcRE2T3mWXJcYe1I9uBY2gDpVahmI='; style-src 'sha256-Ryte6L/H67FDm5afUowtLJWwJ+2+st8oddWjQ3Z3FrE='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -860,7 +860,7 @@ th.num .th-sort{flex-direction:row-reverse}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.27', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.28', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -876,7 +876,8 @@ const LEGACY_KEY = 'stagepilot_v11_local';
 const STATUS = ['Angebot', 'Aktiv', 'Pausiert', 'Erledigt'];
 const PRIO = ['Niedrig', 'Normal', 'Hoch', 'Dringend'];
 const TYPES = ['Hochzeit', 'Geburtstag / Privatfeier', 'Firmenfeier', 'Club / Party', 'Konzert', 'Festival', 'Stadtfest / Open Air', 'Theater / Kultur', 'Konferenz / Tagung', 'Messe', 'Vermietung (ohne Personal)', 'Sonstiges'];
-const CATS = ['Vorher', 'Während', 'Nachher', 'Mängel', 'Rider'];
+const CATS = ['Vorher', 'Während', 'Nachher', 'Schäden', 'Rider'];
+const catFix = c => c === 'Mängel' ? 'Schäden' : c; // ältere Daten (Phase hieß „Mängel“)
 const AUTOLOCK = [0, 5, 10, 15, 30, 60];
 const TEMPLATES = {
   ton: { title: 'Aufbau Ton', items: ['Stromanschluss geprüft (Spannung, FI, Absicherung)', 'Lautsprecher aufgebaut und gesichert (Stative, Ketten, Safeties)', 'Kabelwege verlegt und abgedeckt (Kabelbrücken)', 'Multicore / Stagebox angeschlossen', 'Line-Check aller Eingänge', 'Monitorwege eingepegelt', 'Einmessung / Systemcheck', 'Funkfrequenzen geprüft und angemeldet', 'Ersatzkabel und Batterien bereit'] },
@@ -886,7 +887,7 @@ const TEMPLATES = {
   dj: { title: 'DJ-Einsatz / Hochzeit', items: ['Ablaufplan mit Brautpaar/Veranstalter abgestimmt', 'Musikwünsche und No-Go-Liste übernommen', 'Erster Tanz / besondere Titel bereitgelegt', 'Moderations-Mikrofon getestet', 'Lautstärke- und Sperrzeiten der Location geklärt', 'Backup-Zuspieler (Laptop/Stick) bereit', 'Ansprechpartner vor Ort (Trauzeugen, Location) bekannt', 'GEMA-Anmeldung durch Veranstalter geklärt'] },
   band: { title: 'Band-Betreuung', items: ['Technical Rider erhalten und geprüft', 'Kanalliste und Stageplot abgestimmt', 'Backline geklärt (wer bringt was)', 'Monitorwünsche (Wedges/In-Ear) geklärt', 'Zeitplan Get-in, Soundcheck, Show an Band geschickt', 'Parkplatz / Ladezone für Band organisiert', 'Hospitality und Garderobe vorbereitet', 'Soundcheck durchgeführt', 'Changeover geplant'] },
   abbau: { title: 'Abbau & Verladung', items: ['Strom erst nach Abbau der Geräte trennen', 'Kabel aufgeschossen und gezählt', 'Alles laut Packliste zurück (Rückgabe-Haken)', 'Schäden und Verluste notiert', 'Location besenrein übergeben', 'Fahrzeug gesichert beladen (Ladungssicherung)'] },
-  abnahme: { title: 'Übergabe an Veranstalter', items: ['Technik vorgeführt und erklärt', 'Ansprechpartner und Notfallnummer übergeben', 'Mängel/Abweichungen festgehalten', 'Übergabe unterschrieben'] }
+  abnahme: { title: 'Übergabe an Veranstalter', items: ['Technik vorgeführt und erklärt', 'Ansprechpartner und Notfallnummer übergeben', 'Schäden/Abweichungen festgehalten', 'Übergabe unterschrieben'] }
 };
 
 
@@ -1052,7 +1053,7 @@ function sanitizeState(o) {
   for (const x of st.orders) if (!x.number) x.number = nextNumberFor(st);
   const oids = new Set(st.orders.map(x => x.id));
   st.tasks = arr(o.tasks).filter(t => t && typeof t === 'object').slice(0, 50000).map(t => ({ id: uniq(t.id), text: S(t.text).trim(), done: t.done === true, priority: E(t.priority, PRIO, 'Normal'), due: D(t.due), orderId: oids.has(t.orderId) ? t.orderId : '', createdAt: TS(t.createdAt) })).filter(t => t.text);
-  st.photos = arr(o.photos).filter(p => p && typeof p === 'object' && (oids.has(p.orderId) || (!p.orderId && ID(p.bandId)))).map(p => ({ id: uniq(p.id), orderId: p.orderId || '', category: E(p.category, CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: TS(p.date), size: N(p.size), ...(ID(p.actId) ? { actId: p.actId } : {}), ...(!p.orderId && ID(p.bandId) ? { bandId: p.bandId } : {}) }));
+  st.photos = arr(o.photos).filter(p => p && typeof p === 'object' && (oids.has(p.orderId) || (!p.orderId && ID(p.bandId)))).map(p => ({ id: uniq(p.id), orderId: p.orderId || '', category: E(catFix(p.category), CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: TS(p.date), size: N(p.size), ...(ID(p.actId) ? { actId: p.actId } : {}), ...(!p.orderId && ID(p.bandId) ? { bandId: p.bandId } : {}) }));
   sanTopExtras(o, st);
   st.audit = arr(o.audit).filter(a => a && typeof a === 'object').slice(-LIMITS.audit).map(a => ({ ts: TS(a.ts), action: S(a.action, 80), detail: S(a.detail, 200) }));
   return st;
@@ -1083,7 +1084,7 @@ function migrateLegacy(d) {
       if (!m) continue;
       let bytes; try { bytes = unb64(m[1]); } catch { continue; }
       const pid = uid(); photos.set(pid, bytes);
-      st.photos.push({ id: pid, orderId: id, category: E(p.category, CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: parseDeDate(p.date) || now, size: bytes.length });
+      st.photos.push({ id: pid, orderId: id, category: E(catFix(p.category), CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: parseDeDate(p.date) || now, size: bytes.length });
     }
   }
   if (Number.isInteger(d.seq) && d.seq > 0) st.seq[new Date().getFullYear()] = d.seq - 1;
@@ -1595,7 +1596,7 @@ function checklistTpl(o) {
   return html`<div class="card-head"><h2>Checkliste: ${cl.title}</h2><span class="badge ${n && d === n ? 'ok' : ''}">${d} / ${n}${n && d === n ? ' ✓' : ''}</span></div>${progress(p)}
   <ul class="checklist">${cl.items.map(i => html`<li><label class="check"><input type="checkbox" data-change="cl-toggle" data-order="${o.id}" data-id="${i.id}" ${i.done ? 'checked' : ''}><span>${i.text}${clMark(i) ? html`<span class="small muted cl-by">✓ ${clMark(i)}</span>` : ''}</span></label><button class="icon-btn" data-act="cl-del" data-order="${o.id}" data-id="${i.id}" aria-label="Punkt „${i.text}“ entfernen" title="Entfernen">${icon('trash')}</button></li>`)}</ul>
   ${n ? '' : html`<p class="muted small">Noch keine Punkte.</p>`}
-  <form data-form="cl-add" data-order="${o.id}" class="inline-form"><label class="sr-only" for="cla-${o.id}">Neuer Checklistenpunkt</label><input id="cla-${o.id}" name="text" required maxlength="200" placeholder="Eigenen Punkt hinzufügen, z. B. Materialreste entsorgt"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
+  <form data-form="cl-add" data-order="${o.id}" class="inline-form"><label class="sr-only" for="cla-${o.id}">Neuer Checklistenpunkt</label><input id="cla-${o.id}" name="text" required maxlength="200" placeholder="Eigenen Punkt hinzufügen, z. B. Gaffa-Reste entfernt"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
   <div class="row-actions"><button class="btn ghost small" data-act="cl-reset" data-order="${o.id}">Häkchen zurücksetzen</button><button class="btn ghost small" data-act="cl-save-tpl" data-order="${o.id}">Als Vorlage speichern</button><button class="btn ghost small" data-act="cl-remove" data-order="${o.id}">Checkliste entfernen</button></div>`;
 }
 function photoCard(p) {
@@ -1641,7 +1642,7 @@ ROUTES.dashboard = () => {
     <section class="card"><div class="card-head"><h2>Heute & überfällig</h2><a class="small" href="#/tasks">Alle Aufgaben →</a></div>${over.length + dueToday.length ? html`<div class="list">${[...over, ...dueToday].slice(0, 6).map(x => taskRow(x))}</div>` : html`<p class="muted">Nichts überfällig, nichts für heute. Sehr gut! 🎉</p>`}</section>
   </div>
   <div class="grid2">
-    <section class="card" data-feat="sites"><div class="card-head"><h2>Aktuelle Einsätze</h2><a class="small" href="#/sites">Alle Einsätze →</a></div>${active.length ? active.slice(0, 5).map(o => html`<div class="dash-row"><div><a href="#/order/${o.id}">${o.title}</a><div class="muted small">${custName(o)} · ${o.address || 'Keine Adresse'}</div></div>${o.end ? html`<span class="badge ${o.end < t ? 'danger' : ''}">bis ${fmtD(o.end)}</span>` : ''}</div>`) : html`<p class="muted">Aktuell keine aktiven Baustellen.</p>`}</section>
+    <section class="card" data-feat="sites"><div class="card-head"><h2>Aktuelle Einsätze</h2><a class="small" href="#/sites">Alle Einsätze →</a></div>${active.length ? active.slice(0, 5).map(o => html`<div class="dash-row"><div><a href="#/order/${o.id}">${o.title}</a><div class="muted small">${custName(o)} · ${o.address || 'Keine Adresse'}</div></div>${o.end ? html`<span class="badge ${o.end < t ? 'danger' : ''}">bis ${fmtD(o.end)}</span>` : ''}</div>`) : html`<p class="muted">Aktuell keine laufenden Einsätze.</p>`}</section>
     <section class="card" data-feat="checklists"><div class="card-head"><h2>Checklisten-Fortschritt</h2><a class="small" href="#/checklists">Zu den Checklisten →</a></div>${cls.length ? cls.slice(0, 5).map(o => { const d = o.checklist.items.filter(i => i.done).length, n = o.checklist.items.length; return html`<div class="dash-row"><div class="grow"><a href="#/order/${o.id}">${o.title}</a><div class="muted small">${o.checklist.title} · ${d} von ${n} erledigt</div>${progress(pct(d, n), 'gold')}</div></div>`; }) : html`<p class="muted">Keine offenen Checklisten.</p>`}</section>
   </div>`;
 };
@@ -1848,7 +1849,7 @@ ROUTES.info = () => {
     <li>Keine Fremdbibliotheken – keine Abhängigkeiten von Drittanbietern (SBOM: nur Eigenentwicklung)</li></ul></section></div>
   <div class="grid2">
   <section class="card"><h2>Datenschutz</h2>${syncOn() ? html`<p>Dieses Gerät ist mit dem Betrieb <strong>${cloud.cname}</strong> verbunden, der Team-Abgleich ist eingeschaltet. Daten und Fotos werden auf dem Gerät verschlüsselt und nur als Chiffrat an den Server (Supabase, Rechenzentrum in der EU/Irland) übertragen. Der Server kennt E-Mail-Adressen der Konten, Rollen, Zeitstempel und Datensatzgrößen – aber keine Inhalte.</p>` : cloudOn() ? html`<p>Dieses Gerät ist mit dem Konto <strong>${cloud.email}</strong> (Betrieb ${cloud.cname}) verbunden. Der Server (EU/Irland) kennt nur E-Mail-Adresse, Betriebsnamen und Anmeldezeitpunkte. <strong>Ihre Betriebsdaten werden nicht übertragen</strong>, solange der Team-Abgleich aus ist. Keine Cookies, kein Tracking.</p>` : html`<p>Dieses Gerät ist mit keinem Konto verbunden. Alle Daten liegen ausschließlich lokal in diesem Browser. Keine Cookies, kein Tracking.</p>`}<p>Online-Links (Angebot annehmen, Kundenportal, Anfrageformular u. a.): Inhalt und Einsendungen werden mit einem eigenen Schlüssel verschlüsselt, der nur im Link hinter dem # steht. Der Server speichert nur Chiffrate; Fotos und Dateien werden spätestens 30 Tage nach Ablauf eines Links gelöscht. Weisen Sie in Ihrer Datenschutzerklärung darauf hin und hinterlegen Sie deren Adresse unter Einstellungen → Anfrageformular.</p><p class="muted">Sie als Betrieb sind für die gespeicherten Kundendaten Verantwortlicher im Sinne der DSGVO. Unterstützende Funktionen: Datenauskunft je Kunde (Art. 15), Löschen je Kunde (Art. 17), Export (Art. 20).</p></section>
-  <section class="card"><h2>Bekannte Einschränkungen</h2><ul><li>Team-Betrieb: Werden Daten gleichzeitig offline auf mehreren Geräten geändert, werden Listen zusammengeführt, bei einzelnen Feldern gilt die zuletzt übertragene Änderung.</li><li>Team-Betrieb: Entfernte Teammitglieder behalten Daten, die bereits auf ihren Geräten gespeichert waren; der Betriebsschlüssel wird in dieser Version nicht gewechselt.</li><li>Ein vergessenes Passwort setzt der Chef mit seinem Wiederherstellungsschlüssel zurück, Büro und Mitarbeiter mit einem Link vom Chef. Den Wiederherstellungsschlüssel unbedingt aufbewahren.</li><li>Bei Nutzung als lokal geöffnete Datei sind keine automatischen Updates möglich – neue Versionen müssen manuell geöffnet werden.</li><li>Wird der Browser-Speicher gelöscht („Browserdaten löschen“), sind die Daten ohne Backup verloren.</li><li>Keine Buchhaltung: Rechnungen und DATEV-Export ersetzen keine Finanzbuchhaltung; die Aufbewahrung nach GoBD (z. B. durch Ihren Steuerberater) bleibt Ihre Aufgabe.</li><li>Die Zeiterfassung ist eine Arbeitshilfe; Preise und Materialwerte im Katalog sind Beispielwerte.</li></ul></section></div>
+  <section class="card"><h2>Bekannte Einschränkungen</h2><ul><li>Team-Betrieb: Werden Daten gleichzeitig offline auf mehreren Geräten geändert, werden Listen zusammengeführt, bei einzelnen Feldern gilt die zuletzt übertragene Änderung.</li><li>Team-Betrieb: Entfernte Teammitglieder behalten Daten, die bereits auf ihren Geräten gespeichert waren; der Betriebsschlüssel wird in dieser Version nicht gewechselt.</li><li>Ein vergessenes Passwort setzt der Chef mit seinem Wiederherstellungsschlüssel zurück, Büro und Mitarbeiter mit einem Link vom Chef. Den Wiederherstellungsschlüssel unbedingt aufbewahren.</li><li>Bei Nutzung als lokal geöffnete Datei sind keine automatischen Updates möglich – neue Versionen müssen manuell geöffnet werden.</li><li>Wird der Browser-Speicher gelöscht („Browserdaten löschen“), sind die Daten ohne Backup verloren.</li><li>Keine Buchhaltung: Rechnungen und DATEV-Export ersetzen keine Finanzbuchhaltung; die Aufbewahrung nach GoBD (z. B. durch Ihren Steuerberater) bleibt Ihre Aufgabe.</li><li>Die Zeiterfassung ist eine Arbeitshilfe; Preise im Katalog sind Beispielwerte.</li></ul></section></div>
   ${APP.stage ? html`<div class="alert warn"><p><strong>${APP.stage}:</strong> Diese Version dient der Erprobung und ist noch nicht für den Produktivbetrieb freigegeben. Sie erfüllt noch nicht alle Anforderungen der EU-Verordnung über Cyberresilienz (CRA).</p></div>` : ''}`;
 };
 
@@ -2135,7 +2136,7 @@ const fileDate = () => todayISO();
 ACTIONS['txt-addresses'] = () => {
   const L = ['STAGEPILOT – ADRESSLISTE', 'Erstellt: ' + new Date().toLocaleString('de-DE'), '', 'KUNDENADRESSEN', '------------------------------'];
   [...state.customers].sort(byText('name')).forEach((c, i) => { L.push(`${i + 1}. ${c.name}`); if (c.contact) L.push('   Ansprechpartner: ' + c.contact); if (custAddr(c)) L.push('   Adresse: ' + custAddr(c)); if (c.phone) L.push('   Telefon: ' + c.phone); if (c.email) L.push('   E-Mail: ' + c.email); L.push(''); });
-  L.push('BAUSTELLEN-/AUFTRAGSADRESSEN', '------------------------------');
+  L.push('VERANSTALTUNGSORTE / AUFTRAGSADRESSEN', '------------------------------');
   state.orders.forEach((o, i) => { L.push(`${i + 1}. ${o.number} – ${o.title}`, '   Kunde: ' + custName(o), '   Adresse: ' + (o.address || 'Keine Adresse hinterlegt'), ''); });
   download(`StagePilot_Adressen_${fileDate()}.txt`, L.join('\r\n'), 'text/plain;charset=utf-8'); audit('Export', 'Adressliste TXT'); persist();
 };
@@ -2201,7 +2202,7 @@ ACTIONS['order-print'] = d => {
   ${o.checklist ? html`<h2>Checkliste: ${o.checklist.title}</h2>${o.checklist.items.map(i => html`<div class="p-item">${i.done ? '☑' : '☐'} ${i.text}${clMark(i) ? html` <span class="small">(${clMark(i)})</span>` : ''}</div>`)}` : ''}
   ${ts.length ? html`<h2>Aufgaben</h2>${ts.map(t => html`<div class="p-item">${t.done ? '☑' : '☐'} ${t.text}${t.due ? ' – fällig ' + fmtD(t.due) : ''}</div>`)}` : ''}
   ${CATS.map(cat => { const items = ps.filter(p => p.category === cat); return items.length ? html`<h2>Fotos: ${cat}</h2><div class="p-photos">${items.map(p => html`<figure><img data-photo="${p.id}" alt="${cat}"><figcaption>${fmtDT(p.date)}${p.note ? ' – ' + p.note : ''}</figcaption></figure>`)}</div>` : ''; })}
-  <h2>Abnahme</h2><p>Die oben beschriebenen Leistungen wurden ☐ ohne Mängel ☐ mit folgenden Mängeln/Restarbeiten abgenommen:</p><p>__________________________________________________________________________________</p><p>__________________________________________________________________________________</p>
+  <h2>Übergabe</h2><p>Technik und Leistung wurden ☐ ohne Beanstandung ☐ mit folgenden Schäden / offenen Punkten übergeben:</p><p>__________________________________________________________________________________</p><p>__________________________________________________________________________________</p>
   <div class="sign"><div>Ort, Datum, Unterschrift Auftraggeber</div><div>Ort, Datum, Unterschrift Auftragnehmer</div></div>
   <div class="p-foot">${APP.name} ${APP.version}</div>`);
 };
@@ -2765,7 +2766,7 @@ ROUTES.order = arg => {
   for (const [k, f] of Object.entries(OTAB_COUNT)) counts[k] = f(o);
   const body = { '': orderOverview, aufmass: aufmassTpl, angebot: angebotTpl, material: materialTpl, zeiten: zeitenTpl, tagebuch: tagebuchTpl, abnahme: abnahmeTpl, rechnung: rechnungTpl, fotos: oo => html`<section class="card">${photosTpl(oo)}</section>`, ...OTAB_VIEW }[T](o);
   return html`<a class="back" href="#/orders">${icon('back')} Aufträge</a>
-  <div class="topline"><div><div class="eyebrow">${o.number} · ${o.type}</div><h1>${o.title}</h1><p class="sub">${c ? html`<a href="#/customer/${c.id}">${c.name}</a>` : o.cName || 'Kein Kunde'} · ${badge(o.status)} ${prioBadge(o.priority)}${o.acceptance ? html` <span class="badge ok">abgenommen ${fmtD(o.acceptance.date)}</span>` : ''}</p></div>
+  <div class="topline"><div><div class="eyebrow">${o.number} · ${o.type}</div><h1>${o.title}</h1><p class="sub">${c ? html`<a href="#/customer/${c.id}">${c.name}</a>` : o.cName || 'Kein Kunde'} · ${badge(o.status)} ${prioBadge(o.priority)}${o.acceptance ? html` <span class="badge ok">übergeben ${fmtD(o.acceptance.date)}</span>` : ''}</p></div>
   <div class="actions"><label class="sr-only" for="ost">Status ändern</label><select id="ost" data-change="order-status" data-id="${o.id}">${STATUS.map(s => html`<option ${s === o.status ? 'selected' : ''}>${s}</option>`)}</select>
   ${isWorker() ? '' : html`<button class="btn" data-act="order-edit" data-id="${o.id}">${icon('edit')} Bearbeiten</button><button class="btn" data-act="appt-send" data-order="${o.id}" title="${o.confirmedAt ? 'Termin gesendet am ' + fmtDT(o.confirmedAt) : 'Termin an Kunden senden'}">${icon('calendar')} Termin senden${o.confirmedAt ? ' ✓' : ''}</button>`}<button class="btn" data-act="order-print" data-id="${o.id}">${icon('printer')} Auftragsbericht</button>${isWorker() ? '' : html`<button class="btn ghost" data-act="order-del" data-id="${o.id}" aria-label="Auftrag löschen" title="Auftrag löschen">${icon('trash')}</button>`}</div></div>
   <nav class="otabs" aria-label="Bereiche des Auftrags">${OTABS.filter(t => tabAllowed(t[0])).map(([k, l]) => html`<a href="#/order/${o.id}${k ? '/' + k : ''}" class="${k === T ? 'active' : ''}" ${k === T ? raw('aria-current="page"') : ''}>${l}${counts[k] ? html` <span class="count">${counts[k]}</span>` : ''}</a>`)}</nav>
@@ -2781,11 +2782,11 @@ function orderOverview(o) {
       <div class="kv"><span>Stunden (Ist / Plan)</span><a href="#/order/${o.id}/zeiten">${fmtH(ist)}${plan ? ' / ' + fmtH(plan) : ''}</a></div>
       ${plan ? progress(pct(ist, plan), ist > plan ? '' : 'gold') : ''}
       <div class="kv"><span>Offene Schäden</span><a href="#/order/${o.id}/abnahme">${openDef}</a></div>
-      <div class="kv"><span>Abnahme / Gewährleistung</span><a href="#/order/${o.id}/abnahme">${o.acceptance ? `${fmtD(o.acceptance.date)} · bis ${fmtD(warrantyEnd(o))}` : 'noch nicht abgenommen'}</a></div>
+      <div class="kv"><span>Übergabe</span><a href="#/order/${o.id}/abnahme">${o.acceptance ? `${fmtD(o.acceptance.date)} · ${accLabel(o.acceptance.result)}` : 'noch nicht übergeben'}</a></div>
       ${ist > plan && plan ? html`<p class="small warn-text">Die geplanten Stunden sind um ${fmtH(ist - plan)} überschritten.</p>` : ''}</section>
   </div>
   <div class="grid2"><section class="card"><div class="card-head"><h2>Aufgaben</h2><span class="badge">${openN} offen</span></div>
-      <form data-form="task-quick" data-order="${o.id}" class="inline-form"><label class="sr-only" for="tq-${o.id}">Neue Aufgabe</label><input id="tq-${o.id}" name="text" required maxlength="200" placeholder="Neue Aufgabe, z. B. Material bestellen"><label class="sr-only" for="tqd-${o.id}">Fällig am</label><input id="tqd-${o.id}" type="date" name="due"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
+      <form data-form="task-quick" data-order="${o.id}" class="inline-form"><label class="sr-only" for="tq-${o.id}">Neue Aufgabe</label><input id="tq-${o.id}" name="text" required maxlength="200" placeholder="Neue Aufgabe, z. B. Ersatz-Akkus bestellen"><label class="sr-only" for="tqd-${o.id}">Fällig am</label><input id="tqd-${o.id}" type="date" name="due"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
       <div class="list mt">${tasks.length ? tasks.map(t => taskRow(t, false)) : html`<p class="muted small">Noch keine Aufgaben für diesen Auftrag.</p>`}</div></section>
     <section class="card">${checklistTpl(o)}</section></div>${assignCard(o)}`;
 }
@@ -2845,7 +2846,7 @@ ACTIONS['room-del'] = d => {
 
 // ---------- Angebot ----------
 function angebotTpl(o) {
-  if (!o.offer) return html`<section class="card">${empty('Noch kein Angebot', o.rooms.length ? 'Leistungen aus dem Katalog übernehmen – die Mengen kommen automatisch aus dem Aufmaß.' : 'Tipp: Erst das Aufmaß erfassen, dann werden die Mengen automatisch übernommen.', html`<button class="btn primary" data-act="offer-create" data-order="${o.id}">${icon('plus')} Angebot erstellen</button>${o.rooms.length ? '' : html`<a class="btn" href="#/order/${o.id}/aufmass">${icon('ruler')} Zum Aufmaß</a>`}`)}</section>`;
+  if (!o.offer) return html`<section class="card">${empty('Noch kein Angebot', 'Positionen kommen aus dem Leistungskatalog, die Geräte aus der Packliste – Mietpreise und Personal lassen sich danach anpassen.', html`<button class="btn primary" data-act="offer-create" data-order="${o.id}">${icon('plus')} Angebot erstellen</button>`)}</section>`;
   const of = o.offer, c = offerCalc(o), t = orderTotals(o);
   const inp = (i, f, type, cls, extra = '') => html`<input id="oi-${i.id}-${f}" class="tbl-input ${cls}" ${raw(type === 'num' ? 'type="number" step="0.01" min="0" inputmode="decimal"' : 'maxlength="500"')} value="${i[f]}" data-change="offer-item" data-order="${o.id}" data-id="${i.id}" data-f="${f}" aria-label="${f}" ${raw(extra)}>`;
   return html`<section class="card"><div class="card-head"><h2>Angebot ${of.number}</h2><div class="actions"><label class="sr-only" for="ofs">Status</label><select id="ofs" data-change="offer-status" data-order="${o.id}">${OFFER_STATUS.map(s => html`<option ${s === of.status ? 'selected' : ''}>${s}</option>`)}</select><button class="btn primary" data-act="offer-print" data-order="${o.id}">${icon('printer')} Drucken / PDF</button><button class="btn" data-act="mail-send" data-kind="offer" data-order="${o.id}">${icon('mail')} Per E-Mail</button><button class="btn ghost" data-act="offer-del" data-order="${o.id}" aria-label="Angebot löschen" title="Angebot löschen">${icon('trash')}</button></div></div>
@@ -2877,7 +2878,7 @@ ACTIONS['offer-catalog'] = async d => {
   const other = groups.filter(([g]) => !tradeMine(g) && g !== tr);
   const grp = ([g, list]) => html`<details class="cat-group" ${g === tr || g === 'Allgemein' || my.includes(g) ? raw('open') : ''}><summary>${g} <span class="count">${list.length}</span></summary>${list.map(s => html`<label class="check plain cat-line"><input type="checkbox" name="s_${s.id}"><span>${s.title}<span class="small muted"> · ${eur(s.price)}/${s.unit}${s.basis !== 'manual' ? ` · ${fmtN(t[s.basis])} ${BASIS_UNIT[s.basis]} aus Aufmaß` : ''}</span></span></label>`)}</details>`;
   const r = await modal({ title: 'Leistungen aus dem Katalog übernehmen', wide: true, submit: 'Ausgewählte übernehmen',
-    body: html`<p class="muted small">${o.rooms.length ? `Mengen aus dem Aufmaß: Wand ${fmtN(t.wall)} m² · Decke ${fmtN(t.ceiling)} m² · Boden ${fmtN(t.floor)} m² · Sockel ${fmtN(t.skirting)} m. Manuelle Positionen starten mit Menge 1.` : 'Noch kein Aufmaß – Mengen können Sie anschließend eintragen.'}</p>
+    body: html`<p class="muted small">${o.rooms.length ? `Mengen aus dem Aufmaß: Wand ${fmtN(t.wall)} m² · Decke ${fmtN(t.ceiling)} m² · Boden ${fmtN(t.floor)} m² · Sockel ${fmtN(t.skirting)} m. Manuelle Positionen starten mit Menge 1.` : 'Alle Positionen starten mit Menge 1 – Tage, Stunden oder Stückzahl tragen Sie danach im Angebot ein.'}</p>
     ${groups.filter(([g]) => tradeMine(g) || g === tr).map(grp)}${other.length ? html`<details class="cat-group cat-more"><summary>Weitere Bereiche <span class="count">${other.length}</span></summary>${other.map(grp)}</details>` : ''}`,
     validate: dd => { const ids = Object.keys(dd).filter(k => k.startsWith('s_')).map(k => k.slice(2)); if (!ids.length) throw new Error('Bitte mindestens eine Leistung auswählen.'); return ids; } });
   if (!r) return;
@@ -3077,23 +3078,24 @@ function tagebuchTpl(o) {
   return html`<div class="grid2"><section class="card"><h2>Neuer Eintrag</h2><form data-form="diary-add" data-order="${o.id}" class="fields">
     <div><label for="dy-d">Datum</label><input id="dy-d" name="date" type="date" required value="${todayISO()}"></div><div><label for="dy-w">Wetter</label><select id="dy-w" name="weather"><option value="">–</option>${WEATHER.map(w => html`<option>${w}</option>`)}</select></div>
     <div class="full"><label for="dy-s">Personal / Firmen vor Ort</label><input id="dy-s" name="staff" maxlength="200" placeholder="z. B. 2 Techniker, 1 Stagehand, Rigger Fa. X"></div>
-    <div class="full"><label for="dy-t">Ausgeführte Arbeiten, Besonderheiten, Behinderungen *</label><textarea id="dy-t" name="text" required maxlength="3000"></textarea></div>
+    <div class="full"><label for="dy-t">Ablauf, Vorkommnisse, Verzögerungen, Zusatzleistungen *</label><textarea id="dy-t" name="text" required maxlength="3000"></textarea></div>
     <div class="full"><button class="btn primary" type="submit">${icon('plus')} Eintrag speichern</button></div></form>
     <p class="hint">Ein lückenloses Einsatzprotokoll hilft bei Streit über Verzögerungen, Schäden und Mehrleistungen.</p></section>
   <section class="card"><div class="card-head"><h2>Einträge</h2>${list.length ? html`<button class="btn small" data-act="print-diary" data-order="${o.id}">${icon('printer')} Drucken</button>` : ''}</div>
   ${list.length ? html`<div class="list">${list.map(e => html`<div class="item"><div class="item-main"><div class="item-top"><strong>${DAYS[(new Date(e.date + 'T12:00:00').getDay() + 6) % 7]}, ${fmtD(e.date)}</strong>${e.weather ? html`<span class="badge">${e.weather}</span>` : ''}</div>${e.staff ? html`<span class="small muted">${e.staff}</span>` : ''}<span class="prewrap">${e.text}</span></div><button class="icon-btn" data-act="diary-del" data-order="${o.id}" data-id="${e.id}" aria-label="Eintrag löschen">${icon('trash')}</button></div>`)}</div>` : html`<p class="muted">Noch keine Einträge.</p>`}</section></div>`;
 }
-FORMS['diary-add'] = (d, f) => { const o = ord(f.dataset.order), text = S(d.text, 3000).trim(); if (!o || !text) return; o.diary.push({ id: uid(), date: D(d.date) || todayISO(), weather: E(d.weather, WEATHER, ''), staff: S(d.staff).trim(), text }); persist(); rerender(); toast('Bautagebuch-Eintrag gespeichert.'); };
+FORMS['diary-add'] = (d, f) => { const o = ord(f.dataset.order), text = S(d.text, 3000).trim(); if (!o || !text) return; o.diary.push({ id: uid(), date: D(d.date) || todayISO(), weather: E(d.weather, WEATHER, ''), staff: S(d.staff).trim(), text }); persist(); rerender(); toast('Protokoll-Eintrag gespeichert.'); };
 ACTIONS['diary-del'] = async d => { const o = ord(d.order); if (!o) return; if (!await confirmDlg({ title: 'Eintrag löschen?', message: 'Der Protokoll-Eintrag wird gelöscht.', confirm: 'Löschen' })) return; o.diary = o.diary.filter(x => x.id !== d.id); persist(); rerender(); };
 
-// ---------- Mängel & Abnahme ----------
+// ---------- Schäden & Übergabe (Daten: o.defects / o.acceptance; result-Werte intern weiter 'ohne Mängel' / 'mit Mängeln') ----------
+const accLabel = r => r === 'ohne Mängel' ? 'ohne Beanstandung' : 'mit Schäden / offenen Punkten';
 function abnahmeTpl(o) {
   const a = o.acceptance, open = o.defects.filter(x => !x.done);
   return html`<div class="grid2"><section class="card"><div class="card-head"><h2>Schäden & offene Punkte</h2><span class="badge ${open.length ? 'warn' : 'ok'}">${open.length} offen</span></div>
-  <form data-form="defect-add" data-order="${o.id}" class="inline-form"><label class="sr-only" for="df-${o.id}">Neuer Mangel</label><input id="df-${o.id}" name="text" required maxlength="500" placeholder="z. B. Silikonfuge Dusche nachziehen"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
-  ${o.defects.length ? '' : html`<p class="muted small mt">Keine Schäden erfasst.</p>`}<ul class="checklist">${o.defects.map(x => html`<li><label class="check"><input type="checkbox" data-change="defect-toggle" data-order="${o.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}><span>${x.text}</span></label><button class="icon-btn" data-act="defect-del" data-order="${o.id}" data-id="${x.id}" aria-label="Mangel löschen">${icon('trash')}</button></li>`)}</ul>
-  <p class="hint">Fotos zu Mängeln laden Sie im Reiter <a href="#/order/${o.id}/fotos">Fotos</a> unter der Phase „Mängel“ hoch.</p></section>
-  <section class="card"><h2>Übergabe</h2>${a ? html`<dl class="dl"><dt>Datum</dt><dd>${fmtD(a.date)}</dd><dt>Bestätigt von</dt><dd>${a.by || '–'}</dd><dt>Ergebnis</dt><dd><span class="badge ${a.result === 'ohne Mängel' ? 'ok' : 'warn'}">${a.result}</span></dd>${a.notes ? html`<dt>Vermerke</dt><dd class="prewrap">${a.notes}</dd>` : ''}<dt>Unterschrift</dt><dd>${a.signature ? html`<img class="sig-img" src="${a.signature}" alt="Unterschrift ${a.by}">` : 'auf Papier'}</dd></dl>
+  <form data-form="defect-add" data-order="${o.id}" class="inline-form"><label class="sr-only" for="df-${o.id}">Neuer Schaden oder offener Punkt</label><input id="df-${o.id}" name="text" required maxlength="500" placeholder="z. B. Moving Head 3: Lüfter defekt · 2× XLR 10 m fehlen · Brandfleck Bühnenboden"><button class="btn" type="submit">${icon('plus')} Hinzufügen</button></form>
+  ${o.defects.length ? '' : html`<p class="muted small mt">Keine Schäden erfasst.</p>`}<ul class="checklist">${o.defects.map(x => html`<li><label class="check"><input type="checkbox" data-change="defect-toggle" data-order="${o.id}" data-id="${x.id}" ${x.done ? 'checked' : ''}><span>${x.text}</span></label><button class="icon-btn" data-act="defect-del" data-order="${o.id}" data-id="${x.id}" aria-label="Eintrag löschen">${icon('trash')}</button></li>`)}</ul>
+  <p class="hint">Fotos zu Schäden laden Sie im Reiter <a href="#/order/${o.id}/fotos">Fotos</a> unter der Phase „Schäden“ hoch. Defekte Geräte aus der Rücknahme der Packliste landen automatisch hier.</p></section>
+  <section class="card"><h2>Übergabe</h2>${a ? html`<dl class="dl"><dt>Datum</dt><dd>${fmtD(a.date)}</dd><dt>Bestätigt von</dt><dd>${a.by || '–'}</dd><dt>Ergebnis</dt><dd><span class="badge ${a.result === 'ohne Mängel' ? 'ok' : 'warn'}">${accLabel(a.result)}</span></dd>${a.notes ? html`<dt>Vermerke</dt><dd class="prewrap">${a.notes}</dd>` : ''}<dt>Unterschrift</dt><dd>${a.signature ? html`<img class="sig-img" src="${a.signature}" alt="Unterschrift ${a.by}">` : 'auf Papier'}</dd></dl>
     <div class="row-actions"><button class="btn primary" data-act="print-accept" data-order="${o.id}">${icon('printer')} Übergabeprotokoll</button><button class="btn ghost" data-act="accept-revoke" data-order="${o.id}">Übergabe zurücknehmen</button></div>`
   : html`<p class="muted">Lassen Sie sich die Übergabe vom Veranstalter bestätigen – mit Datum, Zustand der Technik und Unterschrift.</p><button class="btn primary" data-act="accept-start" data-order="${o.id}">${icon('edit')} Übergabe festhalten</button>`}</section></div>`;
 }
@@ -3112,10 +3114,10 @@ ACTIONS['sig-clear'] = () => { const c = $('#sig'); if (!c) return; c.getContext
 ACTIONS['accept-start'] = async d => {
   const o = ord(d.order); if (!o) return; const c = cust(o.customerId), open = o.defects.filter(x => !x.done);
   const p = modal({ title: 'Übergabe festhalten', wide: true, submit: 'Übergabe speichern',
-    body: html`<div class="fields"><div><label for="ac-d">Datum der Übergabe</label><input id="ac-d" name="date" type="date" required value="${todayISO()}"></div><div><label for="ac-by">Abgenommen von (Auftraggeber)</label><input id="ac-by" name="by" required maxlength="200" value="${c ? (c.contact || c.name) : ''}"></div>
+    body: html`<div class="fields"><div><label for="ac-d">Datum der Übergabe</label><input id="ac-d" name="date" type="date" required value="${todayISO()}"></div><div><label for="ac-by">Übergabe bestätigt von (Veranstalter / Location)</label><input id="ac-by" name="by" required maxlength="200" value="${c ? (c.contact || c.name) : ''}"></div>
     <div class="full radio-group" role="radiogroup" aria-labelledby="ac-res"><span class="label" id="ac-res">Ergebnis</span><label class="check plain"><input type="radio" name="result" value="ohne Mängel" ${open.length ? '' : 'checked'}><span>Übergeben ohne Beanstandung</span></label><label class="check plain"><input type="radio" name="result" value="mit Mängeln" ${open.length ? 'checked' : ''}><span>Übergeben mit folgenden Schäden / offenen Punkten</span></label></div>
-    <div class="full"><label for="ac-n">Vermerke, Mängel, Restarbeiten (mit Frist)</label><textarea id="ac-n" name="notes" maxlength="3000">${open.map(x => '• ' + x.text).join('\n')}</textarea></div>
-    <div class="full"><label for="sig">Unterschrift Auftraggeber (mit Finger oder Maus)</label><canvas id="sig" class="sig" width="900" height="300" aria-label="Unterschriftsfeld"></canvas><div class="row-actions"><button type="button" class="btn small" data-act="sig-clear">Unterschrift löschen</button><label class="check plain small"><input type="checkbox" name="paper"><span>Unterschrift erfolgt auf Papier (Protokoll ausdrucken)</span></label></div></div>
+    <div class="full"><label for="ac-n">Vermerke: Schäden, fehlende Teile, offene Punkte</label><textarea id="ac-n" name="notes" maxlength="3000">${open.map(x => '• ' + x.text).join('\n')}</textarea></div>
+    <div class="full"><label for="sig">Unterschrift Veranstalter (mit Finger oder Maus)</label><canvas id="sig" class="sig" width="900" height="300" aria-label="Unterschriftsfeld"></canvas><div class="row-actions"><button type="button" class="btn small" data-act="sig-clear">Unterschrift löschen</button><label class="check plain small"><input type="checkbox" name="paper"><span>Unterschrift erfolgt auf Papier (Protokoll ausdrucken)</span></label></div></div>
     <div class="full"><label class="check plain"><input type="checkbox" name="done" checked><span>Auftrag als „Erledigt“ markieren</span></label></div></div>`,
     validate: (dd, form) => { const cv = form.querySelector('#sig'); if (!cv.dataset.signed && !dd.paper) throw new Error('Bitte unterschreiben lassen oder „Unterschrift auf Papier“ wählen.'); if (!dd.result) throw new Error('Bitte das Ergebnis der Übergabe wählen.'); return { ...dd, signature: cv.dataset.signed && !dd.paper ? cv.toDataURL('image/png') : '' }; } });
   const cv = $('#sig'); if (cv) setupSignature(cv);
@@ -3276,7 +3278,7 @@ ACTIONS['print-shopping'] = d => {
 };
 ACTIONS['print-diary'] = d => {
   const o = ord(d.order); if (!o) return;
-  return printDoc(html`${printHead('Einsatzprotokoll', `${o.number} · ${o.title} · ${custName(o)}`)}<p>${o.address}</p><table><thead><tr><th>Datum</th><th>Wetter</th><th>Personal</th><th>Arbeiten / Besonderheiten</th></tr></thead><tbody>${[...o.diary].sort((a, b) => a.date.localeCompare(b.date)).map(e => html`<tr><td>${fmtD(e.date)}</td><td>${e.weather}</td><td>${e.staff}</td><td class="prewrap">${e.text}</td></tr>`)}</tbody></table>`);
+  return printDoc(html`${printHead('Einsatzprotokoll', `${o.number} · ${o.title} · ${custName(o)}`)}<p>${o.address}</p><table><thead><tr><th>Datum</th><th>Wetter</th><th>Personal</th><th>Ablauf / Vorkommnisse</th></tr></thead><tbody>${[...o.diary].sort((a, b) => a.date.localeCompare(b.date)).map(e => html`<tr><td>${fmtD(e.date)}</td><td>${e.weather}</td><td>${e.staff}</td><td class="prewrap">${e.text}</td></tr>`)}</tbody></table>`);
 };
 ACTIONS['print-accept'] = d => {
   const o = ord(d.order); if (!o || !o.acceptance) return; const a = o.acceptance;
@@ -3305,7 +3307,7 @@ ACTIONS['db-persist'] = async () => {
 };
 ROUTES.info = arg => {
   setTimeout(fillDbInfo, 0);
-  const rows = [['Kunden', state.customers.length], ['Aufträge', state.orders.length], ['Angebote', state.orders.filter(o => o.offer).length], ['Aufgaben', state.tasks.length], ['Fotos', state.photos.length], ['Zeiteinträge', state.time.length], ['Bautagebuch-Einträge', state.orders.reduce((s, o) => s + o.diary.length, 0)], ['Katalog: Leistungen / Material', `${state.catalog.services.length} / ${state.catalog.materials.length}`]];
+  const rows = [['Kunden', state.customers.length], ['Aufträge', state.orders.length], ['Angebote', state.orders.filter(o => o.offer).length], ['Aufgaben', state.tasks.length], ['Fotos', state.photos.length], ['Zeiteinträge', state.time.length], ['Protokoll-Einträge', state.orders.reduce((s, o) => s + o.diary.length, 0)], ['Katalog: Leistungen / Material', `${state.catalog.services.length} / ${state.catalog.materials.length}`]];
   return html`${ROUTE_INFO_BASE(arg)}<section class="card"><h2>Datenbank</h2><div class="grid2"><dl class="dl">
     <dt>Speicherort</dt><dd>IndexedDB-Datenbank „${DB_NAME}“ im Browser dieses Geräts (getrennt von der HTML-Datei)</dd>
     <dt>Verschlüsselung</dt><dd>${meta && meta.encrypted ? 'AES-256-GCM, Schlüssel aus Ihrem Passwort' : html`keine – <a href="#/settings">Passwortschutz aktivieren</a>`}</dd>
@@ -4947,7 +4949,8 @@ function invCalc(inv) {
   const rate = inv.small || inv.reverse ? 0 : inv.vatRate, vat = r2(net * rate / 100), gross = r2(net + vat);
   const dedNet = r2(inv.deductions.reduce((s, d) => s + d.net, 0)), dedVat = r2(inv.deductions.reduce((s, d) => s + d.vat, 0)), ded = r2(dedNet + dedVat);
   const due = r2(gross - ded), paid = r2(inv.payments.reduce((s, p) => s + p.amount, 0)), fees = r2(inv.dunning.reduce((s, d) => s + d.fee, 0));
-  const laborNet = r2(inv.items.filter(i => LABOR_UNITS.includes(i.unit)).reduce((s, i) => s + r2(i.qty * i.price), 0) * (1 - inv.discount / 100));
+  const laborNet = APP_ID === 'stagepilot' ? 0 : r2( // § 35a EStG (Handwerkerleistungen im Haushalt) – bei Veranstaltungstechnik nicht einschlägig
+    inv.items.filter(i => LABOR_UNITS.includes(i.unit)).reduce((s, i) => s + r2(i.qty * i.price), 0) * (1 - inv.discount / 100));
   const k = v => r2(v * sg);
   return { sign: sg, net0: k(net0), disc: k(disc), net: k(net), rate, vat: k(vat), gross: k(gross), dedNet: k(dedNet), dedVat: k(dedVat), ded: k(ded), due: k(due), paid, fees, open: sg < 0 ? 0 : r2(due + fees - paid), laborNet: k(laborNet), laborGross: k(r2(laborNet * (1 + rate / 100))) };
 }
@@ -5264,7 +5267,7 @@ function rechnungTpl(o) {
   return html`<section class="card"><h2>Neue Rechnung</h2><div class="row-actions">
     ${partials ? B('Schlussrechnung', `Schlussrechnung (abzgl. ${partials} Abschl.)`, hasFinal ? '' : 'primary') : B('Rechnung', o.offer ? 'Rechnung aus Angebot' : 'Rechnung', hasFinal ? '' : 'primary')}
     ${B('Abschlagsrechnung', 'Abschlagsrechnung')}${o.offer ? B('Leer', 'Leere Rechnung') : ''}</div>
-    <p class="hint">${o.offer ? `Die Positionen werden aus dem Angebot ${o.offer.number} übernommen und lassen sich im Entwurf anpassen (z. B. Mengen laut Aufmaß, Nachträge, erfasste Stunden).` : 'Positionen im Entwurf eintragen oder erfasste Stunden übernehmen.'}</p></section>
+    <p class="hint">${o.offer ? `Die Positionen werden aus dem Angebot ${o.offer.number} übernommen und lassen sich im Entwurf anpassen (z. B. Zusatztage, Nachträge, erfasste Stunden).` : 'Positionen im Entwurf eintragen oder erfasste Stunden übernehmen.'}</p></section>
   ${list.length ? list.map(inv => invCard(o, inv)) : ''}`;
 }
 // „Leer“ = Rechnung ohne Positionen
