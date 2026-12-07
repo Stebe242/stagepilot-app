@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-w96zU6F9N3OTm9GFAB7yTPYw+aX4Bw7VbYbaYHIqsZo='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-FtRvh5t0oZ7OYXdsucTnm/W5MlFNx6fns4OASpVETaQ='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -829,7 +829,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.18', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.19', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -4224,7 +4224,7 @@ function buildDemo() {
   G('stand', 'Mikrofonstativ groß (Galgen)', 'Ton', 20, 2.5, 0, 3, 35); G('standk', 'Mikrofonstativ klein', 'Ton', 12, 2, 0, 3, 30);
   G('funk', 'Funkmikrofon Hand', 'Funk', 8, 1, 0, 30, 650, { checkType: '', units: [] }); G('headset', 'Funk-Headset', 'Funk', 4, 1, 0, 35, 700);
   G('mh', 'Moving Head Spot', 'Licht', 12, 21, 450, 45, 2400, { checkType: 'DGUV V3 (elektrisch)', checkDue: addDays(T, 120) }); G('wash', 'Moving Head Wash', 'Licht', 8, 16, 350, 40, 1900, { checkType: 'DGUV V3 (elektrisch)', checkDue: addDays(T, 120) });
-  G('par', 'LED PAR RGBW', 'Licht', 32, 3, 120, 8, 260); G('uplight', 'LED-Uplight Akku', 'Licht', 24, 2.5, 0, 10, 220); G('hazer', 'Hazer', 'Licht', 2, 12, 1500, 40, 900); G('lpult', 'Lichtpult', 'Licht', 2, 10, 150, 60, 3000);
+  G('par', 'LED PAR RGBW', 'Licht', 32, 3, 120, 8, 260); G('uplight', 'LED-Uplight Akku', 'Licht', 24, 2.5, 0, 10, 220); G('hazer', 'Hazer', 'Effekte', 2, 12, 1500, 40, 900); G('fog', 'Nebelmaschine 1500 W', 'Effekte', 2, 9, 1500, 35, 450); G('konfetti', 'Konfetti-Kanone elektrisch', 'Effekte', 4, 3, 0, 25, 180); G('lpult', 'Lichtpult', 'Licht', 2, 10, 150, 60, 3000);
   G('beamer', 'Beamer 7.000 lm', 'Video', 2, 9, 450, 90, 3500); G('lw', 'Leinwand 3×2 m', 'Video', 3, 18, 0, 30, 600); G('ledw', 'LED-Wand-Panel 0,5×0,5 m', 'Video', 48, 8, 120, 12, 650);
   G('truss2', 'Traverse 3-Punkt 2 m', 'Rigging', 16, 10, 0, 12, 260, { checkType: 'Sichtprüfung', checkDue: addDays(T, 60) }); G('truss3', 'Traverse 3-Punkt 3 m', 'Rigging', 10, 15, 0, 15, 340, { checkType: 'Sichtprüfung', checkDue: addDays(T, 60) });
   G('corner', 'Traversen-Ecke 90°', 'Rigging', 8, 4, 0, 8, 140); G('tower', 'Ground-Support Tower 6 m', 'Rigging', 4, 95, 0, 140, 3200, { checkType: 'Sichtprüfung', checkDue: addDays(T, 60) });
@@ -6026,7 +6026,15 @@ const accountBanner = () => cloudOn() ? '' : html`<div class="alert warn"><p><st
 // Bestand liegt im Katalog (catalog.gear / catalog.kits) und wird mit dem Katalog abgeglichen.
 // Jede Packliste (o.pack) speichert Name, Gewicht, Leistung und Preis als Kopie, damit Mitarbeiter
 // sie auch ohne Zugriff auf den Katalog sehen und abhaken können.
-const GEAR_CATS = ['Ton', 'Licht', 'Video', 'Rigging', 'Strom', 'Kabel', 'Funk', 'DJ', 'Backline', 'Bühne', 'Transport', 'Sonstiges'];
+const GEAR_CATS = ['Ton', 'Licht', 'Video', 'Effekte', 'Rigging', 'Strom', 'Kabel', 'Funk', 'DJ', 'Backline', 'Bühne', 'Deko & Mobiliar', 'Transport', 'Sonstiges'];
+// Eigene Kategorien (state.catalog.gearCats) plus alle, die im Mietpark vorkommen – „Sonstiges“ immer zuletzt
+const catName = v => S(v, 40).replace(/[<>]/g, '').trim();
+const gearCats = (extra = []) => { const all = [...GEAR_CATS.slice(0, -1)], seen = new Set(all.map(c => c.toLowerCase()));
+  for (const c of [...((state.catalog && state.catalog.gearCats) || []), ...gearList().map(g => g.cat), ...extra]) if (c && c !== 'Sonstiges' && !seen.has(c.toLowerCase())) { seen.add(c.toLowerCase()); all.push(c); }
+  return [...all, 'Sonstiges']; };
+const catMatch = v => { const t = String(v || '').trim().toLowerCase(); return t ? gearCats().find(c => c.toLowerCase() === t) || '' : ''; };
+// Zeilen nach Kategorie gruppieren (auch Kategorien, die es nicht mehr gibt, gehen nicht verloren)
+const byCats = rows => gearCats(rows.map(x => x.cat)).map(c => [c, rows.filter(x => x.cat === c)]).filter(([, l]) => l.length);
 // Stromanschluss am Gerät (für die Kabelliste) – Kaution je Stück für Vermietungen
 const PLUGS = ['Kaltgeräte (IEC C13)', 'Kaltgeräte warm (IEC C15)', 'powerCON (blau)', 'powerCON TRUE1', 'Schuko', 'CEE 16 A blau (230 V)', 'CEE 16 A rot (400 V)', 'CEE 32 A rot (400 V)', 'CEE 63 A rot (400 V)', 'Akku / ohne Netzanschluss'];
 const plugOf = v => { const t = String(v || '').toLowerCase().replace(/\s+/g, ''); if (!t) return '';
@@ -6051,13 +6059,13 @@ Object.assign(TITLES, { gear: 'Mietpark', bands: 'Bands & Acts' });
 
 // ---------- Bereinigen ----------
 const gearSan = g => ({
-  id: ID(g.id) || uid(), name: S(g.name, 200).trim() || 'Gerät', cat: E(g.cat, GEAR_CATS, 'Sonstiges'), qty: Math.round(num(g.qty, 100000)),
+  id: ID(g.id) || uid(), name: S(g.name, 200).trim() || 'Gerät', cat: catName(g.cat) || 'Sonstiges', qty: Math.round(num(g.qty, 100000)),
   weight: num(g.weight, 100000), power: Math.round(num(g.power, 1000000)), value: num(g.value), rate: num(g.rate), serial: S(g.serial, 500),
   store: S(g.store, 100), units: arr(g.units).filter(u => u && typeof u === 'object').slice(0, 2000).map(unitSan), checkType: g.checkType ? E(g.checkType, CHECK_TYPES, 'Sonstige') : '', plug: plugOf(g.plug), deposit: num(g.deposit), dmx: Math.round(num(g.dmx, 512)), dmxMode: S(g.dmxMode, 40), spk: E(g.spk, ['', ...SPK], ''), checkDue: D(g.checkDue) || '', interval: Math.round(num(g.interval, 120)) || 12, notes: S(g.notes, 2000)
 });
 const kitSan = k => ({ id: ID(k.id) || uid(), name: S(k.name, 200).trim() || 'Set', items: arr(k.items).filter(i => Array.isArray(i) && ID(i[0])).slice(0, 500).map(i => [i[0], Math.max(1, Math.round(num(i[1], 10000)))]) });
 const packRowSan = r => ({
-  id: ID(r.id) || uid(), gearId: ID(r.gearId) || '', name: S(r.name, 200).trim() || 'Position', cat: E(r.cat, GEAR_CATS, 'Sonstiges'), qty: Math.max(0, Math.round(num(r.qty, 100000))),
+  id: ID(r.id) || uid(), gearId: ID(r.gearId) || '', name: S(r.name, 200).trim() || 'Position', cat: catName(r.cat) || 'Sonstiges', qty: Math.max(0, Math.round(num(r.qty, 100000))),
   weight: num(r.weight, 100000), power: Math.round(num(r.power, 1000000)), rate: num(r.rate), out: Math.round(num(r.out, 100000)), back: Math.round(num(r.back, 100000)), note: S(r.note, 300), units: arr(r.units).filter(x => typeof x === 'string').slice(0, 2000).map(x => S(x, 40)), dmx: Math.round(num(r.dmx, 512)), truss: ID(r.truss) || '', feed: ID(r.feed) || '', phase: E(r.phase, ['', 'L1', 'L2', 'L3'], '')
 });
 function sanPack(v) {
@@ -6112,7 +6120,7 @@ function addToPack(o, g, qty) {
 OTAB_COUNT.pack = o => o.pack ? o.pack.rows.length : 0;
 OTAB_VIEW.pack = o => {
   const p = packOf(o), t = packTotals(o), r = packRange(o), conf = packConflicts(o), worker = !can('edit'), np = !can('prices'), days = daysIn(r);
-  const byCat = GEAR_CATS.map(c => [c, p.rows.filter(x => x.cat === c)]).filter(([, l]) => l.length);
+  const byCat = byCats(p.rows);
   const availBadge = row => { const a = rowAvail(o, row); if (!a) return ''; if (a.unknown) return html`<span class="badge">Datum fehlt</span>`;
     if (a.free < 0) return html`<span class="badge danger" title="${a.who.map(w => w.o.number + ' ' + w.o.title + ': ' + w.n).join('\n')}">${-a.free} zu wenig</span>`;
     if (a.freeSoft < 0) return html`<span class="badge warn" title="Angefragt in: ${a.who.filter(w => w.soft).map(w => w.o.number).join(', ')}">knapp (Angebote)</span>`;
@@ -6160,7 +6168,7 @@ ACTIONS['pack-add'] = async d => {
   const r0 = packRange(o);
   const r = await modal({ title: 'Equipment hinzufügen', wide: true, submit: 'Hinzufügen',
     body: html`<input type="search" id="pa-q" placeholder="Suchen …" aria-label="Equipment suchen" data-input="pa-filter">
-      ${GEAR_CATS.map(c => [c, gearList().filter(g => g.cat === c)]).filter(([, l]) => l.length).map(([c, l]) => html`<details class="cat-group" open><summary>${c} <span class="count">${l.length}</span></summary>
+      ${byCats(gearList()).map(([c, l]) => html`<details class="cat-group" open><summary>${c} <span class="count">${l.length}</span></summary>
       ${l.map(g => { const b = gearBooked(g.id, r0, o.id), here = packOf(o).rows.filter(x => x.gearId === g.id).reduce((a, x) => a + x.qty, 0), free = gearStock(g) - b.hard - here;
         return html`<div class="pick-line" data-name="${(g.name + ' ' + c).toLowerCase()}"><label for="pa-${g.id}"><strong>${g.name}</strong><span class="small muted"> · Bestand ${g.qty}${r0 ? ` · frei ${free}` : ''}${b.soft ? ` · angefragt ${b.soft}` : ''}${here ? ` · schon ${here} auf der Liste` : ''}</span></label><input id="pa-${g.id}" class="qty" type="number" min="0" inputmode="numeric" name="g_${g.id}" placeholder="0"></div>`; })}</details>`)}`,
     validate: dd => { const l = Object.entries(dd).filter(([k, v]) => k.startsWith('g_') && num(v) > 0).map(([k, v]) => [k.slice(2), Math.round(num(v, 100000))]); if (!l.length) throw new Error('Bitte bei mindestens einem Gerät eine Menge eintragen.'); return l; } });
@@ -6189,7 +6197,7 @@ ACTIONS['pack-offer'] = async d => {
   if (!o.offer) ACTIONS['offer-create']({ order: o.id });
   const items = o.offer.items, it = (title, qty, unit, price) => items.push({ id: uid(), title, unit, qty, price: Math.round(price * 100) / 100, basis: 'manual', mats: [] });
   if (r.mode === 'each') rows.forEach(x => it(`Miete ${x.name}`, x.qty, 'Stk', x.rate * f));
-  else if (r.mode === 'cat') GEAR_CATS.forEach(c => { const l = rows.filter(x => x.cat === c); if (l.length) it(`Mietpaket ${c}: ${l.map(x => `${x.qty}× ${x.name}`).join(', ')}`, 1, 'Psch', l.reduce((a, x) => a + x.qty * x.rate, 0) * f); });
+  else if (r.mode === 'cat') byCats(rows).forEach(([c, l]) => { if (l.length) it(`Mietpaket ${c}: ${l.map(x => `${x.qty}× ${x.name}`).join(', ')}`, 1, 'Psch', l.reduce((a, x) => a + x.qty * x.rate, 0) * f); });
   else it(`Technik-Miete laut Packliste (${rows.reduce((a, x) => a + x.qty, 0)} Teile)`, 1, 'Psch', rows.reduce((a, x) => a + x.qty * x.rate, 0) * f);
   const dep = packTotals(o).deposit;
   if (r.dep && dep) { const line = `Kaution: ${eur(dep)}, zahlbar bei Abholung bzw. Anlieferung. Sie wird nach vollständiger und unbeschädigter Rückgabe erstattet.`; o.offer.outro = (o.offer.outro || '').replace(/^Kaution: .*$\n?/m, '').replace(/^\n+/, ''); o.offer.outro = line + (o.offer.outro ? '\n\n' + o.offer.outro : ''); }
@@ -6204,7 +6212,7 @@ ACTIONS['pack-print'] = d => {
   const o = ord(d.order); if (!o) return; const p = packOf(o), t = packTotals(o), r = packRange(o), s = state.settings;
   printDoc(html`<div class="p-doc"><h1>Packliste ${o.number}</h1><p><strong>${o.title}</strong> · ${custName(o)}<br>${o.address || ''}${r ? html`<br>Mietzeitraum ${fmtD(r.from)}${r.to !== r.from ? ' – ' + fmtD(r.to) : ''}` : ''}</p>
     <table class="p-table"><thead><tr><th>☐</th><th>Menge</th><th>Gerät</th><th>Notiz</th><th class="num">kg</th><th>☐ zurück</th></tr></thead>
-    ${GEAR_CATS.map(c => [c, p.rows.filter(x => x.cat === c)]).filter(([, l]) => l.length).map(([c, l]) => html`<tbody><tr><th colspan="6">${c}</th></tr>${l.map(x => html`<tr><td>☐</td><td>${x.qty}</td><td>${x.name}</td><td>${x.note}</td><td class="num">${fmtN(x.qty * x.weight, 1)}</td><td>☐</td></tr>`)}</tbody>`)}</table>
+    ${byCats(p.rows).map(([c, l]) => html`<tbody><tr><th colspan="6">${c}</th></tr>${l.map(x => html`<tr><td>☐</td><td>${x.qty}</td><td>${x.name}</td><td>${x.note}</td><td class="num">${fmtN(x.qty * x.weight, 1)}</td><td>☐</td></tr>`)}</tbody>`)}</table>
     <p>Gesamt: ${t.pcs} Teile · ${fmtN(t.kg, 0)} kg · ${fmtN(t.w / 1000, 1)} kW Anschlussleistung${t.deposit ? ` · Kaution ${eur(t.deposit)}` : ''}</p>
     ${t.plugs.length ? html`<p>Stromanschlüsse: ${plugLine(t.plugs)}</p>` : ''}
     <p class="small">Verladen von: ______________________ &nbsp; Zurück geprüft von: ______________________</p><p class="small">${s.company}</p></div>`);
@@ -6222,7 +6230,7 @@ ROUTES.gear = (arg = '') => {
   const total = gearList().reduce((a, g) => a + g.qty * g.value, 0), soon = checkSoon();
   return html`${pageHead('Mietpark', 'Ihr Equipment: Stückzahl, Inventarnummern, Gewicht, Leistung, Mietpreis und Prüffristen.', isWorker() ? '' : html`<button class="btn primary" data-act="gear-new">${icon('plus')} Gerät</button>`)}
   <nav class="otabs" aria-label="Bereiche">${GEAR_TABS.map(([k, l]) => html`<a href="#/gear${k ? '/' + k : ''}" class="${k === T || (k === 'inv' && (T === 'item' || T === 'unit')) ? 'active' : ''}">${l}${k === 'checks' && soon.length ? html` <span class="count">${soon.length}</span>` : ''}</a>`)}</nav>
-  ${T === '' ? html`${invTopTpl()}<section class="card"><div class="toolbar"><div class="actions"><input type="search" id="gq" placeholder="Suchen (Name, Inventar-/Seriennr., Lagerort)" value="${ui.gearQ || ''}" data-input="gear-q" aria-label="Mietpark durchsuchen"><select data-change="gear-cat" aria-label="Kategorie"><option value="">Alle Kategorien</option>${GEAR_CATS.map(c => html`<option ${c === fc ? 'selected' : ''}>${c}</option>`)}</select>${allUnits().length ? html`<select data-change="inv-s" aria-label="Status der Stücke"><option value="">Alle Zustände</option>${UNIT_STATUS.map(s => html`<option value="${s}" ${s === us ? 'selected' : ''}>${s} (${ucnt(s)})</option>`)}</select>` : ''}</div>
+  ${T === '' ? html`${invTopTpl()}<section class="card"><div class="toolbar"><div class="actions"><input type="search" id="gq" placeholder="Suchen (Name, Inventar-/Seriennr., Lagerort)" value="${ui.gearQ || ''}" data-input="gear-q" aria-label="Mietpark durchsuchen"><select data-change="gear-cat" aria-label="Kategorie"><option value="">Alle Kategorien</option>${gearCats().map(c => html`<option ${c === fc ? 'selected' : ''}>${c}</option>`)}</select>${allUnits().length ? html`<select data-change="inv-s" aria-label="Status der Stücke"><option value="">Alle Zustände</option>${UNIT_STATUS.map(s => html`<option value="${s}" ${s === us ? 'selected' : ''}>${s} (${ucnt(s)})</option>`)}</select>` : ''}</div>
     <div class="actions">${invToolsTpl(list)}${isWorker() ? '' : html`<button class="btn small" data-act="gear-csv-in">CSV importieren</button><button class="btn small" data-act="gear-csv-out">CSV exportieren</button>`}</div></div>
     <p class="small muted">${gearList().length} Geräte · ${gearList().reduce((a, g) => a + g.qty, 0)} Stück · ${allUnits().length} mit Inventarnummer${np ? '' : ` · Wiederbeschaffungswert ${eur(total)}`}</p>
     ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Gerät</th><th>Kategorie</th><th class="num">Bestand</th><th>Inventar-Nr.</th><th class="num">heute unterwegs</th><th class="num">kg</th><th class="num">Watt</th>${np ? '' : html`<th class="num">Tagesmiete</th>`}<th>Prüfung</th><th></th></tr></thead><tbody>
@@ -6232,7 +6240,7 @@ ROUTES.gear = (arg = '') => {
       <td class="small">${g.checkDue ? html`<span class="${g.checkDue < todayISO() ? 'warn-text' : ''}">${fmtD(g.checkDue)}</span>` : '–'}</td>
       <td class="nowrap"><a class="icon-btn" href="#/gear/item/${g.id}" title="Einzelstücke & Inventarnummern" aria-label="Einzelstücke ${g.name}">${icon('box')}</a>${isWorker() ? '' : html`<button class="icon-btn" data-act="gear-edit" data-id="${g.id}" aria-label="${g.name} bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="gear-del" data-id="${g.id}" aria-label="${g.name} löschen">${icon('trash')}</button>`}</td></tr>`; })}
     </tbody></table></div>` : empty(gearList().length ? 'Nichts gefunden.' : 'Noch kein Equipment angelegt.', gearList().length ? '' : 'Legen Sie Geräte einzeln an oder importieren Sie eine Liste (CSV aus Excel).', gearList().length ? '' : html`<button class="btn primary" data-act="gear-new">${icon('plus')} Erstes Gerät</button><button class="btn" data-act="gear-csv-in">CSV importieren</button>`)}
-    <p class="hint">CSV-Spalten: Name; Kategorie; Bestand; Gewicht kg; Watt; Tagesmiete; Wiederbeschaffungswert; Seriennummer; Lagerort; Prüfart; nächste Prüfung (TT.MM.JJJJ); Stromanschluss; Kaution. Eine Inventarliste mit Nummern je Stück (Excel oder CSV) übernehmen Sie mit „Inventarliste übernehmen“ – die Nummern bleiben erhalten.</p>${invPrefixTpl()}
+    <p class="hint">CSV-Spalten: Name; Kategorie; Bestand; Gewicht kg; Watt; Tagesmiete; Wiederbeschaffungswert; Seriennummer; Lagerort; Prüfart; nächste Prüfung (TT.MM.JJJJ); Stromanschluss; Kaution. Eine Inventarliste mit Nummern je Stück (Excel oder CSV) übernehmen Sie mit „Inventarliste übernehmen“ – die Nummern bleiben erhalten.</p>${gearCatsTpl()}${invPrefixTpl()}
     <input type="file" id="gear-file" accept=".csv,text/csv" hidden data-change="gear-file"></section>` : ''}
   ${GEAR_VIEWS[T] ? GEAR_VIEWS[T](a1) : ''}
   ${T === 'kits' ? html`<section class="card"><div class="card-head"><h2>Sets</h2><button class="btn primary" data-act="kit-edit">${icon('plus')} Set</button></div>
@@ -6244,8 +6252,28 @@ ROUTES.gear = (arg = '') => {
 };
 INPUTS['gear-q'] = el => { ui.gearQ = el.value; const pos = el.selectionStart; rerender(); const n = $('#gq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
 CHANGES['gear-cat'] = el => { ui.gearCat = el.value; rerender(); };
+CHANGES['ge-cat'] = el => { const w = $('#ge-cn-w'); if (!w) return; w.hidden = el.value !== '__new'; if (!w.hidden) $('#ge-cn').focus(); };
+function addGearCat(c) { const l = state.catalog.gearCats = state.catalog.gearCats || []; if (!l.some(x => x.toLowerCase() === c.toLowerCase())) l.push(c); }
+// Kategorien verwalten (unten im Bestand): eigene anlegen, umbenennen, löschen
+const gearCatsTpl = () => { const own = gearCats().filter(c => !GEAR_CATS.includes(c)), n = c => gearList().filter(g => g.cat === c).length;
+  return html`<details class="adv mt" id="gcats"><summary>Kategorien (${gearCats().length})</summary><p class="small muted">Fest eingebaut: ${GEAR_CATS.join(', ')}. Eigene Kategorien legen Sie hier oder direkt beim Gerät an („+ Neue Kategorie …“).</p>
+    ${own.length ? html`<div class="list">${own.map(c => html`<div class="item"><div class="item-main"><strong>${c}</strong><span class="small muted">${n(c)} Gerät(e)</span></div>${can('edit') ? html`<div class="item-meta"><button class="icon-btn" data-act="gcat-ren" data-c="${c}" aria-label="${c} umbenennen">${icon('edit')}</button><button class="icon-btn" data-act="gcat-del" data-c="${c}" aria-label="${c} löschen">${icon('trash')}</button></div>` : ''}</div>`)}</div>` : ''}
+    ${can('edit') ? html`<button class="btn small mt" data-act="gcat-new">${icon('plus')} Neue Kategorie</button>` : ''}</details>`; };
+const gcatName = async (title, v) => { const r = await modal({ title, submit: 'Speichern', body: html`<label for="gc-n">Name</label><input id="gc-n" name="n" maxlength="40" required value="${v || ''}" placeholder="z. B. Pyrotechnik">`,
+  validate: d => { const nn = catName(d.n); if (!nn || nn === '__new') throw new Error('Bitte einen Namen eingeben.'); const ex = catMatch(nn); if (ex && ex.toLowerCase() !== String(v || '').toLowerCase()) throw new Error(`„${ex}“ gibt es schon.`); return nn; } }); return r; };
+ACTIONS['gcat-new'] = async () => { const c = await gcatName('Neue Kategorie'); if (!c) return; addGearCat(c); audit('Kategorie angelegt', c); persist(); rerender(); toast(`Kategorie „${c}“ angelegt.`); };
+ACTIONS['gcat-ren'] = async d => { const old = d.c, c = await gcatName(`„${old}“ umbenennen`, old); if (!c || c === old) return;
+  state.catalog.gearCats = (state.catalog.gearCats || []).filter(x => x !== old); addGearCat(c);
+  for (const g of gearList()) if (g.cat === old) g.cat = c; for (const o of state.orders) if (o.pack) for (const r of o.pack.rows) if (r.cat === old) r.cat = c;
+  if (ui.gearCat === old) ui.gearCat = c; audit('Kategorie umbenannt', `${old} → ${c}`); persist(); rerender(); };
+ACTIONS['gcat-del'] = async d => { const c = d.c, n = gearList().filter(g => g.cat === c).length;
+  if (!await confirmDlg({ title: `Kategorie „${c}“ löschen?`, confirm: 'Löschen', message: n ? `${n} Gerät(e) kommen in „Sonstiges“. Die Geräte selbst bleiben erhalten.` : 'Die Kategorie ist leer.' })) return;
+  state.catalog.gearCats = (state.catalog.gearCats || []).filter(x => x !== c); for (const g of gearList()) if (g.cat === c) g.cat = 'Sonstiges';
+  for (const o of state.orders) if (o.pack) for (const r of o.pack.rows) if (r.cat === c) r.cat = 'Sonstiges'; if (ui.gearCat === c) ui.gearCat = '';
+  audit('Kategorie gelöscht', c); persist(); rerender(); };
 const gearForm = g => html`<div class="fields"><div class="full"><label for="ge-n">Bezeichnung *</label><input id="ge-n" name="name" required maxlength="200" value="${g.name}" placeholder="z. B. dB Opera 15 / Shure SM58 / Kettenzug 500 kg"></div>
-  <div><label for="ge-c">Kategorie</label><select id="ge-c" name="cat">${GEAR_CATS.map(c => html`<option ${c === g.cat ? 'selected' : ''}>${c}</option>`)}</select></div>
+  <div><label for="ge-c">Kategorie</label><select id="ge-c" name="cat" data-change="ge-cat">${gearCats([g.cat]).map(c => html`<option ${c === g.cat ? 'selected' : ''}>${c}</option>`)}<option value="__new">+ Neue Kategorie …</option></select>
+    <div id="ge-cn-w" hidden><label for="ge-cn" class="sr-only">Name der neuen Kategorie</label><input id="ge-cn" name="catNew" maxlength="40" placeholder="z. B. Pyrotechnik, Messebau"></div></div>
   <div><label for="ge-q">Bestand (Stück)</label><input id="ge-q" name="qty" inputmode="numeric" value="${g.qty}" ${g.units && g.units.length ? 'readonly title="Wird aus den Einzelstücken berechnet"' : ''}></div>
   <div><label for="ge-w">Gewicht je Stück (kg)</label><input id="ge-w" name="weight" inputmode="decimal" value="${fmtN(g.weight, 2)}"></div>
   <div><label for="ge-p">Leistung je Stück (Watt)</label><input id="ge-p" name="power" inputmode="numeric" value="${g.power || ''}"></div>
@@ -6267,6 +6295,7 @@ ACTIONS['gear-new'] = ACTIONS['gear-edit'] = async d => {
   const g0 = d.id ? gearById(d.id) : null, g = g0 || gearSan({ cat: ui.gearCat || 'Ton', qty: 1, interval: 12 });
   const r = await modal({ title: g0 ? 'Gerät bearbeiten' : 'Neues Gerät', wide: true, body: html`${gearForm(g)}${(g0 && (g0.units || []).length) || typeof nextInv === 'undefined' ? '' : html`<label class="check plain mt"><input type="checkbox" name="mkunits" ${g0 ? '' : 'checked'}><span>Jedes Stück ins <strong>Inventar</strong> übernehmen (eigene Inventarnummer, QR-Etikett) – für Kabel und Kleinteile meist nicht nötig</span></label>`}` });
   if (!r) return;
+  if (r.cat === '__new') { const nc = catName(r.catNew); r.cat = catMatch(nc) || nc || 'Sonstiges'; if (nc && !catMatch(nc)) addGearCat(nc); }
   const n = gearSan({ ...g, ...r, id: g.id, weight: parseDec(r.weight), rate: parseDec(r.rate), value: parseDec(r.value), deposit: parseDec(r.deposit) });
   state.catalog.gear = state.catalog.gear || [];
   if (g0) { Object.assign(g0, n); syncGearQty(g0); } else state.catalog.gear.push(n);
@@ -6285,7 +6314,7 @@ ACTIONS['kit-edit'] = async d => {
   if (!gearList().length) { toast('Legen Sie zuerst Geräte im Mietpark an.', 'info'); return; }
   const r = await modal({ title: k0 ? 'Set bearbeiten' : 'Neues Set', wide: true, body: html`<label for="ki-n">Name *</label><input id="ki-n" name="name" required maxlength="200" value="${k0 ? k0.name : ''}" placeholder="z. B. DJ Hochzeit Basis">
     <input type="search" placeholder="Suchen …" aria-label="Geräte suchen" data-input="pa-filter" class="mt">
-    ${GEAR_CATS.map(c => [c, gearList().filter(g => g.cat === c)]).filter(([, l]) => l.length).map(([c, l]) => html`<details class="cat-group" open><summary>${c}</summary>${l.map(g => html`<div class="pick-line" data-name="${g.name.toLowerCase()}"><label for="ki-${g.id}">${g.name}</label><input id="ki-${g.id}" class="qty" type="number" min="0" name="g_${g.id}" value="${have.get(g.id) || ''}" placeholder="0" inputmode="numeric"></div>`)}</details>`)}` });
+    ${byCats(gearList()).map(([c, l]) => html`<details class="cat-group" open><summary>${c}</summary>${l.map(g => html`<div class="pick-line" data-name="${g.name.toLowerCase()}"><label for="ki-${g.id}">${g.name}</label><input id="ki-${g.id}" class="qty" type="number" min="0" name="g_${g.id}" value="${have.get(g.id) || ''}" placeholder="0" inputmode="numeric"></div>`)}</details>`)}` });
   if (!r) return;
   const items = Object.entries(r).filter(([k, v]) => k.startsWith('g_') && num(v) > 0).map(([k, v]) => [k.slice(2), Math.round(num(v, 10000))]);
   const k = kitSan({ id: k0 ? k0.id : uid(), name: r.name, items });
@@ -6318,7 +6347,7 @@ CHANGES['gear-file'] = async el => {
   const col = (re, def) => { const i = hasHead ? head.findIndex(h => re.test(h)) : -1; return i >= 0 ? i : def; };
   const C = { name: col(/name|bezeichnung|gerät/, 0), cat: col(/kateg|bereich/, 1), qty: col(/bestand|anzahl|menge|stück/, 2), w: col(/gewicht|kg/, 3), p: col(/watt|leistung/, 4), r: col(/miete|preis/, 5), v: col(/wert/, 6), s: col(/serien/, 7), l: col(/lager|case/, 8), ct: col(/prüfart/, 9), cd: col(/nächste|fällig|prüfung/, 10), pl: col(/anschluss|stecker/, hasHead ? -1 : 11), dp: col(/kaution|pfand/, hasHead ? -1 : 12), dx: col(/dmx-?kan|^dmx$|kanäle/, hasHead ? -1 : 13), dm: col(/dmx-?mod|modus/, hasHead ? -1 : 14) };
   const deDate = v => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(v || '').trim()); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : D(String(v || '').trim()); };
-  const catOf = v => GEAR_CATS.find(c => c.toLowerCase() === String(v || '').trim().toLowerCase()) || 'Sonstiges';
+  const catOf = v => catMatch(v) || catName(v) || 'Sonstiges'; // unbekannte Kategorie aus der Datei wird als eigene übernommen
   const list = data.map(r => gearSan({ name: r[C.name], cat: catOf(r[C.cat]), qty: parseDec(r[C.qty]) || 1, weight: parseDec(r[C.w]), power: parseDec(r[C.p]), rate: parseDec(r[C.r]), value: parseDec(r[C.v]), serial: r[C.s], store: r[C.l], checkType: CHECK_TYPES.find(t => t.toLowerCase().startsWith(String(r[C.ct] || '').trim().toLowerCase().slice(0, 8)) && r[C.ct]) || '', checkDue: deDate(r[C.cd]), plug: r[C.pl], deposit: parseDec(r[C.dp]), dmx: parseDec(r[C.dx]), dmxMode: r[C.dm] })).filter(g => g.name && g.name !== 'Gerät');
   if (!list.length) { toast('In der Datei wurden keine Geräte erkannt.', 'error'); return; }
   const r = await confirmDlg({ title: `${list.length} Geräte importieren?`, confirm: 'Importieren', danger: false, message: `Beispiel: ${list.slice(0, 3).map(g => `${g.qty}× ${g.name} (${g.cat})`).join(', ')} …\n\nGeräte mit gleichem Namen werden aktualisiert, neue hinzugefügt.` });
@@ -6348,6 +6377,7 @@ function unitSan(u) {
     log: arr(u.log).filter(l => l && typeof l === 'object').slice(-100).map(l => ({ at: TS(l.at), text: S(l.text, 300) })) };
 }
 CAT_EXT.push(c => ({
+  gearCats: [...new Set(arr(c.gearCats).map(catName).filter(x => x && x !== 'Sonstiges' && x !== '__new'))].slice(0, 100),
   invPrefix: (S(c.invPrefix, 10).trim() || 'SP-').replace(/[^\w.\-/]/g, ''), invSeq: Math.max(0, Math.round(num(c.invSeq, 1e9))),
   count: c.count && typeof c.count === 'object' && TS(c.count.started) ? { started: TS(c.count.started), ist: Object.fromEntries(Object.entries(c.count.ist && typeof c.count.ist === 'object' ? c.count.ist : {}).filter(([k]) => ID(k)).slice(0, 5000).map(([k, v]) => [k, Math.round(num(v, 100000))])), seen: arr(c.count.seen).filter(x => ID(x)).slice(0, 50000) } : null,
   counts: arr(c.counts).filter(x => x && typeof x === 'object').slice(-20).map(x => ({ date: TS(x.date), by: S(x.by, 100), rows: arr(x.rows).filter(Array.isArray).slice(0, 5000).map(r => [S(r[0], 200), Math.round(num(r[1], 1e6)), Math.round(num(r[2], 1e6))]) }))
@@ -6947,7 +6977,7 @@ OTAB_VIEW.technik = o => {
   const fIn = (list, x, k, t = 'text', extra = '') => html`<input ${raw(t === 'num' ? 'type="number" min="0" step="any" inputmode="decimal" class="qty"' : '')} value="${t === 'num' ? (x[k] || '') : x[k]}" data-change="rig-set" ${ra(list, x)} data-k="${k}" aria-label="${k}" ${raw(extra)} ${w ? 'disabled' : ''}>`;
   const sel = (list, x, k, opts, lab = v => v) => html`<select data-change="rig-set" ${ra(list, x)} data-k="${k}" aria-label="${k}" ${w ? 'disabled' : ''}>${opts.map(v => html`<option value="${v}" ${String(x[k]) === String(v) ? 'selected' : ''}>${lab(v)}</option>`)}</select>`;
   const feedSel = (src, x) => rig.feeds.length ? html`<select data-change="rig-assign" data-order="${o.id}" data-src="${src}" data-id="${x.id}" aria-label="Anschluss und Phase ${x.name}" ${w ? 'disabled' : ''}><option value="">– nicht verteilt –</option>${rig.feeds.map(f => (CONNS[f.conn][0] === 1 ? ['L1'] : PHASES).map(p => { const cur = feedOf(o, x.feed); const on = x.phase && cur && cur.id === f.id && (CONNS[f.conn][0] === 1 || x.phase === p); return html`<option value="${f.id}:${p}" ${on ? 'selected' : ''}>${f.name}${CONNS[f.conn][0] === 1 ? '' : ' · ' + p}</option>`; }))}</select>` : html`<span class="muted small">erst Anschluss anlegen</span>`;
-  const hangable = pack.filter(r => r.weight > 0 && ['Licht', 'Video', 'Ton', 'Rigging', 'Sonstiges'].includes(r.cat));
+  const hangable = pack.filter(r => r.weight > 0 && !['Strom', 'Kabel', 'Funk', 'DJ', 'Backline', 'Bühne', 'Deko & Mobiliar', 'Transport'].includes(r.cat)); // auch Effekte und eigene Kategorien
   return html`
   ${due.length ? html`<div class="alert danger"><p><strong>Prüffrist überschritten:</strong> ${due.map(([r, g]) => `${r.name} (${g.checkType || 'Prüfung'} fällig ${fmtD(g.checkDue)})`).join(', ')}. Diese Geräte vor dem Einsatz prüfen lassen.</p></div>` : ''}
   <section class="card"><div class="card-head"><h2>${icon('box')} Traversen & Hängepunkte</h2>${w ? '' : html`<div class="actions"><button class="btn small primary" data-act="rig-add" data-order="${o.id}" data-list="truss">${icon('plus')} Traverse</button><button class="btn small" data-act="rig-print" data-order="${o.id}">${icon('printer')} Rigging- & Strom-Plan</button></div>`}</div>
@@ -8563,9 +8593,9 @@ const ixDate = v => { const s = String(v ?? '').trim(); if (!s) return '';
   if (/^\d{4,5}(\.\d+)?$/.test(s)) { const n = Math.floor(Number(s)); if (n > 20000 && n < 80000) return new Date(Date.UTC(1899, 11, 30) + n * 864e5).toISOString().slice(0, 10); } // Excel-Datumszahl
   m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? D(m[0]) || '' : ''; };
 const ixNum = v => { let s = String(v ?? '').trim().replace(/[€\s]/g, ''); if (/,\d{1,4}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const n = Number(s); return Number.isFinite(n) && n >= 0 ? n : 0; };
-const IX_CAT_GUESS = [['Funk', /funk|sender|empfänger|in-?ear|iem/], ['Ton', /mikro|mic|lautspr|box|top|sub|mischpult|mixer|endstufe|amp|di-?box|monitor/], ['Licht', /scheinwerfer|moving|spot|wash|par|led|strobe|hazer|nebel|fog|dimmer|licht/], ['Video', /beamer|projektor|leinwand|led-?wand|screen|kamera|video|hdmi/],
-  ['Rigging', /traverse|truss|kette|motor|stativ|lift|schäkel|sling|rigging|clamp/], ['Strom', /verteiler|strom|cee|schuko|aggregat|generator/], ['Kabel', /kabel|xlr|dmx|multicore|adapter/], ['DJ', /dj|cdj|controller|turntable|plattenspieler/], ['Backline', /gitarre|bass|drum|schlagzeug|keyboard|piano|backline/], ['Bühne', /bühne|podest|stage|geländer|treppe/], ['Transport', /case|kiste|transport|rack/]];
-const ixCat = (v, name) => { const c = GEAR_CATS.find(x => x.toLowerCase() === String(v || '').trim().toLowerCase()); if (c) return c; const t = (String(v || '') + ' ' + name).toLowerCase(); const g = IX_CAT_GUESS.find(([, re]) => re.test(t)); return g ? g[0] : 'Sonstiges'; };
+const IX_CAT_GUESS = [['Effekte', /hazer|haze|nebel|fog|konfetti|confetti|funken|spark|co2|seifenbl|bubble|schneemasch|flamme|flame|pyro|wind ?machine|ventilator/], ['Funk', /funk|sender|empfänger|in-?ear|iem/], ['Ton', /mikro|mic|lautspr|box|top|sub|mischpult|mixer|endstufe|amp|di-?box|monitor/], ['Licht', /scheinwerfer|moving|spot|wash|par|led|strobe|dimmer|licht/], ['Video', /beamer|projektor|leinwand|led-?wand|screen|kamera|video|hdmi/],
+  ['Rigging', /traverse|truss|kette|motor|stativ|lift|schäkel|sling|rigging|clamp/], ['Strom', /verteiler|strom|cee|schuko|aggregat|generator/], ['Kabel', /kabel|xlr|dmx|multicore|adapter/], ['DJ', /dj|cdj|controller|turntable|plattenspieler/], ['Backline', /gitarre|bass|drum|schlagzeug|keyboard|piano|backline/], ['Bühne', /bühne|podest|stage|geländer|treppe/], ['Deko & Mobiliar', /deko|stehtisch|bistrotisch|stuhl|hussen?\b|lounge|sofa|teppich|bartheke|tischdecke/], ['Transport', /case|kiste|transport|rack/]];
+const ixCat = (v, name) => { const c = catMatch(v); if (c) return c; const t = (String(v || '') + ' ' + name).toLowerCase(); const g = IX_CAT_GUESS.find(([, re]) => re.test(t)); return g ? g[0] : 'Sonstiges'; };
 
 // ---------- Ablauf ----------
 ACTIONS['inv-import'] = () => { const f = $('#inv-import-file'); if (f) f.click(); };
@@ -8754,7 +8784,7 @@ function dmxCalc(o) {
     }
   }
   const unis = [...new Set(list.map(x => x.uni))];
-  const missing = packOf(o).rows.filter(r => r.qty > 0 && r.cat === 'Licht' && !dmxOf(r));
+  const missing = packOf(o).rows.filter(r => r.qty > 0 && (r.cat === 'Licht' || r.cat === 'Effekte') && !dmxOf(r));
   return { list, unis, rows, warn, missing, total: list.reduce((a, x) => a + x.ch, 0) };
 }
 
@@ -8793,7 +8823,7 @@ function deskCalc(o) {
 // ---------- Ansicht ----------
 OTAB_COUNT.patch = o => dmxCalc(o).list.length + deskCalc(o).maxIn;
 OTAB_VIEW.patch = o => {
-  const w = !can('edit'), P = patchOf(o), dm = dmxCalc(o), dk = deskCalc(o), lights = groupRows(packOf(o).rows.filter(r => r.qty > 0 && (dmxOf(r) || (r.cat === 'Licht' && !/pult|console|controller|stativ|kabel|case/i.test(r.name))))).map(g => ({ ...g[0], qty: g.reduce((a, r) => a + r.qty, 0) }));
+  const w = !can('edit'), P = patchOf(o), dm = dmxCalc(o), dk = deskCalc(o), lights = groupRows(packOf(o).rows.filter(r => r.qty > 0 && (dmxOf(r) || ((r.cat === 'Licht' || r.cat === 'Effekte') && !/pult|console|controller|stativ|kabel|case/i.test(r.name))))).map(g => ({ ...g[0], qty: g.reduce((a, r) => a + r.qty, 0) }));
   const pIn = (k, extra) => html`<input type="number" inputmode="numeric" class="qty" value="${P[k]}" data-change="patch-set" data-order="${o.id}" data-k="${k}" aria-label="${k}" ${raw(extra)} ${w ? 'disabled' : ''}>`;
   return html`
   <section class="card"><div class="card-head"><h2>💡 DMX-Belegung (Licht)</h2><div class="actions"><button class="btn small" data-act="patch-print" data-order="${o.id}" data-k="dmx" ${dm.list.length ? '' : 'disabled'}>${icon('printer')} DMX-Plan drucken</button></div></div>
