@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-SM9vO6LyBLwxhpPbKL5G7lX8fC9rWEs2XgVdVYkOgnA='; style-src 'sha256-NP1sw9xsoVvf4kBZYw8WiDfvJ6yF1P7ReAfu2gjPybE='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-B57YANUGGRqBwQ1qkgTYhHBvoPIRm3rPRjBx6qjWIV4='; style-src 'sha256-HYM48jtoM7OKenLWJ8aA6R49AsERoaxNPG44qW34xH0='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -890,6 +890,7 @@ input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-
 tr.sum td{border-top:2px solid var(--line2)}
 .tv-seg .seg-btn.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:600}
 #print table.p-labels .p-lbl-brand{display:flex;align-items:center;gap:6px;margin-top:4px}#print table.p-labels img.p-lbl-logo{float:none;width:auto;height:auto;max-height:28px;max-width:110px;margin:0;image-rendering:auto}
+.check-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 12px}.plain-list{margin:0;padding-left:18px}
 </style>
 </head>
 <body class="gated">
@@ -913,7 +914,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.45', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.46', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -8515,7 +8516,7 @@ function onlineSan(x) {
     files: arr(o.files).filter(i => i && typeof i === 'object' && UUID_RE.test(i.id)).slice(0, 100).map(i => ({ id: i.id, name: S(i.name, 120) || 'Datei', type: i.type === 'application/pdf' ? 'application/pdf' : 'image/jpeg', at: TS(i.at) })),
     msgs: arr(o.msgs).filter(i => i && typeof i === 'object' && UUID_RE.test(i.id)).slice(0, 200).map(i => ({ id: i.id, text: S(i.text, 3000), at: TS(i.at) })),
     played: arr(o.played).filter(v => UUID_RE.test(v)).slice(0, 3000),
-    inquiry: q ? { id: UUID_RE.test(q.id) ? q.id : '', at: TS(q.at), email: S(q.email, 200), phone: S(q.phone, 60), type: S(q.type, 100), date: D(q.date), place: S(q.place, 200), guests: Math.round(num(q.guests, 100000)), text: S(q.text, 3000) } : null,
+    inquiry: q ? { id: UUID_RE.test(q.id) ? q.id : '', at: TS(q.at), email: S(q.email, 200), phone: S(q.phone, 60), type: S(q.type, 100), date: D(q.date), place: S(q.place, 200), guests: Math.round(num(q.guests, 100000)), text: S(q.text, 3000), items: arr(q.items).slice(0, 200).map(v => S(v, 260)).filter(Boolean) } : null,
     news: arr(o.news).filter(n => n && typeof n === 'object').slice(-30).map(n => ({ t: S(n.t, 200), at: TS(n.at) })),
     seenAt: o.seenAt ? TS(o.seenAt) : ''
   };
@@ -8525,7 +8526,23 @@ OFFICE.push('online');
 // Betriebsweite Einstellungen (in sanSettingsExtras eingehängt): Anfrageformular und Datenschutz-Link
 function onlineSettingsSan(s) {
   return { privacyUrl: typeof s.privacyUrl === 'string' && /^https:\/\/[^\s"<>]{3,300}$/.test(s.privacyUrl) ? s.privacyUrl : '', inquiryLink: linkSan(s.inquiryLink),
-    inquiryTypes: S(s.inquiryTypes, 1000) };
+    inquiryTypes: S(s.inquiryTypes, 1000), inquiryCat: inqCatSan(s.inquiryCat) };
+}
+// Katalog im Anfrageformular: Kunden klicken sich Geräte, Pakete und Leistungen zusammen
+function inqCatSan(c) {
+  const x = c && typeof c === 'object' ? c : {};
+  return { on: x.on === true, prices: x.prices === true, gear: x.gear !== false, kits: x.kits !== false, services: x.services !== false, hide: arr(x.hide).filter(v => typeof v === 'string').slice(0, 300).map(v => S(v, 120)) };
+}
+const inqServiceTrades = () => TRADES.filter(tr => IS_SP || tradeMine(tr));
+const inqGearCats = () => IS_SP ? [...new Set((state.catalog.gear || []).map(g => g.cat))].sort((a, b) => a.localeCompare(b, 'de')) : [];
+function inqCatalog() {
+  const c = state.settings.inquiryCat || inqCatSan(); if (!c.on) return null;
+  const cat = state.catalog, hide = new Set(c.hide), groups = [], P = v => c.prices && v > 0 ? Math.round(v * 100) / 100 : null, by = (a, b) => a.n.localeCompare(b.n, 'de');
+  if (IS_SP && c.gear) for (const gc of inqGearCats()) { if (hide.has(gc)) continue; const items = (cat.gear || []).filter(g => g.cat === gc && g.qty > 0).map(g => ({ k: 'g', id: g.id, n: g.name, p: P(g.rate), u: 'Tag' })).sort(by); if (items.length) groups.push({ t: gc, items }); }
+  if (IS_SP && c.kits && (cat.kits || []).length) groups.push({ t: 'Pakete', items: cat.kits.map(k => ({ k: 'k', id: k.id, n: k.name, p: null, u: '' })).sort(by) });
+  if (c.services) for (const tr of inqServiceTrades()) { if (hide.has('L:' + tr)) continue; const items = (cat.services || []).filter(s => s.trade === tr).map(s => ({ k: 's', id: s.id, n: s.title, p: P(s.price), u: s.unit })).sort(by); if (items.length) groups.push({ t: IS_SP ? `Leistungen: ${tr}` : tr, items }); }
+  let n = 0; for (const g of groups) { g.items = g.items.slice(0, Math.max(0, 1500 - n)); n += g.items.length; }
+  return groups.filter(g => g.items.length);
 }
 const onl = o => { if (!o.online) o.online = onlineSan({}); return o.online; };
 const addNews = (o, t) => { const x = onl(o); x.news.push({ t, at: nowISO() }); if (x.news.length > 30) x.news.splice(0, x.news.length - 30); };
@@ -8588,7 +8605,8 @@ function inquiryPayload(l) {
   const types = (state.settings.inquiryTypes || '').split(/[\n,;]/).map(t => t.trim()).filter(Boolean).slice(0, 30);
   return { v: 1, kind: 'inquiry', co: coInfo(), title: IS_SP ? 'Anfrage für Ihre Veranstaltung' : 'Anfrage', intro: l.intro || (IS_SP ? 'Erzählen Sie uns von Ihrer Veranstaltung – wir melden uns schnell mit einem unverbindlichen Angebot.' : 'Beschreiben Sie kurz Ihr Vorhaben – wir melden uns schnell mit einem Terminvorschlag.'),
     types: types.length ? types : (djOn() && state.settings.profile === 'dj' ? ['Hochzeit', 'Geburtstag', 'Firmenfeier', 'Club / Party', 'Konzert', 'Sonstiges'] : TYPES.filter(t => typeMine(t))), typeLabel: IS_SP ? 'Art der Veranstaltung' : 'Art der Arbeiten',
-    dateLabel: IS_SP ? 'Datum der Veranstaltung' : 'Wunschtermin', placeLabel: IS_SP ? 'Ort / Location' : 'Ort der Arbeiten', guests: IS_SP, textLabel: IS_SP ? 'Ihre Wünsche (Dauer, Musik, Technik …)' : 'Was dürfen wir für Sie tun?' };
+    dateLabel: IS_SP ? 'Datum der Veranstaltung' : 'Wunschtermin', placeLabel: IS_SP ? 'Ort / Location' : 'Ort der Arbeiten', guests: IS_SP, textLabel: IS_SP ? 'Ihre Wünsche (Dauer, Musik, Technik …)' : 'Was dürfen wir für Sie tun?',
+    cat: inqCatalog(), catLabel: IS_SP ? 'Aus unserem Katalog wählen' : 'Aus unseren Leistungen wählen', catNote: (state.settings.inquiryCat || {}).prices ? `Preise unverbindlich${state.settings.smallBusiness ? '' : ', netto zzgl. USt.'}${IS_SP ? ' Gerätepreise je Miettag.' : ''} Das genaue Angebot erhalten Sie von uns.` : 'Unverbindlich – wir prüfen die Verfügbarkeit und schicken Ihnen ein Angebot.' };
 }
 const payloadOf = (o, kind, l) => kind === 'portal' ? portalPayload(o, l) : guestPayload(o, kind, l);
 const expiryFor = (o, kind) => {
@@ -8686,10 +8704,25 @@ function inquiryToOrder(pid, p, at) {
   const desc = [p.type && `Art: ${p.type}`, p.guests && `Gäste: ${p.guests}`, p.text].filter(Boolean).join('\n');
   const o = { id: oid, number: nextNumber(), checklist: null, createdAt: TS(at), updatedAt: nowISO(), customerId: c.id, title: `${IS_SP ? (p.type || 'Veranstaltung') : 'Anfrage'} ${name}`.slice(0, 200), type, priority: 'Normal', status: 'Angebot', address: S(p.place, 300), start: D(p.date), end: D(p.date), description: S(desc, LIMITS.long), value: 0 };
   Object.assign(o, sanOrderExtras(o));
-  o.online = onlineSan({ inquiry: { id: pid, at, email, phone: p.phone, type: p.type, date: p.date, place: p.place, guests: p.guests, text: p.text } });
+  const lines = inqItemsInto(o, p.items);
+  if (lines.length) o.description = S(`${o.description}${o.description ? '\n\n' : ''}Aus dem Katalog gewählt:\n${lines.map(l => '• ' + l).join('\n')}`, LIMITS.long);
+  o.online = onlineSan({ inquiry: { id: pid, at, email, phone: p.phone, type: p.type, date: p.date, place: p.place, guests: p.guests, text: p.text, items: lines } });
   addNews(o, 'Neue Anfrage über das Website-Formular');
   state.orders.push(o); audit('Online-Anfrage eingegangen', o.number);
   return name;
+}
+// Gewählte Katalog-Positionen: Geräte und Pakete auf die Packliste, Leistungen in einen Angebotsentwurf
+function inqItemsInto(o, raw) {
+  const lines = [], list = arr(raw).filter(i => Array.isArray(i) && ['g', 'k', 's'].includes(i[0])).slice(0, 200).map(i => [i[0], S(i[1], 40), Math.max(1, Math.min(9999, Math.round(num(i[2], 9999)) || 1)), S(i[3], 200)]);
+  for (const [k, id, q, nm] of list) {
+    if (IS_SP && k === 'g' && typeof gearById === 'function') { const g = gearById(id); if (g) { addToPack(o, g, q); lines.push(`${q}× ${g.name}`); continue; } }
+    if (IS_SP && k === 'k' && typeof gearById === 'function') { const kt = (state.catalog.kits || []).find(x => x.id === id); if (kt) { for (const [gid, n] of kt.items) { const g = gearById(gid); if (g) addToPack(o, g, n * q); } lines.push(`${q}× Paket ${kt.name}`); continue; } }
+    if (k === 's') { const s = (state.catalog.services || []).find(x => x.id === id); if (s) {
+      if (!o.offer) o.offer = { number: nextOfferNumber(), date: todayISO(), validUntil: addDays(todayISO(), state.settings.offerValidDays), status: 'Entwurf', sentAt: '', decidedAt: '', intro: state.settings.offerIntro, outro: state.settings.offerOutro, discount: 0, items: [] };
+      o.offer.items.push({ id: uid(), title: s.title, unit: s.unit, qty: q, price: s.price, basis: 'manual', mats: (s.mats || []).map(m => [...m]) }); lines.push(`${q}× ${s.title}`); continue; } }
+    if (nm) lines.push(`${q}× ${nm} (nicht mehr im Katalog)`);
+  }
+  return lines;
 }
 // Termin schon belegt? (für Anfragen)
 const busyOn = (date, except) => date ? state.orders.filter(o => o.id !== except && o.status !== 'Erledigt' && o.start && o.start <= date && (o.end || o.start) >= date) : [];
@@ -8735,7 +8768,7 @@ OTAB_VIEW.online = o => {
   if (newsOf(o).length) { o.online.seenAt = nowISO(); persist(); }
   if (o.online && o.online.wishes) setTimeout(() => wishLoad(o.id), 50);
   const q = o.online && o.online.inquiry;
-  return html`${q ? html`<section class="card"><h2>Online-Anfrage</h2><dl class="dl"><dt>Eingegangen</dt><dd>${fmtDT(q.at)}</dd><dt>E-Mail</dt><dd><a href="mailto:${q.email}">${q.email}</a></dd>${q.phone ? html`<dt>Telefon</dt><dd><a href="tel:${q.phone}">${q.phone}</a></dd>` : ''}${q.date ? html`<dt>Termin</dt><dd>${fmtD(q.date)} ${busyOn(q.date, o.id).length ? html`<span class="badge warn">schon belegt: ${busyOn(q.date, o.id).map(x => x.title).join(', ')}</span>` : html`<span class="badge ok">frei</span>`}</dd>` : ''}${q.place ? html`<dt>Ort</dt><dd>${q.place}</dd>` : ''}${q.guests ? html`<dt>Gäste</dt><dd>${q.guests}</dd>` : ''}<dt>Nachricht</dt><dd class="prewrap">${q.text || '–'}</dd></dl></section>` : ''}
+  return html`${q ? html`<section class="card"><h2>Online-Anfrage</h2><dl class="dl"><dt>Eingegangen</dt><dd>${fmtDT(q.at)}</dd><dt>E-Mail</dt><dd><a href="mailto:${q.email}">${q.email}</a></dd>${q.phone ? html`<dt>Telefon</dt><dd><a href="tel:${q.phone}">${q.phone}</a></dd>` : ''}${q.date ? html`<dt>Termin</dt><dd>${fmtD(q.date)} ${busyOn(q.date, o.id).length ? html`<span class="badge warn">schon belegt: ${busyOn(q.date, o.id).map(x => x.title).join(', ')}</span>` : html`<span class="badge ok">frei</span>`}</dd>` : ''}${q.place ? html`<dt>Ort</dt><dd>${q.place}</dd>` : ''}${q.guests ? html`<dt>Gäste</dt><dd>${q.guests}</dd>` : ''}<dt>Nachricht</dt><dd class="prewrap">${q.text || '–'}</dd>${q.items && q.items.length ? html`<dt>Aus dem Katalog</dt><dd><ul class="plain-list">${q.items.map(l => html`<li>${l}</li>`)}</ul><span class="small muted">${IS_SP ? 'Geräte und Pakete stehen auf der Packliste, Leistungen im Angebotsentwurf.' : 'Die Leistungen stehen im Angebotsentwurf.'}</span></dd>` : ''}</dl></section>` : ''}
     ${linkCard(o, 'portal')}${djOn() || (o.online && (o.online.wishes || o.online.photos)) ? html`<div class="grid2">${linkCard(o, 'wishes')}${linkCard(o, 'photos')}</div>` : ''}
     <p class="hint">Alle Inhalte sind Ende-zu-Ende-verschlüsselt: Der Schlüssel steht nur im Link. Wer den Link hat, kann die Seite öffnen – bitte nur an die Richtigen weitergeben.</p>`;
 };
@@ -8879,13 +8912,31 @@ ACTIONS['inq-create'] = async () => {
   if (!onlOk() || state.settings.inquiryLink) return; const l = newLink();
   await pushLink(l, 'inquiry', inquiryPayload(l), null, true); state.settings.inquiryLink = l; audit('Anfrageformular erstellt'); persist(); rerender(); toast('Anfrageformular erstellt.');
 };
+function inqCatEditTpl() {
+  const c = state.settings.inquiryCat || inqCatSan(), hide = new Set(c.hide), gc = inqGearCats(), tr = inqServiceTrades().filter(x => (state.catalog.services || []).some(s => s.trade === x));
+  const ck = (name, on, label) => html`<label class="check plain"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
+  return html`<fieldset class="plain-fs mt" id="iq-cat"><legend><strong>Katalog im Formular</strong></legend>
+    ${ck('cat_on', c.on, IS_SP ? 'Kunden können sich Geräte, Pakete und Leistungen aus Ihrem Katalog zusammenklicken' : 'Kunden können Leistungen aus Ihrem Katalog auswählen')}
+    ${ck('cat_prices', c.prices, 'Preise anzeigen (unverbindlich)')}
+    ${IS_SP ? html`${ck('cat_gear', c.gear, 'Mietpark (Geräte mit Bestand)')}${ck('cat_kits', c.kits, 'Pakete / Sets')}` : ''}${ck('cat_services', c.services, IS_SP ? 'Leistungen' : 'Leistungen aus dem Katalog')}
+    ${gc.length || tr.length ? html`<details class="mt"><summary>Bereiche auswählen</summary><p class="hint">Nur angehakte Bereiche erscheinen im Formular.</p><div class="check-cols">
+      ${gc.map((g, i) => ck('cg_' + i, !hide.has(g), g))}${tr.map((g, i) => ck('ct_' + i, !hide.has('L:' + g), IS_SP ? 'Leistungen: ' + g : g))}</div></details>` : ''}
+    <p class="hint">Gewählte Geräte und Pakete landen bei der Anfrage direkt auf der Packliste, Leistungen in einem Angebotsentwurf.</p></fieldset>`;
+}
+function inqCatFrom(r) {
+  const gc = inqGearCats(), tr = inqServiceTrades().filter(x => (state.catalog.services || []).some(s => s.trade === x)), old = (state.settings.inquiryCat || inqCatSan()).hide;
+  const shown = new Set([...gc, ...tr.map(x => 'L:' + x)]), hide = old.filter(h => !shown.has(h));
+  gc.forEach((g, i) => { if (r['cg_' + i] !== 'on') hide.push(g); }); tr.forEach((g, i) => { if (r['ct_' + i] !== 'on') hide.push('L:' + g); });
+  return inqCatSan({ on: r.cat_on === 'on', prices: r.cat_prices === 'on', gear: !IS_SP || r.cat_gear === 'on', kits: !IS_SP || r.cat_kits === 'on', services: r.cat_services === 'on', hide });
+}
 ACTIONS['inq-edit'] = async () => {
   const l = state.settings.inquiryLink; if (!l) return;
   const r = await modal({ title: 'Anfrageformular', body: html`<label class="check plain"><input type="checkbox" name="open" ${l.open ? 'checked' : ''}><span>Formular nimmt Anfragen an</span></label>
     <label for="iq-intro">Begrüßungstext</label><textarea id="iq-intro" name="intro" rows="3" maxlength="1000">${l.intro}</textarea>
-    <label for="iq-types">Auswahl „${IS_SP ? 'Art der Veranstaltung' : 'Art der Arbeiten'}“ (durch Komma getrennt, leer = Standard)</label><input id="iq-types" name="types" maxlength="1000" value="${state.settings.inquiryTypes}">` });
+    <label for="iq-types">Auswahl „${IS_SP ? 'Art der Veranstaltung' : 'Art der Arbeiten'}“ (durch Komma getrennt, leer = Standard)</label><input id="iq-types" name="types" maxlength="1000" value="${state.settings.inquiryTypes}">
+    ${inqCatEditTpl()}` });
   if (!r) return; const open = r.open === 'on'; if (open !== l.open) await setShareOpen(l, open);
-  l.intro = S(r.intro, 1000); state.settings.inquiryTypes = S(r.types, 1000); await pushLink(l, 'inquiry', inquiryPayload(l), null, false); persist(); rerender(); toast('Gespeichert.');
+  l.intro = S(r.intro, 1000); state.settings.inquiryTypes = S(r.types, 1000); state.settings.inquiryCat = inqCatFrom(r); await pushLink(l, 'inquiry', inquiryPayload(l), null, false); persist(); rerender(); toast('Gespeichert.');
 };
 ACTIONS['inq-del'] = async () => {
   const l = state.settings.inquiryLink; if (!l || !await confirmDlg({ title: 'Anfrageformular löschen?', message: 'Der Link und eingebettete Formulare funktionieren danach nicht mehr. Bereits übernommene Anfragen bleiben als Aufträge erhalten.', confirm: 'Löschen' })) return;

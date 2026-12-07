@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S9+T+Zju0SWxWsBZDh9ZgU+sMZqu20g2La/5o2kpNVY='; style-src 'sha256-lFOCwP3lG4srHmpBPPdtmv9QPWqixORAd7p7H2xKMAo='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rsRB2pH0nkQ3nM3CnekQS3I/VNq//X9Fw12Rw0ml/zI='; style-src 'sha256-ulPmPkStIHEh1OCBBrbbeM+Z+3zDt0BfK/zFAhqxxtY='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>StagePilot</title>
@@ -52,6 +52,10 @@ body.show{background:#000;color:#fff;overflow:hidden}
 .show-qr{position:absolute;right:20px;bottom:20px;width:170px;background:#fff;color:#000;border-radius:12px;padding:8px;text-align:center;font-size:.85rem;font-weight:600}
 .stage .hint{position:absolute;top:12px;left:0;right:0;text-align:center;opacity:.45;font-size:.85rem}
 @media print{body{background:#fff}.noprint,.foot,.card:not(:first-of-type){display:none!important}.card{border:0;box-shadow:none;padding:0}main{max-width:none}}
+.cat-pick{margin:2px 0 12px}.cat-panel{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;max-height:560px;overflow:auto}.cat-panel input[type=search]{margin-bottom:6px}
+.cat-g summary{font-weight:600;padding:9px 0;cursor:pointer}.cat-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 4px;border-top:1px solid var(--line)}.cat-row.on{background:#eef4ff;border-radius:8px}
+.cat-n{flex:1;min-width:0;overflow-wrap:anywhere}.stepper{display:flex;align-items:center;gap:4px;flex:none}.stepper .st{width:40px;height:40px;border:1px solid #c5cbd6;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:1.2rem;cursor:pointer}
+.stepper .qty{width:62px;text-align:center;padding:6px 4px;min-height:40px}.cat-sum p{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -383,16 +387,40 @@ function slideshow() {
 }
 
 // ---------- Anfrageformular ----------
+// Katalog zum Zusammenklicken: Suche, Gruppen zum Aufklappen, Menge mit − / +
+function catPicker(groups) {
+  const sel = new Map(), rows = [], eur = v => Number(v).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+  const sum = h('div', { class: 'cat-sum', 'aria-live': 'polite' });
+  const renderSum = () => { const l = [...sel.values()]; sum.replaceChildren(...(l.length ? [h('p', { class: 'small' }, h('strong', { text: `Ihre Auswahl (${l.length}): ` }), l.map(x => `${x.q}× ${x.it.n}`).join(' · '))] : [])); };
+  const row = it => {
+    const key = it.k + ':' + it.id, num = h('input', { type: 'number', min: 0, max: 9999, inputmode: 'numeric', value: '0', class: 'qty', 'aria-label': 'Anzahl ' + it.n });
+    let r = null;
+    const set = v => { v = Math.max(0, Math.min(9999, Math.round(+v || 0))); num.value = String(v); if (v) sel.set(key, { it, q: v }); else sel.delete(key); r.classList.toggle('on', v > 0); renderSum(); };
+    num.addEventListener('change', () => set(num.value));
+    r = h('div', { class: 'cat-row' }, h('div', { class: 'cat-n' }, String(it.n || ''), typeof it.p === 'number' ? h('span', { class: 'small muted', text: ` · ${eur(it.p)}${it.u ? ' / ' + it.u : ''}` }) : null),
+      h('div', { class: 'stepper' }, h('button', { type: 'button', class: 'st', 'aria-label': 'Eins weniger: ' + it.n, onclick: () => set(+num.value - 1), text: '−' }), num, h('button', { type: 'button', class: 'st', 'aria-label': 'Eins mehr: ' + it.n, onclick: () => set(+num.value + 1), text: '+' })));
+    r.dataset.s = String(it.n || '').toLowerCase(); rows.push(r); return r;
+  };
+  const det = groups.map(g => h('details', { class: 'cat-g' }, h('summary', {}, String(g.t || ''), h('span', { class: 'muted small', text: ` (${(g.items || []).length})` })), (g.items || []).map(row)));
+  const q = h('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Katalog durchsuchen' });
+  q.addEventListener('input', () => { const s = q.value.trim().toLowerCase(); rows.forEach(r => { r.hidden = !!s && !r.dataset.s.includes(s); }); det.forEach(d => { const any = [...d.querySelectorAll('.cat-row')].some(r => !r.hidden); d.hidden = !any; d.open = !!s && any; }); });
+  const panel = h('div', { class: 'cat-panel', hidden: true }, DATA.catNote ? h('p', { class: 'small muted', text: DATA.catNote }) : null, q, det);
+  const toggle = btn((DATA.catLabel || 'Aus unserem Katalog wählen') + ' ▾', () => { panel.hidden = !panel.hidden; toggle.setAttribute('aria-expanded', String(!panel.hidden)); if (!panel.hidden) q.focus(); });
+  toggle.setAttribute('aria-expanded', 'false');
+  return { el: h('div', { class: 'cat-pick' }, toggle, panel, sum), items: () => [...sel.values()].slice(0, 200).map(x => [x.it.k, String(x.it.id), x.q, String(x.it.n || '').slice(0, 200)]) };
+}
 function inquiry() {
   const out = h('div', { 'aria-live': 'polite' }), f = {};
   const inp = (k, label, attrs = {}) => { f[k] = attrs.rows ? h('textarea', { maxlength: 3000, ...attrs }) : h('input', { maxlength: 200, ...attrs }); return field(label, f[k]); };
   const consent = h('input', { type: 'checkbox' }), co = DATA.co || {};
   const types = (DATA.types || []).map(String);
   f.type = h('select', {}, h('option', { value: '', text: 'bitte wählen' }), types.map(t => h('option', { text: t })));
+  const pick = Array.isArray(DATA.cat) && DATA.cat.length ? catPicker(DATA.cat) : null;
   const box = card(DATA.intro ? '' : 'Anfrage', DATA.intro ? h('p', { class: 'pre', text: DATA.intro }) : null,
     h('div', { class: 'grid' }, inp('name', 'Name *', { autocomplete: 'name', required: true }), inp('email', 'E-Mail *', { type: 'email', autocomplete: 'email', required: true }), inp('phone', 'Telefon', { type: 'tel', autocomplete: 'tel' }),
       types.length ? field(DATA.typeLabel || 'Art', f.type) : null, inp('date', DATA.dateLabel || 'Wunschtermin', { type: 'date' }), inp('place', DATA.placeLabel || 'Ort', { autocomplete: 'address-level2' }), DATA.guests ? inp('guests', 'Anzahl Gäste', { type: 'number', min: 0, max: 100000, inputmode: 'numeric' }) : null),
     inp('text', DATA.textLabel || 'Ihre Nachricht', { rows: 4 }),
+    pick ? pick.el : null,
     h('label', { class: 'check' }, consent, ` Ich bin einverstanden, dass ${co.name || 'der Anbieter'} meine Angaben zur Bearbeitung meiner Anfrage speichert und mich kontaktiert. Die Einwilligung kann ich jederzeit widerrufen.`),
     h('div', { class: 'row' }, btn('Anfrage senden', async e => {
       try {
@@ -400,7 +428,7 @@ function inquiry() {
         if (!v('name') || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) throw new Error('Bitte Name und eine gültige E-Mail-Adresse angeben.');
         if (!consent.checked) throw new Error('Bitte der Verarbeitung Ihrer Angaben zustimmen.');
         e.target.disabled = true;
-        await post('inquiry', { name: v('name').slice(0, 120), email: v('email').slice(0, 200), phone: v('phone').slice(0, 60), type: v('type').slice(0, 100), date: /^\d{4}-\d{2}-\d{2}$/.test(v('date')) ? v('date') : '', place: v('place').slice(0, 200), guests: Math.max(0, Math.min(100000, Math.round(+v('guests') || 0))), text: v('text').slice(0, 3000), consent: true });
+        await post('inquiry', { name: v('name').slice(0, 120), email: v('email').slice(0, 200), phone: v('phone').slice(0, 60), type: v('type').slice(0, 100), date: /^\d{4}-\d{2}-\d{2}$/.test(v('date')) ? v('date') : '', place: v('place').slice(0, 200), guests: Math.max(0, Math.min(100000, Math.round(+v('guests') || 0))), text: v('text').slice(0, 3000), items: pick ? pick.items() : [], consent: true });
         box.replaceChildren(h('h2', { text: 'Vielen Dank!' }), h('p', { text: `Ihre Anfrage ist bei ${co.name || 'uns'} angekommen. Wir melden uns so bald wie möglich.` }));
       } catch (x) { msg(out, x.message, 'err'); e.target.disabled = false; }
     }, 'primary')), out);
