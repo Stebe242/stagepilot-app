@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AGB – StagePilot</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1118">
+<link rel="icon" href="img/logo.webp">
+<script>(function(){try{var t=localStorage.getItem("sp-site-tone");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.tone=t}catch(e){}})()</script>
+<style>
+:root{--bg:#070b11;--panel:#111a25;--line:#223142;--text:#eef3f8;--muted:#9fb0c2;--gold:#a77bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:0 22px}
+header{border-bottom:1px solid var(--line);padding:16px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header img{height:42px;width:auto;display:block}
+header a{color:var(--muted);text-decoration:none;font-weight:600}header a:hover{color:var(--text)}
+main{padding:46px 0 70px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:20px;margin:38px 0 10px;color:var(--gold)}
+h3{font-size:16px;margin:22px 0 6px}
+p,li{color:var(--body,#d5dee8)}ul,ol{padding-left:22px}
+a{color:var(--gold)}
+.stand{color:var(--muted);font-size:14px;margin:0 0 26px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:18px 0}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px}
+footer a{color:var(--muted)}
+[data-tone=light]{--bg:#edf3f8;--panel:rgba(255,255,255,.7);--line:rgba(15,40,70,.12);--text:#0f1d2b;--muted:#4a5d71;--gold:#6b3fd4;--body:#22364a}
+[data-tone=light] body{background:radial-gradient(50% 40% at 10% 0%,rgba(150,110,255,.25),transparent 70%),radial-gradient(50% 40% at 95% 10%,rgba(60,190,255,.2),transparent 70%) fixed,var(--bg)}
+[data-tone=light] header img{background:linear-gradient(135deg,#1a2838,#0f1d2b);border-radius:10px;padding:3px 7px}
+.box{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.tone-btn{font:inherit;width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;display:inline-grid;place-items:center;padding:0;margin-left:auto}.tone-btn svg{width:18px;height:18px}
+.tone-btn .sun{display:none}[data-tone=light] .tone-btn .sun{display:block}[data-tone=light] .tone-btn .moon{display:none}
+@media print{body{background:#fff;color:#000}header,footer{display:none}p,li,h2,.stand{color:#000!important}h2{color:#000}.box{background:#fff;border-color:#999}a{color:#000}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="index.html"><img src="img/logo.webp" alt="StagePilot"></a><button class="tone-btn" type="button" aria-label="Hell/Dunkel umschalten" onclick="var t=document.documentElement.dataset.tone==='light'?'dark':'light';document.documentElement.dataset.tone=t;try{localStorage.setItem('sp-site-tone',t)}catch(e){}"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><a href="index.html">← Zur Startseite</a></div></header>
+<main><div class="wrap">
+<h1>Allgemeine Geschäftsbedingungen</h1>
+<p class="stand">für Software-Lizenzen von StagePilot · Stand: Dezember 2026</p>
+
+<h2>§ 1 Geltungsbereich</h2>
+<ol>
+<li>Diese AGB gelten für alle Verträge zwischen Stephan Zander, Königspfad 13, 52353 Düren (nachfolgend „Anbieter“), und seinen Kunden über die Überlassung der Software StagePilot (nachfolgend „Software“) und die damit verbundenen Leistungen.</li>
+<li>Das Angebot richtet sich ausschließlich an <strong>Unternehmer</strong> im Sinne von § 14 BGB, juristische Personen des öffentlichen Rechts und öffentlich-rechtliche Sondervermögen. Verträge mit Verbrauchern werden nicht geschlossen.</li>
+<li>Abweichende Bedingungen des Kunden gelten nur, wenn der Anbieter ihnen ausdrücklich in Textform zustimmt.</li>
+</ol>
+
+<h2>§ 2 Vertragsschluss</h2>
+<ol>
+<li>Die Darstellung der Lizenzen auf der Webseite ist kein bindendes Angebot. Der Kunde fragt eine Lizenz per E-Mail oder Telefon an.</li>
+<li>Der Vertrag kommt zustande, wenn der Anbieter die Anfrage in Textform bestätigt oder die Lizenz durch Zusendung der Rechnung und der Lizenzdaten bereitstellt.</li>
+</ol>
+
+<h2>§ 3 Kostenlose Testnutzung</h2>
+<p>Die Software kann vor dem Kauf ohne Anmeldung kostenlos getestet werden. Die Testnutzung erfolgt unentgeltlich und ohne Anspruch auf Verfügbarkeit oder Support. Für sie gelten die gesetzlichen Haftungsregeln bei Schenkung bzw. Leihe (§§ 521, 599 BGB).</p>
+
+<h2>§ 4 Leistungsumfang und Lizenzen</h2>
+<ol>
+<li>Der Anbieter räumt dem Kunden mit vollständiger Zahlung ein einfaches, <strong>zeitlich unbefristetes</strong> Recht ein, die Software für die eigenen betrieblichen Zwecke zu nutzen. Der Funktionsumfang ergibt sich aus der Beschreibung auf der Webseite zum Zeitpunkt des Vertragsschlusses.</li>
+<li><strong>Solo:</strong> Nutzung durch den Inhaber bzw. eine Person des Betriebs auf beliebig vielen eigenen Geräten.</li>
+<li><strong>Betrieb:</strong> Nutzung durch einen Chef-Zugang, einen Büro-Zugang und bis zu drei Mitarbeiter-Zugänge im Team-Betrieb, jeweils auf beliebig vielen Geräten.</li>
+<li><strong>Weitere Mitarbeiter:</strong> Je erworbenem Zugang darf eine weitere Person im Team-Betrieb mitarbeiten. Ein Zugang kann jederzeit auf eine andere Person übertragen werden, wenn die bisherige Person ihn nicht mehr nutzt.</li>
+<li>Die Weitergabe, Vermietung oder Unterlizenzierung an Dritte außerhalb des eigenen Betriebs ist nicht gestattet. Die Übertragung der gesamten Lizenz bei Betriebsübergabe ist mit Mitteilung an den Anbieter zulässig.</li>
+<li>Der Quellcode wird nicht überlassen, soweit nicht ausdrücklich etwas anderes vereinbart ist. §§ 69d, 69e UrhG bleiben unberührt.</li>
+</ol>
+
+<h2>§ 5 Updates und Team-Server</h2>
+<ol>
+<li>Der Anbieter stellt <strong>bis zum 31.12.2031</strong> Updates und Sicherheitsupdates der Software kostenlos bereit. Ein Anspruch auf bestimmte neue Funktionen besteht nicht.</li>
+<li>Bei der Lizenz „Betrieb“ stellt der Anbieter bis zum 31.12.2031 einen Server für den verschlüsselten Datenabgleich im Team bereit. Er bemüht sich um eine Verfügbarkeit von 99 % im Jahresmittel. Ausgenommen sind angekündigte Wartungsarbeiten und Störungen, die der Anbieter nicht zu vertreten hat. Die Software funktioniert auch ohne Server-Verbindung weiter, der Abgleich erfolgt dann, sobald die Verbindung wieder besteht.</li>
+<li>Nach dem 31.12.2031 kann die Software unverändert weiter genutzt werden. Ob und zu welchen Bedingungen Updates und Team-Server danach angeboten werden, wird rechtzeitig mitgeteilt. Eine Pflicht zum Kauf besteht nicht. Wird der Team-Server nicht weiter betrieben, kündigt der Anbieter dies mindestens 6 Monate vorher an. Die Daten bleiben auf den Geräten des Kunden erhalten.</li>
+</ol>
+
+<h2>§ 6 Preise und Zahlung</h2>
+<ol>
+<li>Es gelten die Preise zum Zeitpunkt des Vertragsschlusses. Alle Preise verstehen sich zuzüglich der gesetzlichen Umsatzsteuer.</li>
+<li>Die Vergütung ist eine Einmalzahlung. Sie ist innerhalb von 14 Tagen nach Rechnungsstellung ohne Abzug fällig.</li>
+<li>Das Nutzungsrecht nach § 4 geht erst mit vollständiger Zahlung über.</li>
+</ol>
+
+<h2>§ 7 Pflichten des Kunden</h2>
+<ol>
+<li>Die Daten werden mit dem Passwort des Kunden verschlüsselt. <strong>Der Anbieter kennt dieses Passwort nicht und kann verschlüsselte Daten nicht wiederherstellen.</strong> Der Kunde bewahrt sein Passwort und seinen Wiederherstellungsschlüssel sorgfältig auf.</li>
+<li>Der Kunde erstellt regelmäßig Sicherungen (Backups) seiner Daten mit der dafür vorgesehenen Funktion und bewahrt sie getrennt vom Gerät auf.</li>
+<li>Der Kunde ist für die Inhalte, die er erfasst, und für die Einhaltung seiner eigenen gesetzlichen Pflichten verantwortlich, insbesondere für Aufbewahrungspflichten und die steuerliche Richtigkeit seiner Rechnungen. Die Software unterstützt dabei, ersetzt aber keine Steuer- oder Rechtsberatung.</li>
+</ol>
+
+<h2>§ 8 Gewährleistung</h2>
+<ol>
+<li>Der Anbieter gewährleistet, dass die Software im Wesentlichen der Leistungsbeschreibung entspricht. Mängel beseitigt er nach seiner Wahl durch ein Update oder eine Umgehungslösung.</li>
+<li>Der Kunde meldet Mängel in Textform mit einer nachvollziehbaren Beschreibung.</li>
+<li>Die Verjährungsfrist für Mängelansprüche beträgt 12 Monate ab Bereitstellung, außer bei Vorsatz, grober Fahrlässigkeit, Verletzung von Leben, Körper oder Gesundheit und arglistig verschwiegenen Mängeln.</li>
+</ol>
+
+<h2>§ 9 Haftung</h2>
+<ol>
+<li>Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, nach dem Produkthaftungsgesetz sowie im Umfang einer übernommenen Garantie.</li>
+<li>Bei leicht fahrlässiger Verletzung einer wesentlichen Vertragspflicht (einer Pflicht, deren Erfüllung die Durchführung des Vertrags erst ermöglicht und auf deren Einhaltung der Kunde vertrauen darf) ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt, höchstens auf den Betrag der gezahlten Lizenzvergütung.</li>
+<li>Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen.</li>
+<li>Für den Verlust von Daten haftet der Anbieter nur in dem Umfang, der auch bei regelmäßiger Datensicherung durch den Kunden (§ 7) entstanden wäre.</li>
+</ol>
+
+<h2>§ 10 Datenschutz und Auftragsverarbeitung</h2>
+<p>Im Team-Betrieb verarbeitet der Anbieter Daten im Auftrag des Kunden. Die Betriebsdaten sind dabei Ende-zu-Ende-verschlüsselt und für den Anbieter nicht lesbar. Die Parteien schließen dazu den <a href="avv.html">Vertrag zur Auftragsverarbeitung</a> nach Art. 28 DSGVO. Im Übrigen gilt die <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+
+<h2>§ 11 Schlussbestimmungen</h2>
+<ol>
+<li>Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts.</li>
+<li>Ist der Kunde Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand Düren.</li>
+<li>Sollte eine Bestimmung dieser AGB unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.</li>
+</ol>
+
+<div class="box"><p style="margin:0">Anbieter: Stephan Zander · Königspfad 13 · 52353 Düren · Telefon <a href="tel:+4917683002702">0176 83002702</a> · <a href="mailto:st.zander@gmx.de">st.zander@gmx.de</a></p></div>
+</div></main>
+<footer><div class="wrap">© 2026 Stephan Zander · StagePilot · <a href="index.html#impressum">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB</a> · <a href="avv.html">AV-Vertrag</a></div></footer>
+</body>
+</html>
