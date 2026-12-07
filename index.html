@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-eXyGpthS74+cE0r0nhilXGnuI+37jmTLCbi2H+qA09s='; style-src 'sha256-OngqomgeZNmC04JkCxU4Ko6kYpZlSq14lWDQX92uMWQ='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-DmQBVUUQ/2jCEd9PRr+8EpQmtM71s5mwr5P1se+iA3Q='; style-src 'sha256-vqPWTo5IoBrAD2h/6676v7vlz18hnnzURJZx5PsK1aw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -878,6 +878,17 @@ input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-
 /* Versteckte Auswahlknöpfe an ihrer Kachel festmachen – sonst scrollt Safari beim Antippen (Fokus) an den Seitenanfang */
 .theme-opt,.choice,label.check,label:has(>input.sr-only),label:has(>input[type=radio]),label:has(>input[type=checkbox]){position:relative}
 .theme-opt input,label>input.sr-only{top:0;left:0}
+.tv-seg{margin:0 0 14px}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mcal-h{font-size:12px;color:var(--muted);text-align:center;font-weight:600;padding:2px 0}
+.mcal-d{all:unset;box-sizing:border-box;cursor:pointer;min-height:84px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:2px;background:var(--panel2);min-width:0}
+.mcal-d:hover{border-color:var(--gold)}.mcal-d:focus-visible{outline:2px solid var(--gold)}
+.mcal-d.weekend{opacity:.8}.mcal-d.today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.mcal-d.has strong{color:var(--gold);font-size:15px}.mcal-d.over strong{color:var(--red)}
+.mcal-n{font-size:12px;color:var(--muted)}.mcal-p{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);line-height:1.3;overflow:hidden}.mcal-p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.mcal{gap:3px}.mcal-d{min-height:56px;padding:4px}.mcal-p{display:none}.mcal-d.has strong{font-size:12.5px}}
+tr.sum td{border-top:2px solid var(--line2)}
+.tv-seg .seg-btn.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:600}
 </style>
 </head>
 <body class="gated">
@@ -901,7 +912,7 @@ input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.42', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.43', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -3043,7 +3054,7 @@ function longDays(from, to) {
   return [...m].filter(([, h]) => h > MAX_DAY_H + 1e-9).map(([k, h]) => { const [emp, date] = k.split('|'); return { emp, date, h: Math.round(h * 100) / 100 }; }).sort((a, b) => b.date.localeCompare(a.date));
 }
 const longText = x => `${empName(x.emp)} am ${DAYS[(new Date(x.date + 'T12:00:00').getDay() + 6) % 7]}, ${fmtD(x.date)}: ${fmtH(x.h)}`;
-ACTIONS['times-goto'] = d => { const diff = Math.round((new Date(d.date + 'T12:00:00') - new Date(weekStart(0) + 'T12:00:00')) / 864e5); ui.week = Math.floor(diff / 7); ui.timesEmp = ''; location.hash = '#/times'; rerender(); };
+ACTIONS['times-goto'] = d => { ui.timesView = 'week'; const diff = Math.round((new Date(d.date + 'T12:00:00') - new Date(weekStart(0) + 'T12:00:00')) / 864e5); ui.week = Math.floor(diff / 7); ui.timesEmp = ''; location.hash = '#/times'; rerender(); };
 function timerFor(empId) { return state.timers.find(t => t.employeeId === empId); }
 function runningMins(t) { return Math.max(0, Math.round((Date.now() - new Date(t.startedAt).getTime()) / 60000)); }
 const fmtRun = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h`;
@@ -3111,11 +3122,12 @@ ACTIONS['time-del'] = d => {
 CHANGES['order-planned'] = el => { const o = ord(el.dataset.order); if (!o) return; o.plannedHours = num(el.value, 100000); persist(); rerender(); };
 
 ROUTES.times = () => {
+  if (ui.timesView === 'month' || ui.timesView === 'year') return timesBig();
   const ws = weekStart(ui.week), we = addDays(ws, 6), days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(ws, i));
   const emp = ui.timesEmp, list = state.time.filter(t => t.date >= ws && t.date <= we && (!emp || t.employeeId === emp)).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
   const emps = [...new Set(list.map(t => t.employeeId))], longs = seesLongDays() ? longDays(ws, we).filter(x => !emp || x.emp === emp) : [];
   return html`${pageHead('Zeiterfassung', 'Arbeitszeiten je Mitarbeiter und Auftrag – Grundlage für Lohn und Nachkalkulation.', html`<button class="btn primary" data-act="time-new">${icon('plus')} Zeit nachtragen</button>`)}
-  <section class="card"><div class="toolbar"><div class="actions"><button class="btn small" data-act="week" data-v="-1" aria-label="Vorherige Woche">‹</button><strong>KW ${isoWeek(ws)} · ${fmtD(ws)} – ${fmtD(we)}</strong><button class="btn small" data-act="week" data-v="1" aria-label="Nächste Woche">›</button>${ui.week ? html`<button class="btn small ghost" data-act="week" data-v="0">Heute</button>` : ''}</div>
+  ${timesViewSeg()}<section class="card"><div class="toolbar"><div class="actions"><button class="btn small" data-act="week" data-v="-1" aria-label="Vorherige Woche">‹</button><strong>KW ${isoWeek(ws)} · ${fmtD(ws)} – ${fmtD(we)}</strong><button class="btn small" data-act="week" data-v="1" aria-label="Nächste Woche">›</button>${ui.week ? html`<button class="btn small ghost" data-act="week" data-v="0">Heute</button>` : ''}</div>
   <div class="actions"><label class="sr-only" for="t-emp">Mitarbeiter</label><select id="t-emp" data-change="times-emp"><option value="">Alle Mitarbeiter</option>${state.employees.map(e => html`<option value="${e.id}" ${e.id === emp ? 'selected' : ''}>${e.name}</option>`)}</select><button class="btn small" data-act="print-times" ${list.length ? '' : raw('disabled')}>${icon('printer')} Stundenzettel</button><button class="btn small" data-act="csv-times">${icon('download')} CSV</button></div></div>
   ${longs.length ? html`<div class="alert warn" role="alert"><p><strong>Mehr als ${MAX_DAY_H} Stunden an einem Tag:</strong> ${longs.map(longText).join(' · ')}. Das Arbeitszeitgesetz erlaubt höchstens ${MAX_DAY_H} Stunden pro Tag – bitte prüfen.</p></div>` : ''}
   ${emps.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Mitarbeiter</th>${days.map((d, i) => html`<th class="num ${d === todayISO() ? 'today' : ''}">${DAYS[i]}<br><span class="small muted">${fmtD(d).slice(0, -4)}</span></th>`)}<th class="num">Summe</th></tr></thead><tbody>
@@ -6598,7 +6610,7 @@ ROUTES.gear = (arg = '') => {
       <td class="nowrap"><a class="icon-btn" href="#/gear/item/${g.id}" title="Einzelstücke & Inventarnummern" aria-label="Einzelstücke ${g.name}">${icon('box')}</a>${isWorker() ? '' : html`<button class="icon-btn" data-act="gear-edit" data-id="${g.id}" aria-label="${g.name} bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="gear-del" data-id="${g.id}" aria-label="${g.name} löschen">${icon('trash')}</button>`}</td></tr>`; })}
     </tbody></table></div>` : empty(gearList().length ? 'Nichts gefunden.' : 'Noch kein Equipment angelegt.', gearList().length ? '' : 'Legen Sie Geräte einzeln an oder importieren Sie eine Liste (CSV aus Excel).', gearList().length ? '' : html`<button class="btn primary" data-act="gear-new">${icon('plus')} Erstes Gerät</button><button class="btn" data-act="gear-csv-in">CSV importieren</button>`)}
     <p class="hint">CSV-Spalten: Name; Kategorie; Bestand; Gewicht kg; Watt; Tagesmiete; Wiederbeschaffungswert; Seriennummer; Lagerort; Prüfart; nächste Prüfung (TT.MM.JJJJ); Stromanschluss; Kaution. Eine Inventarliste mit Nummern je Stück (Excel oder CSV) übernehmen Sie mit „Inventarliste übernehmen“ – die Nummern bleiben erhalten.</p>${gearCatsTpl()}${depotsTpl()}${invPrefixTpl()}
-    <input type="file" id="gear-file" accept=".csv,text/csv" hidden data-change="gear-file"></section>` : ''}
+    <input type="file" id="gear-file" accept=".csv,.xlsx,.txt" hidden data-change="gear-file"></section>` : ''}
   ${GEAR_VIEWS[T] ? GEAR_VIEWS[T](a1) : ''}
   ${T === 'kits' ? html`<section class="card"><div class="card-head"><h2>Sets</h2><button class="btn primary" data-act="kit-edit">${icon('plus')} Set</button></div>
     <p class="muted small">Fertige Zusammenstellungen für typische Einsätze. Ein Klick in der Packliste fügt alles auf einmal hinzu.</p>
@@ -6727,6 +6739,9 @@ function parseCsv(text) {
   return out.filter(r => r.some(x => x.trim()));
 }
 CHANGES['gear-file'] = async el => {
+  const f0 = el.files[0];
+  // Excel-Datei: über die Inventarliste übernehmen (erkennt Spalten, Nummern, Blätter)
+  if (f0 && (/\.xlsx$/i.test(f0.name) || new Uint8Array(await f0.slice(0, 2).arrayBuffer())[0] === 0x50)) return CHANGES['inv-import-file'](el);
   const f = el.files[0]; el.value = ''; if (!f) return;
   if (f.size > 5e6) { toast('Die Datei ist zu groß (max. 5 MB).', 'error'); return; }
   const rows = parseCsv((await f.text()).replace(/^﻿/, '')); if (!rows.length) return;
@@ -6814,7 +6829,7 @@ function invTopTpl() {
   ${allUnits().length ? scanBox('inv-scan', 'Gerät nachschlagen') : ''}`;
 }
 const invToolsTpl = list => { const ids = list.flatMap(g => (g.units || []).map(u => u.id)), may = !cloudOn() || isOffice();
-  return html`${may ? html`<button class="btn small" data-act="inv-import">${icon('file')} Inventarliste übernehmen</button><input type="file" id="inv-import-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-change="inv-import-file">` : ''}${ids.length ? html`<button class="btn small" data-act="inv-labels" data-ids="${ids.join(',')}">${icon('printer')} ${ids.length} Etiketten</button>` : ''}`; };
+  return html`${may ? html`<button class="btn small" data-act="inv-import">${icon('file')} Inventarliste übernehmen</button><input type="file" id="inv-import-file" accept=".xlsx,.xls,.csv,.txt" hidden data-change="inv-import-file">` : ''}${ids.length ? html`<button class="btn small" data-act="inv-labels" data-ids="${ids.join(',')}">${icon('printer')} ${ids.length} Etiketten</button>` : ''}`; };
 const invPrefixTpl = () => html`<details class="adv mt"><summary>Nummernkreis der Inventarnummern</summary><div class="inline-form"><label for="inv-pre">Präfix</label><input id="inv-pre" maxlength="10" value="${state.catalog.invPrefix}" data-change="inv-prefix">${state.catalog.invFill !== false ? '' : html`<label for="inv-next">Nächste Nummer</label><input id="inv-next" inputmode="numeric" size="6" value="${(state.catalog.invSeq || 0) + 1}" data-change="inv-next">`}<span class="small muted">Nächste vergebene Nummer: <strong>${invFmt(peekInv())}</strong></span></div>
     <label class="check plain mt"><input type="checkbox" data-change="inv-fill" ${state.catalog.invFill !== false ? 'checked' : ''}><span>Lücken auffüllen – gelöschte Nummern werden automatisch wieder vergeben</span></label>${Object.keys(state.catalog.invCatPre || {}).length ? html`<div class="mt"><p class="small muted">Eigene Nummernkreise je Kategorie (aus Ihrer Inventarliste) – gelten für neue Stücke dieser Kategorie:</p><div class="list">${Object.entries(state.catalog.invCatPre).map(([k, v]) => html`<div class="item"><div class="item-main"><strong>${k}</strong><span class="small muted">nächste Nummer: <span class="mono">${nextInvCat(k)}</span></span></div><div class="item-meta"><button class="icon-btn" data-act="inv-catpre-del" data-c="${k}" title="Nummernkreis ${v} für ${k} entfernen" aria-label="Nummernkreis für ${k} entfernen">${icon('trash')}</button></div></div>`)}</div></div>` : ''}${allUnits().length ? html`<p class="mt"><button class="btn small ghost" data-act="units-clear-all">${icon('trash')} Alle Inventarnummern löschen (${allUnits().length})</button></p>` : ''}</details>`;
 ACTIONS['inv-catpre-del'] = d => { const m = { ...(state.catalog.invCatPre || {}) }; delete m[d.c]; state.catalog.invCatPre = m; persist(); rerender(); toast(`Neue Stücke in „${d.c}“ bekommen wieder den allgemeinen Nummernkreis.`); };
@@ -9940,6 +9955,46 @@ async function pushTick() {
 }
 // Tippen auf eine Meldung: der Service Worker schickt das Ziel (z. B. #/asks)
 if (typeof navigator !== 'undefined' && navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const g = e.data && e.data.go; if (typeof g === 'string' && /^#\/[\w/-]*$/.test(g) && state) location.hash = g; });
+
+// ---- 42_timeview.js ----
+// ===================== Zeiterfassung: Monats- und Jahresansicht =====================
+// Gleiche Datei in StagePilot und HandwerkerPilot. Umschalter „Woche · Monat · Jahr“ oben in der Zeiterfassung.
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const tvYm = off => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + off); return [d.getFullYear(), d.getMonth()]; };
+const tvSum = l => l.reduce((s, t) => s + t.hours, 0);
+const timesViewSeg = () => html`<div class="seg tv-seg mb" role="group" aria-label="Ansicht">${[['week', 'Woche'], ['month', 'Monat'], ['year', 'Jahr']].map(([k, l]) => html`<button type="button" class="seg-btn ${(ui.timesView || 'week') === k ? 'on' : ''}" data-act="tv-view" data-v="${k}" aria-pressed="${(ui.timesView || 'week') === k}">${l}</button>`)}</div>`;
+ACTIONS['tv-view'] = d => { ui.timesView = d.v; rerender(); };
+ACTIONS['tv-move'] = d => { const k = ui.timesView === 'year' ? 'tvYear' : 'tvMonth'; ui[k] = Number(d.v) === 0 ? 0 : (ui[k] || 0) + Number(d.v); rerender(); };
+ACTIONS['tv-month'] = d => { const [y0, m0] = tvYm(0); ui.tvMonth = (Number(d.y) - y0) * 12 + Number(d.m) - m0; ui.timesView = 'month'; rerender(); };
+ACTIONS['tv-day'] = d => { ui.timesView = 'week'; return ACTIONS['times-goto']({ date: d.date }); };
+const tvEmpSel = () => html`<label class="sr-only" for="t-emp">Mitarbeiter</label><select id="t-emp" data-change="times-emp"><option value="">Alle Mitarbeiter</option>${state.employees.map(e => html`<option value="${e.id}" ${e.id === ui.timesEmp ? 'selected' : ''}>${e.name}</option>`)}</select>`;
+const tvNav = (label, off) => html`<div class="actions"><button class="btn small" data-act="tv-move" data-v="-1" aria-label="zurück">‹</button><strong>${label}</strong><button class="btn small" data-act="tv-move" data-v="1" aria-label="weiter">›</button>${off ? html`<button class="btn small ghost" data-act="tv-move" data-v="0">Heute</button>` : ''}</div>`;
+function timesBig() {
+  const emp = ui.timesEmp, head = pageHead('Zeiterfassung', 'Arbeitszeiten je Mitarbeiter und Auftrag – Grundlage für Lohn und Nachkalkulation.', html`<button class="btn primary" data-act="time-new">${icon('plus')} Zeit nachtragen</button>`);
+  const mine = t => !emp || t.employeeId === emp;
+  if (ui.timesView === 'year') {
+    const y = new Date().getFullYear() + (ui.tvYear || 0), all = state.time.filter(t => t.date.startsWith(y + '-') && mine(t));
+    const emps = [...new Set(all.map(t => t.employeeId))].sort((a, b) => empName(a).localeCompare(empName(b), 'de'));
+    const cell = (l, m) => tvSum(l.filter(t => +t.date.slice(5, 7) === m + 1));
+    return html`${head}${timesViewSeg()}<section class="card"><div class="toolbar">${tvNav('Jahr ' + y, ui.tvYear)}<div class="actions">${tvEmpSel()}</div></div>
+    ${emps.length ? html`<div class="table-wrap"><table class="calc tv-year"><thead><tr><th>Mitarbeiter</th>${MONTHS.map((m, i) => html`<th class="num"><button class="link-btn" data-act="tv-month" data-y="${y}" data-m="${i}" title="${m} ${y} öffnen">${m.slice(0, 3)}</button></th>`)}<th class="num">Summe</th></tr></thead><tbody>
+      ${emps.map(e => { const l = all.filter(t => t.employeeId === e); return html`<tr><td><strong>${empName(e)}</strong></td>${MONTHS.map((_, i) => { const h = cell(l, i); return html`<td class="num">${h ? fmtN(h) : '–'}</td>`; })}<td class="num"><strong>${fmtN(tvSum(l))}</strong></td></tr>`; })}
+      ${emps.length > 1 ? html`<tr class="sum"><td><strong>Alle</strong></td>${MONTHS.map((_, i) => html`<td class="num"><strong>${cell(all, i) ? fmtN(cell(all, i)) : '–'}</strong></td>`)}<td class="num"><strong>${fmtN(tvSum(all))}</strong></td></tr>` : ''}</tbody></table></div>
+      <p class="hint">Stunden je Monat. Auf einen Monat tippen für den Monatsplan.</p>` : empty('Keine Zeiten in ' + y)}</section>`;
+  }
+  // Monat
+  const [y, m] = tvYm(ui.tvMonth || 0), ym = `${y}-${String(m + 1).padStart(2, '0')}`, n = new Date(y, m + 1, 0).getDate(), first = (new Date(y, m, 1).getDay() + 6) % 7, today = todayISO();
+  const all = state.time.filter(t => t.date.startsWith(ym) && mine(t)), days = Array.from({ length: n }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`);
+  const emps = [...new Set(all.map(t => t.employeeId))].sort((a, b) => empName(a).localeCompare(empName(b), 'de'));
+  const kws = [...new Set(days.map(d => isoWeek(d)))], ofKw = (l, k) => tvSum(l.filter(t => isoWeek(t.date) === k));
+  return html`${head}${timesViewSeg()}<section class="card"><div class="toolbar">${tvNav(MONTHS[m] + ' ' + y, ui.tvMonth)}<div class="actions">${tvEmpSel()}</div></div>
+    <div class="mcal" role="grid" aria-label="Monatsplan ${MONTHS[m]} ${y}">${DAYS.map(d => html`<div class="mcal-h">${d}</div>`)}${Array.from({ length: first }, () => html`<div class="mcal-x"></div>`)}
+    ${days.map((d, i) => { const l = all.filter(t => t.date === d), h = tvSum(l), per = [...new Set(l.map(t => t.employeeId))].map(e => [e, tvSum(l.filter(t => t.employeeId === e))]), wk = (first + i) % 7 > 4;
+      return html`<button type="button" class="mcal-d ${d === today ? 'today' : ''} ${wk ? 'weekend' : ''} ${h ? 'has' : ''} ${per.some(p => p[1] > MAX_DAY_H) && seesLongDays() ? 'over' : ''}" data-act="tv-day" data-date="${d}" title="Woche öffnen"><span class="mcal-n">${i + 1}</span>${h ? html`<strong>${fmtH(h)}</strong>${!emp ? html`<span class="mcal-p">${per.slice(0, 3).map(([e, x]) => html`<span>${empName(e).split(' ')[0]} ${fmtN(x)}</span>`)}${per.length > 3 ? html`<span>+${per.length - 3}</span>` : ''}</span>` : ''}` : ''}</button>`; })}</div></section>
+    <section class="card"><h2>Summen ${MONTHS[m]}</h2>${emps.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Mitarbeiter</th>${kws.map(k => html`<th class="num">KW ${k}</th>`)}<th class="num">Tage</th><th class="num">Summe</th></tr></thead><tbody>
+      ${emps.map(e => { const l = all.filter(t => t.employeeId === e); return html`<tr><td><strong>${empName(e)}</strong></td>${kws.map(k => { const h = ofKw(l, k); return html`<td class="num">${h ? fmtN(h) : '–'}</td>`; })}<td class="num">${new Set(l.map(t => t.date)).size}</td><td class="num"><strong>${fmtN(tvSum(l))}</strong></td></tr>`; })}
+      ${emps.length > 1 ? html`<tr class="sum"><td><strong>Alle</strong></td>${kws.map(k => html`<td class="num"><strong>${ofKw(all, k) ? fmtN(ofKw(all, k)) : '–'}</strong></td>`)}<td class="num"></td><td class="num"><strong>${fmtN(tvSum(all))}</strong></td></tr>` : ''}</tbody></table></div>` : empty('Keine Zeiten in diesem Monat')}</section>`;
+}
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
