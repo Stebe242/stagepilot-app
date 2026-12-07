@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-UKmCGSgVjQuvYwSA+RHGN1cehN/Z2TBhnh/E55ExUDs='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-MGJAhp7l9NFH9tlDoINn3LYB5sOZ4ZoA/U3Di23F6yQ='; style-src 'sha256-oKuoCxSu0mJIZ7gjFyf7UNy3U9anFmb9YPT6eTNwOCw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -829,7 +829,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.14', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.15', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6157,11 +6157,12 @@ const gearForm = g => html`<div class="fields"><div class="full"><label for="ge-
 const parseDec = v => num(String(v || '').replace(/\./g, '').replace(',', '.')) || num(v);
 ACTIONS['gear-new'] = ACTIONS['gear-edit'] = async d => {
   const g0 = d.id ? gearById(d.id) : null, g = g0 || gearSan({ cat: ui.gearCat || 'Ton', qty: 1, interval: 12 });
-  const r = await modal({ title: g0 ? 'Gerät bearbeiten' : 'Neues Gerät', wide: true, body: gearForm(g) });
+  const r = await modal({ title: g0 ? 'Gerät bearbeiten' : 'Neues Gerät', wide: true, body: html`${gearForm(g)}${(g0 && (g0.units || []).length) || typeof nextInv === 'undefined' ? '' : html`<label class="check plain mt"><input type="checkbox" name="mkunits" ${g0 ? '' : 'checked'}><span>Jedes Stück ins <strong>Inventar</strong> übernehmen (eigene Inventarnummer, QR-Etikett) – für Kabel und Kleinteile meist nicht nötig</span></label>`}` });
   if (!r) return;
   const n = gearSan({ ...g, ...r, id: g.id, weight: parseDec(r.weight), rate: parseDec(r.rate), value: parseDec(r.value), deposit: parseDec(r.deposit) });
   state.catalog.gear = state.catalog.gear || [];
   if (g0) { Object.assign(g0, n); syncGearQty(g0); } else state.catalog.gear.push(n);
+  const tgt = g0 || n; if (r.mkunits && !(tgt.units || []).length && tgt.qty > 0) { tgt.units = []; for (let i = 0; i < tgt.qty; i++) { const u = unitSan({ inv: nextInv(), serial: i === 0 && tgt.qty === 1 ? tgt.serial : '' }); unitLog(u, 'Angelegt'); tgt.units.push(u); } syncGearQty(tgt); toast(`${tgt.qty} Inventarnummer(n) vergeben.`); }
   audit(g0 ? 'Gerät geändert' : 'Gerät angelegt', n.name); persist(); rerender();
 };
 ACTIONS['gear-del'] = async d => {
@@ -6261,7 +6262,10 @@ GEAR_VIEWS.inv = () => {
   const q = (ui.invQ || '').toLowerCase(), fs = ui.invS || '';
   const list = allUnits().filter(({ g, u }) => (!fs || u.status === fs) && (!q || (u.inv + ' ' + u.serial + ' ' + g.name + ' ' + u.note).toLowerCase().includes(q)));
   const cnt = s => allUnits().filter(({ u }) => u.status === s).length;
-  return html`<section class="card">${scanBox('inv-scan', 'Gerät nachschlagen')}</section>
+  const open = gearList().filter(g => !(g.units || []).length && g.qty > 0), openN = open.reduce((a, g) => a + g.qty, 0), may = !cloudOn() || isOffice();
+  return html`${open.length ? html`<section class="card"><div class="card-head"><h2>${open.length} Gerät${open.length === 1 ? '' : 'e'} noch ohne Inventarnummer</h2>${may ? html`<button class="btn primary" data-act="inv-all">${icon('plus')} ${openN} Inventarnummern vergeben</button>` : ''}</div>
+    <p class="small muted">Im <strong>Bestand</strong> zählen Sie nur, wie viele Stück Sie haben. Das <strong>Inventar</strong> führt jedes einzelne Stück mit eigener Nummer, QR-Etikett, Seriennummer, Status (Lager, Defekt …) und Historie. ${open.slice(0, 6).map(g => `${g.qty}× ${g.name}`).join(', ')}${open.length > 6 ? ' …' : ''}</p></section>` : ''}
+  <section class="card">${scanBox('inv-scan', 'Gerät nachschlagen')}</section>
   <section class="card"><div class="toolbar"><div class="actions"><input type="search" id="iq" placeholder="Suchen …" value="${ui.invQ || ''}" data-input="inv-q" aria-label="Inventar durchsuchen">
     <select data-change="inv-s" aria-label="Status"><option value="">Alle Status</option>${UNIT_STATUS.map(s => html`<option ${s === fs ? 'selected' : ''}>${s} (${cnt(s)})</option>`)}</select></div>
     <div class="actions">${!cloudOn() || isOffice() ? html`<button class="btn small" data-act="inv-import">${icon('file')} Inventarliste übernehmen</button><input type="file" id="inv-import-file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-change="inv-import-file">` : ''}${list.length ? html`<button class="btn small" data-act="inv-labels" data-ids="${list.map(x => x.u.id).join(',')}">${icon('printer')} ${list.length} Etiketten drucken</button>` : ''}</div></div>
@@ -6287,6 +6291,12 @@ GEAR_VIEWS.item = id => {
         <td class="small">${u.bought ? fmtD(u.bought) : '–'}</td><td class="num">${u.price ? eur(u.price) : '–'}</td><td class="small muted">${u.note}</td>
         <td><button class="icon-btn" data-act="unit-edit" data-id="${u.id}" aria-label="${u.inv} bearbeiten">${icon('edit')}</button></td></tr>`)}</tbody></table></div>` : ''}
     <p class="mt"><a href="#/gear">← Zurück zum Bestand</a></p></section>`;
+};
+ACTIONS['inv-all'] = async () => {
+  if (cloudOn() && !isOffice()) return; const open = gearList().filter(g => !(g.units || []).length && g.qty > 0), n = open.reduce((a, g) => a + g.qty, 0); if (!n) return;
+  if (!await confirmDlg({ title: `${n} Inventarnummern vergeben?`, confirm: 'Nummern vergeben', danger: false, message: `Für ${open.length} Geräte wird je Stück eine fortlaufende Nummer angelegt (${state.catalog.invPrefix}${String((state.catalog.invSeq || 0) + 1).padStart(4, '0')} bis ${state.catalog.invPrefix}${String((state.catalog.invSeq || 0) + n).padStart(4, '0')}). Seriennummern, Kaufdatum und Preis können Sie danach je Stück ergänzen.` })) return;
+  for (const g of open) { g.units = []; for (let i = 0; i < g.qty; i++) { const u = unitSan({ inv: nextInv() }); unitLog(u, 'Angelegt'); g.units.push(u); } syncGearQty(g); }
+  audit('Inventarnummern vergeben', `${n} Stück, ${open.length} Geräte`); persist(); rerender(); toast(`${n} Inventarnummern vergeben – jetzt können Sie Etiketten drucken.`);
 };
 ACTIONS['unit-add'] = async d => {
   const g = gearById(d.id); if (!g) return; const have = (g.units || []).length, def = have ? 1 : Math.max(1, g.qty);
