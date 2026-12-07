@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-yjKa3SN27EqHnT/UN3gzxQwEhAes8fuL4aBpk80MvCE='; style-src 'sha256-wZx++ECQt/gGA/jKIJNV9gwHgkI1HXD0YCGGwGWzkAg='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-N8C9Lqc+43WhfpoYVbwPxWPh3BTnq9UxAzp9Et+TRXo='; style-src 'sha256-c5en4lfgHJHuNpiB9yYKYaXKkcGCoveXRLEereKMm4Q='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -661,6 +661,7 @@ body.previewing .tabbar{display:none}
 .item.task.done .task-open{color:var(--muted);text-decoration:line-through}
 /* 1.0.13: Firmenlogo */
 #print .p-logo,#print.pdf-measure .p-logo{display:block;max-height:20mm;max-width:62mm;width:auto;height:auto;margin:0 0 6px auto;border:0;object-fit:contain}
+#print .p-logo-auto{display:block;float:right;max-height:16mm;max-width:50mm;width:auto;height:auto;margin:0 0 3mm 6mm;border:0;object-fit:contain}#print .qr-card .p-logo-auto{float:none;margin:0 auto 3mm;max-height:12mm}
 .co-logo{display:flex;align-items:center;flex-shrink:0;max-width:200px;height:52px;padding:4px 8px;background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .co-logo[hidden]{display:none}
 .co-logo img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;display:block}
@@ -698,7 +699,8 @@ img.ph-wait{min-height:90px;background:repeating-linear-gradient(45deg,rgba(255,
 .trade-pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .cat-more>summary{color:var(--muted)}
 .chip-check:has(input:checked){border-color:var(--gold,#a77bff);background:rgba(167,123,255,.12)}
-.seg-choice.three{grid-template-columns:repeat(3,1fr)}
+.seg-choice.three{grid-template-columns:repeat(3,minmax(0,1fr))}.seg-choice .choice{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:640px){.seg-choice.three{grid-template-columns:1fr}}
 .gate-mode .choice,.gate-profile .choice{cursor:pointer}.gate-profile .choice:has(input:checked),.gate-mode .choice:has(input:checked){border-color:var(--gold,#a77bff);box-shadow:0 0 0 1px var(--gold,#a77bff) inset;background:rgba(167,123,255,.08)}
 .gate-profile .choice:has(input:focus-visible),.gate-mode .choice:has(input:focus-visible){outline:2px solid var(--gold,#a77bff);outline-offset:2px}
 /* Mietpark & Packliste */
@@ -824,7 +826,7 @@ tr.q td{font-weight:600;border-top:1px solid var(--line,#ccc)}.ok-text{color:var
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.7', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.8', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -3894,7 +3896,7 @@ async function showRecoveryCode(code, first) {
     <div class="row-actions"><button type="button" class="btn small" data-act="rc-print" data-code="${code}">${icon('printer')} Drucken</button><button type="button" class="btn small" data-act="rc-copy" data-code="${code}">Kopieren</button></div>
     <label class="check plain mt"><input type="checkbox" name="ack" required><span>Ich habe den Schlüssel ausgedruckt oder an einem sicheren Ort (z. B. Tresor, Passwort-Manager) aufbewahrt.</span></label>` });
 }
-ACTIONS['rc-print'] = d => printDoc(html`<div class="p-letter"><h1>StagePilot – Wiederherstellungsschlüssel</h1><p>Betrieb: <strong>${cloud ? cloud.cname : ''}</strong> · erstellt am ${fmtDT(nowISO())}</p><p class="rcode">${d.code}</p><p>Sicher und getrennt vom Gerät aufbewahren. Wer diesen Schlüssel und Zugriff auf das Chef-Konto hat, kann die Betriebsdaten entschlüsseln.</p></div>`);
+ACTIONS['rc-print'] = d => printDoc(html`<div class="p-letter p-nologo"><h1>StagePilot – Wiederherstellungsschlüssel</h1><p>Betrieb: <strong>${cloud ? cloud.cname : ''}</strong> · erstellt am ${fmtDT(nowISO())}</p><p class="rcode">${d.code}</p><p>Sicher und getrennt vom Gerät aufbewahren. Wer diesen Schlüssel und Zugriff auf das Chef-Konto hat, kann die Betriebsdaten entschlüsseln.</p></div>`);
 ACTIONS['rc-copy'] = async d => { try { await navigator.clipboard.writeText(d.code); toast('Kopiert.'); } catch { toast('Kopieren nicht möglich – bitte abschreiben.', 'info'); } };
 
 const loginBody = () => html`<p class="muted">Mit dem Konto anmelden, das Sie bei der Registrierung bzw. Einladung angelegt haben. Die Daten Ihres Betriebs werden danach auf dieses Gerät geladen.</p>
@@ -4300,6 +4302,46 @@ function buildDemo() {
   task('Kettenzüge zur Prüfung (DGUV V17/18)', 9, 'Hoch', null);
   task('Funkmikro mit Wackelkontakt zur Reparatur', 4, 'Normal', null);
   task('Transporter zum TÜV', 20, 'Niedrig', null);
+  // Rechnungen: bezahlt, offen + gemahnt, Abschlag – damit Rechnungsliste, Mahnwesen und EÜR Inhalte zeigen
+  const bill = (o, kind, items, days, opt = {}) => {
+    const its = items && items.length ? items : [{ id: uid(), title: 'Veranstaltungstechnik laut Angebot', unit: 'psch', qty: 1, price: 1500 }];
+    const inv = newInvoice(o, kind, its), d = addDays(T, days);
+    Object.assign(inv, { number: nextInvoiceNumber(), status: 'Gestellt', date: d, dueDate: addDays(d, 14), issuedAt: ts(d), sentAt: ts(d) });
+    const g = invCalc(inv).open;
+    if (opt.paid) { inv.payments.push({ id: uid(), date: addDays(d, opt.paid), amount: g, note: 'Überweisung' }); inv.status = 'Bezahlt'; }
+    if (opt.part) inv.payments.push({ id: uid(), date: addDays(d, 10), amount: r2(g * opt.part), note: 'Teilzahlung' });
+    if (opt.dun) inv.dunning.push({ level: 1, date: addDays(d, 17), due: addDays(d, 24), fee: 0 });
+    o.invoices.push(inv); return inv;
+  };
+  bill(o1, 'Rechnung', offerItems(o1), -16, { paid: 9 });
+  bill(o2, 'Rechnung', offerItems(o2), -8, {});
+  bill(o8, 'Rechnung', offerItems(o8), -30, { part: 0.5, dun: true });
+  bill(o6, 'Abschlagsrechnung', [{ id: uid(), title: 'Anzahlung 30 % laut Angebot', unit: 'psch', qty: 1, price: 900 }], -40, { paid: 6 });
+  bill(o7, 'Abschlagsrechnung', [{ id: uid(), title: 'Abschlag 50 % Rigging & LED-Wand Messestand', unit: 'psch', qty: 1, price: 4200 }], -26, { paid: 5 });
+  bill(o5, 'Abschlagsrechnung', [{ id: uid(), title: 'Anzahlung Konferenztechnik Jahrestagung', unit: 'psch', qty: 1, price: 1500 }], -21, { paid: 8 });
+  bill(o3, 'Abschlagsrechnung', [{ id: uid(), title: 'Abschlag Bühnentechnik Stadtfest', unit: 'psch', qty: 1, price: 2500 }], -60, { paid: 12 });
+  // Buchhaltung: typische Betriebsausgaben übers Jahr (für die EÜR)
+  const L = led(), bk = (days, amount, vat, cat, text, payee, extra = {}) => L.entries.push(ledgerSan({ entries: [{ type: 'out', date: addDays(T, days), amount, vat, cat, text: text + ' (Beispiel)', payee, pay: 'Bank', createdAt: nowISO(), ...extra }] }).entries[0]);
+  for (let m = 0; m < 4; m++) { bk(-5 - m * 30, 650, 19, 'miete', 'Lagerhalle Monatsmiete', 'Gewerbepark Düren GmbH'); bk(-8 - m * 30, 49.9, 19, 'it', 'Mobilfunk + Internet', 'Telekom'); bk(-12 - m * 30, 185.4, 19, 'fahrzeug', 'Diesel Transporter', 'Tankstelle'); }
+  bk(-70, 1240, 0, 'versicherung', 'Betriebshaftpflicht + Equipment-Versicherung Jahresbeitrag', 'Veranstalter-Versicherung AG');
+  bk(-55, 386.75, 19, 'lizenz', 'GEMA Veranstaltungslizenz Stadtfest', 'GEMA');
+  bk(-95, 299, 19, 'lizenz', 'Software-Abo Lichtsteuerung (Jahr)', 'Software-Hersteller');
+  bk(-120, 2380, 19, 'afa', 'Moving Heads (2 Stück)', 'Lichttechnik-Großhandel', { years: 5 });
+  bk(-48, 714, 19, 'gwg', 'Funkstrecke Handsender', 'Musikhaus');
+  bk(-33, 420, 19, 'fremd', 'Aushilfe Rigger Stadtfest (Rechnung)', 'Rigging-Service Nord');
+  bk(-22, 238, 19, 'material', 'Kabel, Gaffa, Batterien', 'Bühnenbedarf-Versand');
+  bk(-18, 312.5, 7, 'reise', 'Übernachtung Messeaufbau', 'Hotel am Messeplatz');
+  bk(-40, 149, 19, 'werbung', 'Flyer und Website-Hosting', 'Druckerei');
+  bk(-28, 535.5, 19, 'beratung', 'Steuerberatung Quartal', 'Steuerbüro');
+  L.entries.push(ledgerSan({ entries: [{ type: 'in', date: addDays(T, -37), amount: 595, vat: 19, cat: 'erloes', text: 'Verkauf gebrauchter PAR-Scheinwerfer (Beispiel)', payee: 'Kleinanzeigen-Käufer', pay: 'Bar', createdAt: nowISO() }] }).entries[0]);
+  bk(-3, 12.9, 0, 'bank', 'Kontoführung', 'Hausbank');
+  // Personalplanung: Termine und Zusagen der Crew
+  const crewFor = (o, slots, ans) => { const sl = slots.map(([label, day, start, end, need]) => ({ id: uid(), label, date: addDays(o.start || T, day), start, end, need }));
+    const c = { slots: sl, asked: {}, answers: {}, notes: {}, answeredAt: {}, msg: 'Hast du Zeit? Bitte kurz zusagen.' };
+    team.forEach((e, i) => { c.asked[e.id] = ts(addDays(T, -6)); const a = ans[i]; if (a) { c.answers[e.id] = Object.fromEntries(sl.map((s, j) => [s.id, a[j] || a[0]])); c.answeredAt[e.id] = ts(addDays(T, -5)); } });
+    if (ans[3]) c.notes[team[3].id] = 'Kann erst ab 16 Uhr.'; o.crew = c; };
+  crewFor(o6, [['Aufbau', 0, '10:00', '15:00', 2], ['Veranstaltung', 0, '15:00', '02:00', 1], ['Abbau', 1, '02:00', '04:00', 2]], [['ja'], ['ja', 'nein', 'ja'], null, ['vielleicht']]);
+  crewFor(o7, [['Get-in / Anlieferung', 0, '07:00', '12:00', 3], ['Rückbau', 1, '18:00', '23:00', 3]], [['ja'], null, ['ja'], ['nein', 'ja']]);
   return { customers: Object.keys(cu).length, orders: orders.length, employees: team.length };
 }
 
@@ -4318,7 +4360,8 @@ function demoSet() {
   const ph = state.photos.filter(p => os.has(p.orderId));
   const c = state.catalog || {}, isDM = x => /^Beispieldaten/.test(x.notes || '');
   const gs = new Set((c.gear || []).filter(isDM).map(g => g.id)), ks = (c.kits || []).filter(k => isDemoName(k.name)), bs = (c.bands || []).filter(b => isDM(b) || isDemoName(b.name));
-  return { cs, os, es, ts, tm, ph, gs, ks, bs, any: cs.size + os.size + es.size + ts.length + gs.size + ks.length + bs.length > 0 };
+  const le = ((state.ledger && state.ledger.entries) || []).filter(e => isDemoName(e.text));
+  return { cs, os, es, ts, tm, ph, gs, ks, bs, le, any: cs.size + os.size + es.size + ts.length + gs.size + ks.length + bs.length + le.length > 0 };
 }
 const hasDemo = () => !!state && demoSet().any;
 ACTIONS['demo-remove'] = async () => {
@@ -4326,7 +4369,7 @@ ACTIONS['demo-remove'] = async () => {
   const d = demoSet(); if (!d.any) { toast('Es sind keine Beispieldaten vorhanden.', 'info'); return; }
   const inv = state.orders.filter(o => d.os.has(o.id)).reduce((n, o) => n + o.invoices.length, 0);
   if (!await confirmDlg({ title: 'Beispieldaten entfernen?', confirm: 'Beispieldaten entfernen', danger: true,
-    message: `Entfernt werden:\n• ${d.cs.size} Beispielkunden mit ${d.os.size} Aufträgen${inv ? ` (inkl. ${inv} Test-Rechnungen)` : ''}\n• ${d.ts.length} Aufgaben, ${d.tm.length} Zeiteinträge${d.ph.length ? `, ${d.ph.length} Fotos` : ''}\n• ${d.es.size} Beispiel-Mitarbeiter${d.gs.size + d.ks.length + d.bs.length ? `\n• ${d.gs.size} Geräte im Mietpark, ${d.ks.length} Sets, ${d.bs.length} Bands` : ''}\n\nIhre eigenen Daten bleiben unverändert.${cloudOn() ? ' Die Beispieldaten verschwinden auch auf allen anderen Geräten des Betriebs.' : ''}\n\nAchtung: Haben Sie bei Beispielkunden eigene Aufträge angelegt, werden diese mit entfernt.` })) return;
+    message: `Entfernt werden:\n• ${d.cs.size} Beispielkunden mit ${d.os.size} Aufträgen${inv ? ` (inkl. ${inv} Test-Rechnungen)` : ''}\n• ${d.ts.length} Aufgaben, ${d.tm.length} Zeiteinträge${d.ph.length ? `, ${d.ph.length} Fotos` : ''}\n• ${d.es.size} Beispiel-Mitarbeiter${d.gs.size + d.ks.length + d.bs.length ? `\n• ${d.gs.size} Geräte im Mietpark, ${d.ks.length} Sets, ${d.bs.length} Bands` : ''}${d.le.length ? `\n• ${d.le.length} Buchungen in der Buchhaltung` : ''}\n\nIhre eigenen Daten bleiben unverändert.${cloudOn() ? ' Die Beispieldaten verschwinden auch auf allen anderen Geräten des Betriebs.' : ''}\n\nAchtung: Haben Sie bei Beispielkunden eigene Aufträge angelegt, werden diese mit entfernt.` })) return;
   const tIds = new Set(d.ts.map(t => t.id)), tmIds = new Set(d.tm.map(t => t.id)), phIds = d.ph.map(p => p.id);
   state.customers = state.customers.filter(c => !d.cs.has(c.id));
   state.orders = state.orders.filter(o => !d.os.has(o.id));
@@ -4335,6 +4378,7 @@ ACTIONS['demo-remove'] = async () => {
   state.timers = state.timers.filter(t => !d.os.has(t.orderId) && !d.es.has(t.employeeId));
   state.photos = state.photos.filter(p => !d.os.has(p.orderId));
   state.employees = state.employees.filter(e => !d.es.has(e.id));
+  if (d.le.length) { const lIds = new Set(d.le.map(e => e.id)); state.ledger.entries = state.ledger.entries.filter(e => !lIds.has(e.id)); }
   if (d.gs.size || d.ks.length || d.bs.length) { const c = state.catalog, kIds = new Set(d.ks.map(k => k.id)), bIds = new Set(d.bs.map(b => b.id));
     c.gear = (c.gear || []).filter(g => !d.gs.has(g.id)); c.kits = (c.kits || []).filter(k => !kIds.has(k.id)); c.bands = (c.bands || []).filter(b => !bIds.has(b.id)); }
   // Nummernkreise auf den höchsten verbliebenen Stand zurücksetzen (Beispiel-Nummern werden wieder frei)
@@ -4504,9 +4548,20 @@ async function buildPdf(root, title) {
   chunks.push(enc(xref));
   return new Blob(chunks, { type: 'application/pdf' });
 }
+// Firmenlogo auf jedem Zettel: Dokumente ohne eigenes Logo (Packliste, Ablaufplan, Listen …) bekommen es oben rechts.
+// Ausgenommen: Etiketten und Dokumente mit der Klasse p-nologo (z. B. Wiederherstellungsschlüssel).
+function logoFill(p) {
+  p.querySelectorAll('.p-logo-auto').forEach(x => x.remove());
+  const src = state && state.settings && state.settings.logo;
+  if (!src || p.querySelector('.p-logo, .p-labels-doc, .p-nologo')) return;
+  const mk = () => { const i = document.createElement('img'); i.className = 'p-logo-auto'; i.alt = ''; i.src = src; return i; };
+  const cards = p.querySelectorAll('.qr-card');
+  if (cards.length) { cards.forEach(c => c.insertBefore(mk(), c.firstChild)); return; }
+  const h = p.querySelector('h1'); if (h) h.parentNode.insertBefore(mk(), h);
+}
 // Druckvorlage in #print aufbauen (680 px breit, gleiche Regeln wie beim Drucken), Fotos laden
 async function pdfPrepare(tpl, into) {
-  const p = into || $('#print'); render(p, tpl);
+  const p = into || $('#print'); render(p, tpl); logoFill(p);
   await Promise.all([...p.querySelectorAll('img[data-photo]')].map(async img => { try { const u = await photoUrl(img.dataset.photo); if (u) { img.src = u; await img.decode().catch(() => {}); } } catch { img.remove(); } }));
   await Promise.all([...p.querySelectorAll('img')].map(img => img.complete ? null : img.decode().catch(() => {})));
   $('#print').classList.add('pdf-measure');
@@ -4607,7 +4662,7 @@ async function printDoc(tpl) {
   });
 }
 async function nativePrint(tpl) {
-  const p = $('#print'); render(p, tpl);
+  const p = $('#print'); render(p, tpl); logoFill(p);
   await Promise.all([...p.querySelectorAll('img[data-photo]')].map(async img => { try { const u = await photoUrl(img.dataset.photo); if (u) { img.src = u; await img.decode().catch(() => {}); } } catch { img.remove(); } }));
   document.body.classList.add('printing');
   const done = () => { document.body.classList.remove('printing'); p.innerHTML = ''; window.removeEventListener('afterprint', done); };
