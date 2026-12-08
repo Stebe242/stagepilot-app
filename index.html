@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RDxDIu/GWAU5g3xvQN7LdpNEZrhRc4AqynMAc29jvL4='; style-src 'sha256-sv5/53yzVaosCo2k4w8O6xBFNVU8ObsosvnCtdnI9E0='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-JkkvryX17bZ7/acEzNxZFNU99QDmF57KnGRrfrrJ1oY='; style-src 'sha256-kbivRyc7clvnXeVd3knsToqBKiTmpTsUrBh4GXo6NDg='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -964,6 +964,7 @@ body.search-open .top-search{display:block}
 .inv-tab .badge{justify-self:end}
 .inv-tab-new{display:flex;align-items:center;gap:6px;min-width:0;border-style:dashed;color:var(--muted);font-weight:600}
 .rentf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:8px 12px;border:1px dashed var(--line2);border-radius:10px}.rentf label{margin:0;font-weight:600}.rentf input{width:90px}
+.cl-ver{border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:8px 0}.cl-ver>summary{cursor:pointer;padding:4px 0}.cl-ver h4{margin:10px 0 4px;font-size:.95em}.cl-ver ul{margin:0 0 6px;padding-left:20px}.cl-ver li{margin:3px 0}#cl-latest .cl-ver{border:0;padding:0}
 </style>
 </head>
 <body class="gated">
@@ -986,9 +987,10 @@ body.search-open .top-search{display:block}
 <script>
 'use strict';
 (() => {
+const CHANGELOG_MD = "# Änderungsprotokoll StagePilot\n\n## 1.0.67 – 08.12.2026\n\n### Neu\n- **Änderungsprotokoll** unter Info: Oben auf der Info-Seite steht, was in der installierten Version neu ist. „Alle Änderungen“ öffnet die vollständige Liste aller Versionen mit Suche (z. B. „Rechnung“, „Mietpark“) und „Ältere anzeigen“.\n- Nach einem Update weist die App einmal kurz darauf hin, was neu ist.\n\n## 1.0.66 – 08.12.2026\n\n### Verbessert\n- Packliste → Angebot/Rechnung überschreibt nichts mehr: Für eine Rechnung wird immer eine **neue Rechnung** angelegt. Beim Angebot werden nur die Mietpositionen aus der Packliste ersetzt, eigene Positionen bleiben erhalten (nur solange das Angebot ein Entwurf ist).\n- Beim Übernehmen zeigt eine **Live-Vorschau**, welche Positionen mit welchem Mietfaktor berechnet werden, und den Gesamtbetrag.\n- Der **Mietfaktor** lässt sich im Angebot bzw. in der Rechnung nachträglich ändern; die Mietpositionen werden neu berechnet. Von Hand geänderte Preise bleiben unverändert.\n- Mietpark: Das Lesen des Bestands verändert keine Daten mehr nebenbei.\n\n## 1.0.65 – 08.12.2026\n\n### Verbessert\n- Fußzeile von Angeboten und Rechnungen nur noch zweizeilig: Steuernummer und USt-IdNr. stehen in der Zeile mit den Bankdaten.\n\n## 1.0.64 – 08.12.2026\n\n### Neu\n- Verladene Einzelstücke ohne Scanner zuordnen: In der Packliste und auf der Geräteseite per Haken wählen, welche Inventarnummern unterwegs sind. Vorher zeigte die Liste alle Stücke „im Lager“, obwohl einige verladen waren.\n\n## 1.0.63 – 08.12.2026\n\n### Behoben\n- Mietpark-Übersicht zeigte eine veraltete Zahl „nicht einsatzbereit“. Der Bestand wird jetzt immer aus dem Zustand der einzelnen Stücke berechnet.\n\n## 1.0.62 – 08.12.2026\n\n### Neu\n- Aktivitätsprotokoll (Datensicherung) zeigt, **wer** wann was angelegt, geändert oder gelöscht hat – auch Änderungen von Kollegen, sobald sie auf das Gerät kommen. Bei Änderungen steht das geänderte Feld, mit Link zum Eintrag.\n- Bis zu 2.000 Einträge; zunächst 25 sichtbar, „Mehr anzeigen“ und „Alle anzeigen“ laden weitere. Filter nach Art und Person, Export mit Spalte „Wer“.\n- Mehrere Änderungen am selben Eintrag innerhalb von 15 Minuten werden zu einer Zeile zusammengefasst.\n\n## 1.0.61 – 08.12.2026\n\n### Verbessert\n- Menü anpassen (Einstellungen): Einträge und Gruppen am Griff ⋮⋮ per Ziehen & Ablegen verschieben – mit Maus und Finger.\n\n## 1.0.60 – 08.12.2026\n\n### Verbessert\n- Tabs oben sind breiter und werden erst schmaler, wenn viele offen sind; die Nummer bleibt immer sichtbar.\n\n## 1.0.59 – 08.12.2026\n\n### Verbessert\n- Tabs zeigen Art und Nummer, z. B. „Auftrag A-2026-012“, „Angebot AN-…“, „Rechnung RE-…“ oder „Rechnung (Entwurf)“.\n- „Anfragen“ steht im Menü jetzt beim Wochenplan statt bei Personal & Zeiterfassung.\n\n## 1.0.58 – 08.12.2026\n\n### Verbessert\n- Gestellte Rechnungen behalten Auftragsnummer, Titel und Ort vom Zeitpunkt des Stellens. Spätere Änderungen am Auftrag ändern die Rechnung nicht mehr (GoBD).\n\n## 1.0.57 – 08.12.2026\n\n### Behoben\n- Stornorechnungen standen immer auf „offen“ – sie zeigen jetzt „verrechnet“.\n### Vorübergehend\n- Knopf „Löschen (Test)“ bei gestellten Rechnungen, um Testrechnungen zu entfernen. Er wird später wieder entfernt.\n\n## 1.0.56 – 08.12.2026\n\n- Tabs in der Kopfzeile.\n- Suche als Lupe.\n- Bandbilder/Abgleich-Löschschutz.\n- Zusammenführung robuster.\n\n## 1.0.55 – 08.12.2026\n\n- Tabs auf dem Desktop.\n- Rechnungen als Reiter.\n- Mietpark direkt in Angebot/Rechnung.\n- Briefkopf ohne doppelte Anschrift (Inhaber in Fußzeile).\n- Scroll-Halt bei nachgeladenen Inhalten.\n\n## 1.0.54 – 08.12.2026\n\n- Seitenumbruch Angebot/Rechnung (Fußzeile auf jeder Seite, Seitenzahlen, Drucken wie Vorschau).\n- Überschrift ohne doppelte Nummer.\n- Handy-Menü unter Kopfleiste.\n\n## 1.0.53 – 08.12.2026\n\n- Firmenlogo oben so groß wie das App-Logo.\n\n## 1.0.52 – 08.12.2026\n\n- Personal zeigt Herkunft je Eintrag.\n- Platzhalter entfernen.\n\n## 1.0.51 – 08.12.2026\n\n- Abgleich prüft vor dem Überschreiben.\n- Sperre für alte Versionen.\n- Menü anpassbar.\n- Seite Personal.\n- Namen ändern.\n- §13b-Text.\n\n## 1.0.50 – 08.12.2026\n\n- Packliste direkt in Rechnung (ohne Angebot).\n\n## 1.0.49 – 08.12.2026\n\n- Seite springt beim Antippen nicht mehr (iPhone).\n- Durchklick-Test.\n\n## 1.0.48 – 08.12.2026\n\n- Suche bei „Equipment hinzufügen“ blendet wirklich aus.\n\n## 1.0.47 – 07.12.2026\n\n- Abgleich ohne Überschreiben.\n- Genaue Push-Texte.\n- Chef/Büro zuweisbar.\n- Angebot aus Katalog-Anfrage.\n\n## 1.0.46 – 07.12.2026\n\n- Katalog im Anfrageformular – Kunden klicken sich Geräte.\n- Pakete und Leistungen zusammen.\n\n## 1.0.45 – 07.12.2026\n\n- Logo auf Inventar-Etiketten.\n- Eigenes Etiketten-Logo.\n\n## 1.0.44 – 07.12.2026\n\n- Mitteilungen – Anzeige prüfen.\n- Empfangsbestätigung in der App.\n\n## 1.0.43 – 07.12.2026\n\n- Monats- und Jahresplan in der Zeiterfassung.\n- Excel-Import auch im Mietpark.\n\n## 1.0.42 – 07.12.2026\n\n- Push-Benachrichtigungen: neue Anfragen.\n- Einteilungen.\n- Antworten ans Büro.\n- Erinnerungen vor Einsätzen.\n\n## 1.0.41 – 07.12.2026\n\n- Reiter neu geordnet (Online im Angebot, Technik mit Unterreiter DMX & Pult, Protokoll & Fotos).\n- Einstellungen springen nicht mehr.\n\n## 1.0.40 – 07.12.2026\n\n- Einheitliche Feldhöhe.\n- Dropdowns in Safari gleich groß wie Eingabefelder.\n\n## 1.0.39 – 07.12.2026\n\n- Auftragsformular gleichmäßig.\n- Eigene Auswahl der Reiter im Formular.\n- Eckdaten (Anlieferung/Abbau) in der Übersicht.\n\n## 1.0.38 – 07.12.2026\n\n- Inventarliste: Tabellenblatt-Wahl.\n- Hersteller.\n- Alt-Nr.\n- Stecker/Watt.\n- Zuordnung zu vorhandenen Geräten mit Umnummerierung.\n- Nummernkreise je Kategorie.\n- Reiter-Leiste ohne Scrollbalken.\n\n## 1.0.37 – 07.12.2026\n\n- Umfang je Auftrag (Dry Hire).\n- Keine Backup-Erinnerung bei Team-Abgleich.\n\n## 1.0.36 – 07.12.2026\n\n- Rücknahme: Zustand je Stück per Inventar-/Seriennummer wählen.\n\n## 1.0.35 – 07.12.2026\n\n- Zurückgebuchtes Equipment sofort frei.\n- Geräteseite zeigt wo es ist.\n- Sperrbildschirm mit Konto-E-Mail.\n\n## 1.0.34 – 07.12.2026\n\n- Safari Mac: Passwortvorschlag beim Klick ins Feld.\n\n## 1.0.33 – 07.12.2026\n\n- Sperrbildschirm: Passwort-Ausfüllen.\n- Touch-ID-Hinweis.\n\n## 1.0.32 – 07.12.2026\n\n- Adressvorschläge mit km-Berechnung.\n- Einladungen bearbeiten.\n- Passwort-Ausfüllen.\n\n## 1.0.31 – 07.12.2026\n\n- Zweites Lager: eigene Listen je Lager.\n- Laden aus je Auftrag.\n\n## 1.0.30 – 07.12.2026\n\n- Hinweis bei bestehendem Konto ohne App-Namen.\n\n## 1.0.29 – 07.12.2026\n\n- Rücknahme mit Zustand.\n- Equipment nachtragen.\n- Feinere Rechte.\n- Km beim Auftrag.\n- IP65-Stecker.\n\n## 1.0.28 – 07.12.2026\n\n- Handwerker-Begriffe entfernt (Schäden & Übergabe, Protokoll, Fotos, Angebot, Rechnung).\n\n## 1.0.27 – 07.12.2026\n\n- Bilder in der Banddatenbank.\n- Listen sortieren.\n- Betriebsdaten nur Chef.\n- Chef als Büro anzeigen.\n\n## 1.0.26 – 07.12.2026\n\n- Begrüßung mit Namen der angemeldeten Person.\n\n## 1.0.25 – 07.12.2026\n\n- Bühnenpläne aus dem Rider als ganze Seite anhängen.\n\n## 1.0.24 – 07.12.2026\n\n- Datum für Anlieferung/Abbau.\n- Bilder aus dem Rider beim Act.\n\n## 1.0.23 – 07.12.2026\n\n- Checkliste – Name/Zeit beim abgehakten Punkt nicht mehr durchgestrichen.\n\n## 1.0.22 – 07.12.2026\n\n- Etiketten für Etikettendrucker (DYMO 30 × 32 mm u. a.).\n\n## 1.0.21 – 07.12.2026\n\n- Gelöschte Inventarnummern wieder vergeben.\n- Layout Mietpark.\n\n## 1.0.20 – 07.12.2026\n\n- Alle Inventarnummern auf einmal löschen.\n\n## 1.0.19 – 07.12.2026\n\n- Gerätekategorien Effekte.\n- Deko & Mobiliar und eigene Kategorien.\n\n## 1.0.18 – 07.12.2026\n\n- Inventarnummern ändern und löschen.\n\n## 1.0.17 – 07.12.2026\n\n- Leistungen & Preise eventgerecht.\n- ZUGFeRD-Rechnung.\n\n## 1.0.16 – 07.12.2026\n\n- Feine Rechte je Mitarbeiter (serverseitig).\n- Bestand und Inventar in einer Tabelle.\n\n## 1.0.15 – 07.12.2026\n\n- Bestand ins Inventar übernehmen (alle Geräte auf einmal, neues Gerät gleich nummeriert).\n\n## 1.0.14 – 07.12.2026\n\n- Per E-Mail senden.\n- DMX- und Mischpult-Belegung.\n- Einladung per Mail.\n- Passwort-Reset auch für zweiten Chef.\n\n## 1.0.13 – 07.12.2026\n\n- Stromanschluss und Kaution im Mietpark.\n- Checklisten mit Name/Zeit.\n- Funktionen-Auswahl übersichtlicher.\n\n## 1.0.12 – 07.12.2026\n\n- Alte Inventarliste mit Nummern übernehmen.\n\n## 1.0.11 – 07.12.2026\n\n- Tag bei Ablauf und Acts.\n\n## 1.0.10 – 07.12.2026\n\n- E-Rechnung nutzt eine nachträglich beim Kunden eingetragene E-Mail-Adresse.\n\n## 1.0.9 – 07.12.2026\n\n- Datei-Knöpfe (einlesen, hochladen) auf gleicher Höhe wie die anderen Knöpfe.\n\n## 1.0.8 – 07.12.2026\n\n- Vollständige Beispieldaten.\n- Firmenlogo auf allen Zetteln.\n- Startseite auf dem Handy.\n\n## 1.0.7 – 07.12.2026\n\n- Profil DJ/Technik.\n- Online-Links (Angebot, Kundenportal, Musikwuensche, Fotowand, Anfrageformular).\n- Buchhaltung.\n\n## 1.0.6 – 06.12.2026\n\n- Druckvorschau flimmert nicht mehr beim Zoomen (App dahinter ausgeblendet).\n- Test sp_preview.\n\n## 1.0.5 – 06.12.2026\n\n- Testphase verlängerbar (trial_until).\n- Lizenzmodul gemeinsam mit HandwerkerPilot.\n- Kontakt st.zander@gmx.de.\n\n## 1.0.4 – 06.12.2026\n\n- Personal anfragen – Termine je Veranstaltung (Aufbau/Show/Abbau).\n- Benötigte Leute.\n- Zu-/Absagen.\n- Kalender.\n\n## 1.0.3 – 06.12.2026\n\n- Rider und Programme aus PDF.\n- Scan und Foto einlesen.\n\n## 1.0.2 – 06.12.2026\n\n- Anmelden mit HandwerkerPilot-Konto legt StagePilot-Betrieb direkt an.\n\n## 1.0.1 – 06.12.2026\n\n- Ein Konto für HandwerkerPilot und StagePilot (gleiches Anmeldeverfahren).\n\n## 1.0.0 – 06.12.2026\n\n- Mietpark.\n- Inventar.\n- Ablauf & Rider.\n- Traversen & Strom.\n- Lizenz.\n";
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.66', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.67', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1455,6 +1457,7 @@ function keepTabInView(prevX) {
 }
 function renderView() {
   actEnsure();
+  clUpdateHint();
   if (!state || blockSaves) return;
   let { name, arg } = parseHash();
   if (!routeAllowed(name)) name = 'dashboard';
@@ -2008,6 +2011,7 @@ ROUTES.info = () => {
   const ph = v => /^\[.*\]$/.test(v) ? html`<span class="badge warn">noch auszufüllen</span> ${v}` : v;
   return html`${pageHead('Info & Sicherheit', 'Produktinformationen, Sicherheitsfunktionen und Datenschutz.')}
   ${age > 180 ? html`<div class="alert warn"><p>Diese Version ist ${age} Tage alt. Bitte prüfen Sie, ob eine neuere Version mit Sicherheitsupdates verfügbar ist.</p></div>` : ''}
+  ${clLatestCard()}
   <div class="grid2">
   <section class="card"><h2>Produkt</h2><dl class="dl"><dt>Produkt</dt><dd>${APP.name}</dd><dt>Version</dt><dd>${APP.version}${APP.stage ? ` (${APP.stage})` : ''}</dd><dt>Build-Datum</dt><dd>${fmtD(APP.build)}</dd><dt>Hersteller</dt><dd>${ph(VENDOR.name)}<br>${ph(VENDOR.address)}</dd><dt>Website / Updates</dt><dd>${/^https:\/\//.test(VENDOR.web) ? html`<a href="${VENDOR.web}" target="_blank" rel="noopener">${VENDOR.web.replace(/^https:\/\//, '').replace(/\/$/, '')}</a>` : ph(VENDOR.web)}</dd><dt>Sicherheitsupdates bis</dt><dd>${ph(VENDOR.supportUntil)}</dd><dt>Sicherheitslücke melden</dt><dd>${/^[^\s@\[]+@[^\s@]+$/.test(VENDOR.security) ? html`<a href="mailto:${VENDOR.security}">${VENDOR.security}</a>` : ph(VENDOR.security)}</dd></dl>
   <p class="hint">Bestimmungsgemäße Verwendung: Organisation von Veranstaltungen, Kunden, Mietpark und Inventar, Packlisten, Ablaufplänen, Angeboten, Rechnungen, Zeiterfassung, Protokollen und Übergaben in Betrieben der Veranstaltungstechnik – auf einem einzelnen Gerät oder im Team mit verschlüsseltem Abgleich. Nicht für die Speicherung besonderer Kategorien personenbezogener Daten (z. B. Gesundheitsdaten) vorgesehen.</p></section>
@@ -10850,6 +10854,63 @@ ACTIONS['audit-more'] = () => { ui.auditN = (ui.auditN || 25) + 100; rerender();
 ACTIONS['audit-all'] = () => { ui.auditN = LIMITS.audit; rerender(); };
 CHANGES['audit-who'] = el => { ui.auditWho = el.value; ui.auditN = 25; rerender(); };
 CHANGES['audit-kind'] = el => { ui.auditKind = el.value; ui.auditN = 25; rerender(); };
+
+// ---- 47_changelog.js ----
+// ===================== Änderungsprotokoll (Was ist neu?) =====================
+// Gleiche Datei in beiden Apps. Der Text kommt beim Bauen aus CHANGELOG.md (build.js → CHANGELOG_MD).
+// Info-Seite: Karte „Neu in Version …“; #/info/changes: vollständige Liste mit Suche und „Ältere anzeigen“.
+// Nach einem Update weist die App einmal darauf hin.
+function clParse(md) {
+  const out = []; let v = null, sec = null;
+  for (const raw of String(md || '').split(/\r?\n/)) {
+    const line = raw.replace(/\s+$/, ''); let m;
+    if ((m = /^##\s+(\S+)(?:\s*[–-]\s*(.*))?$/.exec(line))) { v = { v: m[1], date: m[2] || '', secs: [] }; out.push(v); sec = null; continue; }
+    if (!v) continue;
+    if ((m = /^###\s+(.*)$/.exec(line))) { sec = { h: m[1], items: [] }; v.secs.push(sec); continue; }
+    if (!line.trim()) continue;
+    if (!sec) { sec = { h: '', items: [] }; v.secs.push(sec); }
+    if ((m = /^\s*[-*]\s+(.*)$/.exec(line)) && !/^\s{2,}/.test(line)) sec.items.push(m[1]);
+    else if (sec.items.length) sec.items[sec.items.length - 1] += ' ' + line.trim();
+    else sec.items.push(line.trim());
+  }
+  return out;
+}
+let clCache = null;
+const clAll = () => clCache || (clCache = clParse(typeof CHANGELOG_MD === 'string' ? CHANGELOG_MD : ''));
+// **fett** und `Code` als Auszeichnung, sonst reiner Text
+const clInline = s => html`${String(s).split(/(\*\*[^*]+\*\*|`[^`]+`)/).map(p => /^\*\*.+\*\*$/.test(p) ? html`<strong>${p.slice(2, -2)}</strong>` : /^`.+`$/.test(p) ? html`<code>${p.slice(1, -1)}</code>` : p)}`;
+const clVersion = (e, open) => {
+  const body = html`<summary><strong>Version ${e.v}</strong>${e.date ? html` <span class="muted small">· ${e.date}</span>` : ''}${e.v === APP.version ? html` <span class="badge ok">installiert</span>` : ''}</summary>
+  ${e.secs.map(s => html`${s.h ? html`<h4>${s.h}</h4>` : ''}<ul>${s.items.map(i => html`<li>${clInline(i)}</li>`)}</ul>`)}`;
+  return open ? html`<details class="cl-ver" open>${body}</details>` : html`<details class="cl-ver">${body}</details>`;
+};
+function clLatestCard() {
+  const all = clAll(); if (!all.length) return '';
+  const cur = all.find(e => e.v === APP.version) || all[0];
+  return html`<section class="card" id="cl-latest"><div class="card-head"><h2>${icon('list')} Neu in Version ${cur.v}</h2><a class="btn small" href="#/info/changes">Alle Änderungen (${all.length} Versionen)</a></div>${clVersion(cur, true)}</section>`;
+}
+function clPage() {
+  const all = clAll(), q = (ui.clQ || '').trim().toLowerCase(), n = ui.clN || 10;
+  const hit = e => !q || (e.v + ' ' + e.date + ' ' + e.secs.map(s => s.h + ' ' + s.items.join(' ')).join(' ')).toLowerCase().includes(q);
+  const list = all.filter(hit);
+  return html`${pageHead('Änderungsprotokoll', `Was sich in ${APP.name} geändert hat – neueste Version zuerst.`, html`<a class="btn" href="#/info">Zurück zu Info</a>`)}
+  <section class="card"><input type="search" id="cl-q" placeholder="In den Änderungen suchen (z. B. Rechnung, Mietpark, Abgleich) …" value="${ui.clQ || ''}" data-input="cl-q" aria-label="Änderungen durchsuchen">
+    ${!all.length ? html`<p class="muted mt">Kein Änderungsprotokoll in dieser Version enthalten.</p>` : !list.length ? html`<p class="muted mt">Nichts gefunden.</p>` : html`<div class="cl-list mt">${list.slice(0, n).map((e, i) => clVersion(e, i < 3 || !!q))}</div>
+    ${list.length > n ? html`<div class="row-actions"><button class="btn small" data-act="cl-more">Ältere anzeigen (noch ${list.length - n})</button><button class="btn small ghost" data-act="cl-all">Alle anzeigen</button></div>` : ''}`}</section>`;
+}
+ACTIONS['cl-more'] = () => { ui.clN = (ui.clN || 10) + 20; rerender(); };
+ACTIONS['cl-all'] = () => { ui.clN = 100000; rerender(); };
+let clQTimer = 0;
+INPUTS['cl-q'] = el => { clearTimeout(clQTimer); clQTimer = setTimeout(() => { ui.clQ = el.value; ui.clN = 10; rerender(); }, 200); };
+const _clInfo = ROUTES.info;
+ROUTES.info = a => a === 'changes' ? clPage() : _clInfo(a);
+// Nach einem Update einmal Bescheid geben
+let clHinted = false;
+function clUpdateHint() {
+  if (clHinted || !state) return; clHinted = true;
+  let seen = ''; try { seen = localStorage.getItem(APP.name + '.seenVersion') || ''; localStorage.setItem(APP.name + '.seenVersion', APP.version); } catch { return; }
+  if (seen && seen !== APP.version && clAll().length) setTimeout(() => toast(`Aktualisiert auf Version ${APP.version} – was neu ist, steht unter Info → „Neu in Version ${APP.version}“.`, 'info'), 1200);
+}
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
