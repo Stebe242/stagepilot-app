@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-uEemgB+Qna0Rz6Ll6QXUfGLi4D7WeeN3yBaA11DU/HM='; style-src 'sha256-4eAIFAXeg9RHZaktDX1kJA5wu6fFgx/6Ua3reVfxINw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-2+DJJ0iJQiDFATLilqhV3zCDbqZNNjQMIUPNaxWXYy8='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -918,6 +918,12 @@ tr.sum td{border-top:2px solid var(--line2)}
 .navcfg-row.grp input[type=text]{flex:1;font-weight:700}
 .navcfg-row.off .check span{color:var(--muted);text-decoration:line-through}
 .navcfg-btns{display:flex;gap:2px;margin-left:auto}
+.navcfg-grip{flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--muted);font-size:15px;letter-spacing:-3px;padding:8px 6px 8px 2px;line-height:1}
+.navcfg-grip:hover{color:var(--text)}
+.navcfg.dragging,.navcfg.dragging *{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.navcfg-row.drag{position:relative;z-index:5;opacity:.92;box-shadow:0 8px 22px rgba(0,0,0,.35);border-color:var(--gold)}
+.navcfg-row.drop-before{box-shadow:0 -3px 0 0 var(--gold)}
+.navcfg-row.drop-after{box-shadow:0 3px 0 0 var(--gold)}
 @media(max-width:720px){body.nav-open .nav-group{grid-column:1/-1;margin:6px 0 0}}
 @media(max-width:720px){body.nav-open nav.side .nav-sep{display:block;grid-column:1/-1;margin:4px 6px}}
 /* 1.0.56: Tabs (Desktop) in der Kopfzeile zwischen Firmenlogo und Suche */
@@ -981,7 +987,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.60', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.61', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -10562,17 +10568,39 @@ ACTIONS['nav-fold'] = d => { const c = navCfgEdit(), s = new Set(c.closed); if (
 function navCfgCard() {
   const c = navCfgEdit(), hid = new Set(c.hidden), items = c.items, ok = new Set(navItems().filter(Boolean).map(n => n[0]));
   const row = (e, i) => e[0] === '|'
-    ? html`<div class="navcfg-row grp"><input type="text" value="${e.slice(1)}" maxlength="40" placeholder="Trennlinie (ohne Namen)" aria-label="Name der Gruppe" data-change="navcfg-name" data-i="${i}">
+    ? html`<div class="navcfg-row grp"><span class="navcfg-grip" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span><input type="text" value="${e.slice(1)}" maxlength="40" placeholder="Trennlinie (ohne Namen)" aria-label="Name der Gruppe" data-change="navcfg-name" data-i="${i}">
         <span class="navcfg-btns"><button type="button" class="icon-btn" data-act="navcfg-move" data-i="${i}" data-v="-1" aria-label="Nach oben" ${i ? '' : raw('disabled')}>↑</button><button type="button" class="icon-btn" data-act="navcfg-move" data-i="${i}" data-v="1" aria-label="Nach unten" ${i < items.length - 1 ? '' : raw('disabled')}>↓</button><button type="button" class="icon-btn" data-act="navcfg-del" data-i="${i}" aria-label="Gruppe entfernen">${icon('trash')}</button></span></div>`
-    : html`<div class="navcfg-row ${hid.has(e) ? 'off' : ''} ${ok.has(e) ? '' : 'na'}"><label class="check plain"><input type="checkbox" ${hid.has(e) ? '' : 'checked'} data-change="navcfg-show" data-k="${e}"><span>${navLabel(e)}</span></label>${ok.has(e) ? '' : html`<span class="small muted">(ausgeschaltet)</span>`}
+    : html`<div class="navcfg-row ${hid.has(e) ? 'off' : ''} ${ok.has(e) ? '' : 'na'}"><span class="navcfg-grip" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span><label class="check plain"><input type="checkbox" ${hid.has(e) ? '' : 'checked'} data-change="navcfg-show" data-k="${e}"><span>${navLabel(e)}</span></label>${ok.has(e) ? '' : html`<span class="small muted">(ausgeschaltet)</span>`}
         <span class="navcfg-btns"><button type="button" class="icon-btn" data-act="navcfg-move" data-i="${i}" data-v="-1" aria-label="${navLabel(e)} nach oben" ${i ? '' : raw('disabled')}>↑</button><button type="button" class="icon-btn" data-act="navcfg-move" data-i="${i}" data-v="1" aria-label="${navLabel(e)} nach unten" ${i < items.length - 1 ? '' : raw('disabled')}>↓</button></span></div>`;
   return html`<section class="card" id="navcfg"><div class="card-head"><h2>${icon('menu')} Menü anpassen</h2><div class="actions"><button class="btn small" data-act="navcfg-add">${icon('plus')} Gruppe / Trennlinie</button>${navCfg() ? html`<button class="btn small ghost" data-act="navcfg-reset">Standard</button>` : ''}</div></div>
-    <p class="hint">Reihenfolge mit ↑ ↓ ändern, Haken entfernen zum Ausblenden. Gruppen mit Namen lassen sich im Menü auf- und zuklappen, ohne Namen sind sie eine Trennlinie. Gilt nur für dieses Gerät.</p>
+    <p class="hint">Reihenfolge per Ziehen am Griff ⋮⋮ oder mit ↑ ↓ ändern, Haken entfernen zum Ausblenden. Gruppen mit Namen lassen sich im Menü auf- und zuklappen, ohne Namen sind sie eine Trennlinie. Gilt nur für dieses Gerät.</p>
     <div class="navcfg">${items.map(row)}</div></section>`;
 }
 const _settingsRoute = ROUTES.settings;
 ROUTES.settings = a => html`${_settingsRoute(a)}${navCfgCard()}`;
 ACTIONS['navcfg-move'] = d => { const c = navCfgEdit(), i = +d.i, j = i + (+d.v); if (j < 0 || j >= c.items.length) return; [c.items[i], c.items[j]] = [c.items[j], c.items[i]]; navSave(c); rerender(); };
+// Ziehen & Ablegen am Griff (Maus und Finger); eine Linie zeigt, wo der Eintrag landet
+const navMoveTo = (from, to) => { const c = navCfgEdit(); if (from === to || !c.items[from]) return; const [x] = c.items.splice(from, 1); c.items.splice(to, 0, x); navSave(c); rerender(); };
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest && e.target.closest('.navcfg-grip'), row = g && g.closest('.navcfg-row'), box = row && row.closest('.navcfg');
+  if (!box || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  e.preventDefault();
+  const rows = [...box.querySelectorAll(':scope > .navcfg-row')], from = rows.indexOf(row), others = rows.filter(r => r !== row);
+  const py = ev => ev.clientY + window.scrollY, y0 = py(e), mids = others.map(r => { const b = r.getBoundingClientRect(); return b.top + window.scrollY + b.height / 2; });
+  const b0 = row.getBoundingClientRect(), c0 = b0.top + window.scrollY + b0.height / 2; let to = from;
+  row.classList.add('drag'); box.classList.add('dragging'); try { g.setPointerCapture(e.pointerId); } catch {}
+  const mark = () => { for (const r of others) r.classList.remove('drop-before', 'drop-after'); if (to === from) return; if (to < others.length) others[to].classList.add('drop-before'); else others[others.length - 1].classList.add('drop-after'); };
+  const move = ev => {
+    if (ev.clientY < 60) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 60) window.scrollBy(0, 14);
+    const dy = py(ev) - y0; row.style.transform = `translateY(${dy}px)`; to = mids.filter(m => m < c0 + dy).length; mark();
+  };
+  const end = ev => {
+    g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', end); g.removeEventListener('pointercancel', end);
+    row.style.transform = ''; row.classList.remove('drag'); box.classList.remove('dragging'); for (const r of others) r.classList.remove('drop-before', 'drop-after');
+    if (ev.type === 'pointerup') navMoveTo(from, to);
+  };
+  g.addEventListener('pointermove', move); g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+});
 ACTIONS['navcfg-add'] = () => { const c = navCfgEdit(); c.items.push('|Neue Gruppe'); navSave(c); rerender(); const ins = document.querySelectorAll('#navcfg [data-change=navcfg-name]'); if (ins.length) { ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } };
 ACTIONS['navcfg-del'] = d => { const c = navCfgEdit(); if (c.items[+d.i] && c.items[+d.i][0] === '|') c.items.splice(+d.i, 1); navSave(c); rerender(); };
 ACTIONS['navcfg-reset'] = async () => { if (!await confirmDlg({ title: 'Menü zurücksetzen?', message: 'Reihenfolge, Gruppen und ausgeblendete Punkte werden auf den Standard zurückgesetzt.', confirm: 'Zurücksetzen', danger: false })) return; delete state.settings.navCfg; persist(); renderNav(parseHash().name); rerender(); };
