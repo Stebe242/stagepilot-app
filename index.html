@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-/2/rMlj9b91Rg80xGmryuc8/Y0vApx4BEloGnkhMq18='; style-src 'sha256-K9T9/kUsXWzmsAv+ucTNvhUFXc13lKgeyzTFDD/96og='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nhfxmKfBcXQGgSOJr4Wepgibzd4JiP8OeLO3ePPtFPM='; style-src 'sha256-K9T9/kUsXWzmsAv+ucTNvhUFXc13lKgeyzTFDD/96og='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -979,7 +979,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.56', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.57', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -5333,6 +5333,7 @@ const invIssued = inv => inv.status !== 'Entwurf';
 const invOverdue = inv => inv.status === 'Gestellt' && inv.dueDate && inv.dueDate < todayISO() && invCalc(inv).open > 0.004;
 const allInvoices = () => state.orders.flatMap(o => o.invoices.map(inv => ({ o, inv })));
 function invStateLabel(inv) {
+  if (inv.kind === 'Stornorechnung' && inv.status !== 'Entwurf') return ['verrechnet', 's-3']; // gleicht die stornierte Rechnung aus – nichts mehr zu tun
   if (inv.status === 'Gestellt') { const c = invCalc(inv); if (invOverdue(inv)) return ['überfällig', 'danger']; if (c.paid > 0) return ['teilbezahlt', 'warn']; return ['offen', 's-0']; }
   return [inv.status, inv.status === 'Bezahlt' ? 'ok' : inv.status === 'Storniert' ? 's-3' : ''];
 }
@@ -5398,6 +5399,18 @@ ACTIONS['inv-del'] = async d => {
   const [o, inv] = findInv(d); draftOnly(inv);
   if (!await confirmDlg({ title: 'Entwurf löschen?', message: `Der Rechnungsentwurf (${inv.kind}) wird gelöscht.`, confirm: 'Löschen' })) return;
   o.invoices = o.invoices.filter(x => x !== inv); persist(); rerender();
+};
+// VORÜBERGEHEND (zum Testen): gestellte Rechnung ganz löschen. Kommt später wieder weg – GoBD erlaubt das im Echtbetrieb nicht.
+ACTIONS['inv-del-test'] = async d => {
+  const [o, inv] = findInv(d); if (!inv) return;
+  if (!await confirmDlg({ title: 'Rechnung endgültig löschen?', confirm: 'Endgültig löschen', message: `${invTitle(inv)} wird vollständig gelöscht (nur für Testrechnungen gedacht). Das lässt sich nicht rückgängig machen.` })) return;
+  if (inv.cancelOf) for (const x of o.invoices) if (x.number === inv.cancelOf && x.cancelledBy === inv.number) { x.status = 'Gestellt'; x.cancelledBy = ''; }
+  o.invoices = o.invoices.filter(x => x !== inv);
+  const m = /^RE-(\d{4})-(\d+)$/.exec(inv.number || '');
+  if (m && state.invoiceSeq[+m[1]] === +m[2]) { let max = 0; for (const { inv: x } of allInvoices()) { const k = /^RE-(\d{4})-(\d+)$/.exec(x.number || ''); if (k && +k[1] === +m[1]) max = Math.max(max, +k[2]); } state.invoiceSeq[+m[1]] = max; }
+  if (ui.invOpen === inv.id) ui.invOpen = '';
+  audit('Rechnung gelöscht (Test)', inv.number || ''); persist(); toast(`${invTitle(inv)} gelöscht.`);
+  if (location.hash.includes(inv.id)) location.replace('#/order/' + o.id + '/rechnung'); else rerender();
 };
 ACTIONS['inv-open'] = d => { ui.invOpen = ui.invOpen === d.id ? '' : d.id; rerender(); };
 
@@ -5631,7 +5644,7 @@ function invCard(o, inv) {
   ${open ? html`${invSumBox(inv)}
     <div class="table-wrap mt"><table class="calc"><thead><tr><th>Pos.</th><th>Leistung</th><th class="num">Menge</th><th>Einh.</th><th class="num">EP €</th><th class="num">GP €</th></tr></thead><tbody>${inv.items.map((i, n) => html`<tr><td>${n + 1}</td><td>${i.title}</td><td class="num">${fmtN(i.qty)}</td><td>${i.unit}</td><td class="num">${eur(i.price)}</td><td class="num">${eur(r2(i.qty * i.price) * c.sign)}</td></tr>`)}</tbody></table></div>
     ${inv.payments.length ? html`<h3 class="phase">Zahlungen</h3>${inv.payments.map(p => html`<div class="kv"><span>${fmtD(p.date)}${p.note ? ' · ' + p.note : ''}</span><span><strong>${eur(p.amount)}</strong> <button class="icon-btn" data-act="inv-pay-del" data-order="${o.id}" data-inv="${inv.id}" data-id="${p.id}" aria-label="Zahlung entfernen">${icon('trash')}</button></span></div>`)}` : ''}
-    <div class="row-actions"><label class="check plain"><input type="checkbox" ${inv.sentAt ? 'checked' : ''} data-act="inv-sent" data-order="${o.id}" data-id="${inv.id}"><span>An den Kunden versendet</span></label>${can ? A('inv-cancel', 'Stornieren', 'trash', 'ghost') : ''}</div>
+    <div class="row-actions"><label class="check plain"><input type="checkbox" ${inv.sentAt ? 'checked' : ''} data-act="inv-sent" data-order="${o.id}" data-id="${inv.id}"><span>An den Kunden versendet</span></label>${can ? A('inv-cancel', 'Stornieren', 'trash', 'ghost') : ''}${A('inv-del-test', 'Löschen (Test)', 'trash', 'danger')}</div>
     <p class="hint">Gestellte Rechnungen sind unveränderbar (GoBD). Aufbewahrung: 8 Jahre (§ 147 AO). Die E-Rechnung (XRechnung, EN 16931) können Geschäftskunden und Behörden direkt verarbeiten; ab 2027/2028 ist sie für Rechnungen an Unternehmen Pflicht.</p>` : ''}</section>`;
 }
 function rechnungTpl(o) {
