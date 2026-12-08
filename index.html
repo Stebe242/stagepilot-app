@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1J2GzxcdctY4cFAK73SkU3aJzMDNhne1CMIXxBxbDrk='; style-src 'sha256-ww9kKhDtM6E2f9B5dylietbSb3RlCSh2zor/DwBZWU8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-edlqncTLl4clC3IpFAjuhT+sg1kMrb1TY0PmZDIY5ZU='; style-src 'sha256-ww9kKhDtM6E2f9B5dylietbSb3RlCSh2zor/DwBZWU8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -929,7 +929,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.51', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.52', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -3835,7 +3835,7 @@ function applyPut(kind, d) {
     case 'avail': { const a = availSan(d); if (!a) return false; replaceById(state.avail, a); if (isOffice()) availToCrew(a); return true; }
     case 'time': {
       if (typeof d.employeeId !== 'string' || !ID(d.employeeId)) return false;
-      addEmployee(d.employeeId, (cloud.members.find(m => m.id === d.employeeId) || {}).name);
+      addEmployee(d.employeeId, (cloud.members.find(m => m.id === d.employeeId) || {}).name || 'Ehemaliges Teammitglied');
       const s = sanitizeState({ orders: d.orderId ? [{ id: d.orderId }] : [], employees: [{ id: d.employeeId }], time: [d] }).time[0]; if (!s) return false;
       if (s.orderId && !ord(s.orderId)) s.orderId = '';
       replaceById(state.time, s); return true;
@@ -10356,8 +10356,16 @@ function timesBig() {
 // ---------- Seite „Personal“: Team (Konten, Einladungen, Rechte) und Mitarbeiter an einem Ort ----------
 NAV.splice(NAV.findIndex(n => n && n[0] === 'times'), 0, ['team', 'Personal', 'users']);
 TITLES.team = 'Personal';
-const empListTpl = () => html`<section class="card"><div class="card-head"><h2>Mitarbeiter</h2>${isWorker() ? '' : html`<button class="btn primary" data-act="emp-new">${icon('plus')} Mitarbeiter</button>`}</div>
-  ${state.employees.length ? html`<div class="list">${state.employees.map(e => html`<div class="item"><div class="item-main"><strong>${e.name}</strong><span class="small muted">${e.active ? 'aktiv' : 'inaktiv'} · ${fmtH(state.time.filter(t => t.employeeId === e.id).reduce((a, t) => a + t.hours, 0))} erfasst</span></div>${isWorker() ? '' : html`<div class="item-meta"><button class="icon-btn" data-act="emp-edit" data-id="${e.id}" aria-label="Mitarbeiter bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="emp-del" data-id="${e.id}" aria-label="Mitarbeiter löschen">${icon('trash')}</button></div>`}</div>`)}</div>`
+// Herkunft eines Eintrags: Teammitglied mit App, Mitarbeiter ohne App oder automatisch angelegter Platzhalter
+// (entsteht beim Abgleich, wenn Zeiten/Anfragen zu einem Konto kommen, dessen Name das Gerät nicht kennt – z. B. ein entferntes Teammitglied)
+const empKind = e => { if (!cloudOn()) return ''; const m = cloud.members.find(x => x.id === e.id); return m ? 'member' : /^(Mitarbeiter|Ehemaliges Teammitglied)$/.test(e.name) ? 'ghost' : 'local'; };
+const empGhosts = () => state.employees.filter(e => empKind(e) === 'ghost' && !state.time.some(t => t.employeeId === e.id));
+const empTag = e => { const k = empKind(e), m = k === 'member' && cloud.members.find(x => x.id === e.id); return k === 'member' ? ` · App-Zugang (${roleName(m)})` : k === 'ghost' ? ' · automatisch angelegt, gehört zu keinem Teammitglied' : k === 'local' ? ' · ohne App' : ''; };
+ACTIONS['emp-ghosts'] = async () => { const g = empGhosts(); if (!g.length) return;
+  if (!await confirmDlg({ title: 'Platzhalter entfernen?', message: `${g.length} automatisch angelegte Einträge ohne Zeiten werden entfernt. Teammitglieder und Mitarbeiter mit erfassten Zeiten bleiben unberührt.`, confirm: 'Entfernen' })) return;
+  const ids = new Set(g.map(e => e.id)); state.employees = state.employees.filter(e => !ids.has(e.id)); state.timers = state.timers.filter(t => !ids.has(t.employeeId)); audit('Platzhalter entfernt', String(g.length)); persist(); rerender(); toast(`${g.length} Platzhalter entfernt.`); };
+const empListTpl = () => html`<section class="card"><div class="card-head"><h2>Mitarbeiter</h2>${isWorker() ? '' : html`<div class="actions">${empGhosts().length ? html`<button class="btn small" data-act="emp-ghosts">Platzhalter entfernen (${empGhosts().length})</button>` : ''}<button class="btn primary" data-act="emp-new">${icon('plus')} Mitarbeiter</button></div>`}</div>
+  ${state.employees.length ? html`<div class="list">${state.employees.map(e => html`<div class="item"><div class="item-main"><strong>${e.name}</strong><span class="small muted">${e.active ? 'aktiv' : 'inaktiv'} · ${fmtH(state.time.filter(t => t.employeeId === e.id).reduce((a, t) => a + t.hours, 0))} erfasst${empTag(e)}</span></div>${isWorker() ? '' : html`<div class="item-meta"><button class="icon-btn" data-act="emp-edit" data-id="${e.id}" aria-label="Mitarbeiter bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="emp-del" data-id="${e.id}" aria-label="Mitarbeiter löschen">${icon('trash')}</button></div>`}</div>`)}</div>`
   : html`<p class="muted">Noch keine Mitarbeiter. Ohne Eintrag wird bei der Zeiterfassung „Ich“ verwendet.</p>`}
   <p class="hint">Mitarbeiter ohne App (z. B. Aushilfen) legen Sie hier an. Wer die App nutzt, kommt über „Person einladen“ dazu und erscheint automatisch.</p></section>`;
 ROUTES.team = () => html`${pageHead('Personal', 'Team mit App-Zugang, Einladungen und Rechte sowie Mitarbeiter ohne App.', html`${cloudOn() && isChef() ? html`<button class="btn primary" data-act="invite-new">${icon('plus')} Person einladen</button>` : ''}<a class="btn" href="#/times">${icon('clock')} Zeiterfassung</a>`)}
