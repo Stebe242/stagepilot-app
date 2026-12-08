@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nhfxmKfBcXQGgSOJr4Wepgibzd4JiP8OeLO3ePPtFPM='; style-src 'sha256-K9T9/kUsXWzmsAv+ucTNvhUFXc13lKgeyzTFDD/96og='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-/hL5S1o0OAi7dRaY2ID8CCzFO/tZNa2Adqtda4dBXxo='; style-src 'sha256-K9T9/kUsXWzmsAv+ucTNvhUFXc13lKgeyzTFDD/96og='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -979,7 +979,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.57', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.58', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -2833,7 +2833,7 @@ function sanOrderExtras(x) {
     bought: arr(x.bought).filter(v => typeof v === 'string').slice(0, 300).map(v => S(v, 64)),
     diary: arr(x.diary).filter(d => d && typeof d === 'object').slice(0, 3000).map(d => ({ id: ID(d.id) || uid(), date: D(d.date) || todayISO(), weather: E(d.weather, WEATHER, ''), staff: S(d.staff, 200), text: S(d.text, 3000) })),
     defects: arr(x.defects).filter(d => d && typeof d === 'object').slice(0, 1000).map(d => ({ id: ID(d.id) || uid(), text: S(d.text, 500).trim(), done: d.done === true, createdAt: TS(d.createdAt) })).filter(d => d.text),
-    invoices: sanInvoices(x.invoices),
+    invoices: sanInvoices(x.invoices, x),
     timesheets: sanTimesheets(x.timesheets),
     apptTime: /^\d{2}:\d{2}$/.test(x.apptTime) ? x.apptTime : '', remindedFor: D(x.remindedFor) || '', confirmedAt: x.confirmedAt ? TS(x.confirmedAt) : '',
     acceptance: ac && D(ac.date) ? { date: D(ac.date), by: S(ac.by, 200), result: E(ac.result, ['ohne Mängel', 'mit Mängeln'], 'ohne Mängel'), notes: S(ac.notes, 3000), signature: typeof ac.signature === 'string' && ac.signature.length < 500000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(ac.signature) ? ac.signature : '' } : null,
@@ -5303,7 +5303,9 @@ function sanInvoiceSettings(s) {
     invoiceIntro: typeof s.invoiceIntro === 'string' ? S(s.invoiceIntro, 2000) : DEFAULT_INV_INTRO, invoiceOutro: typeof s.invoiceOutro === 'string' ? S(s.invoiceOutro, 2000) : DEFAULT_INV_OUTRO };
 }
 const sanSnap = v => { const o = v && typeof v === 'object' ? v : null; if (!o) return null; const r = {}; for (const k of Object.keys(o).slice(0, 30)) if (/^[a-zA-Z]{1,20}$/.test(k)) r[k] = typeof o[k] === 'boolean' ? o[k] : S(o[k], 300); return r; };
-function sanInvoices(v) {
+// job: Auftragsangaben (Nr., Titel, Ort) zum Zeitpunkt des Stellens – spätere Änderungen am Auftrag ändern die Rechnung nicht (GoBD).
+// Ältere gestellte Rechnungen ohne diese Angaben werden beim Laden mit dem aktuellen Auftrag festgeschrieben.
+function sanInvoices(v, fb) {
   return arr(v).filter(i => i && typeof i === 'object').slice(0, 300).map(i => ({
     id: ID(i.id) || uid(), number: S(i.number, 30), kind: E(i.kind, INV_KINDS, 'Rechnung'), status: E(i.status, INV_STATUS, 'Entwurf'),
     date: D(i.date) || todayISO(), dueDate: D(i.dueDate), serviceFrom: D(i.serviceFrom), serviceTo: D(i.serviceTo), issuedAt: i.issuedAt ? TS(i.issuedAt) : '',
@@ -5313,7 +5315,8 @@ function sanInvoices(v) {
     deductions: arr(i.deductions).filter(x => x && typeof x === 'object').slice(0, 50).map(x => ({ number: S(x.number, 30), date: D(x.date), net: num(x.net, 1e9), vat: num(x.vat, 1e9) })),
     payments: arr(i.payments).filter(x => x && typeof x === 'object').slice(0, 200).map(x => ({ id: ID(x.id) || uid(), date: D(x.date) || todayISO(), amount: num(x.amount, 1e9), note: S(x.note, 200) })).filter(x => x.amount > 0),
     dunning: arr(i.dunning).filter(x => x && typeof x === 'object').slice(0, 10).map(x => ({ level: Math.max(1, Math.min(3, Math.round(num(x.level, 3)) || 1)), date: D(x.date) || todayISO(), due: D(x.due), fee: num(x.fee, 1000) })),
-    buyer: sanSnap(i.buyer), seller: sanSnap(i.seller)
+    buyer: sanSnap(i.buyer), seller: sanSnap(i.seller),
+    job: sanSnap(i.job) || (fb && i.status && i.status !== 'Entwurf' ? { number: S(fb.number, 30), title: S(fb.title, 300), address: S(fb.address, 300) } : null)
   }));
 }
 
@@ -5438,7 +5441,7 @@ ACTIONS['inv-issue'] = async d => {
   const c = invCalc(inv);
   if (!await confirmDlg({ title: 'Rechnung stellen?', confirm: 'Rechnung stellen', danger: false, message: `${inv.kind} über ${eur(c.due)} an ${cust(o.customerId).name}. Die Rechnung erhält eine fortlaufende Nummer und kann danach nicht mehr geändert werden – Korrekturen nur per Stornorechnung (GoBD).` })) return;
   inv.number = nextInvoiceNumber(); inv.status = 'Gestellt'; inv.issuedAt = nowISO(); if (!inv.serviceTo) inv.serviceTo = inv.serviceFrom;
-  inv.dueDate = addDays(inv.date, state.settings.paymentDays); inv.seller = sellerSnap(); inv.buyer = buyerSnap(cust(o.customerId));
+  inv.dueDate = addDays(inv.date, state.settings.paymentDays); inv.seller = sellerSnap(); inv.buyer = buyerSnap(cust(o.customerId)); inv.job = { number: o.number, title: o.title, address: o.address || '' };
   if (o.status !== 'Erledigt' && inv.kind === 'Schlussrechnung') toast('Tipp: Auftrag nach der Schlussrechnung auf „Erledigt“ setzen.', 'info');
   audit('Rechnung gestellt', `${inv.number} · ${eur(c.due)}`); persist(); rerender(); toast(`${invTitle(inv)} gestellt. Jetzt drucken/als PDF senden oder die E-Rechnung herunterladen.`);
 };
@@ -5471,10 +5474,10 @@ ACTIONS['inv-sent'] = d => { const [o, inv] = findInv(d); if (!inv) return; inv.
 
 // ---------- Druck / PDF ----------
 function invDoc(o, inv, dun) {
-  const s = inv.seller || sellerSnap(), b = inv.buyer || buyerSnap(cust(o.customerId) || newCustomer({ name: custName(o) })), c = invCalc(inv), money = v => eur(v);
+  const s = inv.seller || sellerSnap(), b = inv.buyer || buyerSnap(cust(o.customerId) || newCustomer({ name: custName(o) })), c = invCalc(inv), money = v => eur(v), j = inv.job || o;
   const sender = [s.company || s.owner, s.street, s.zipCity].filter(Boolean).join(' · ');
   const period = inv.serviceFrom && inv.serviceTo && inv.serviceFrom !== inv.serviceTo ? `${fmtD(inv.serviceFrom)} – ${fmtD(inv.serviceTo)}` : fmtD(inv.serviceTo || inv.serviceFrom);
-  const meta = [[dun ? 'Rechnungs-Nr.' : 'Rechnungs-Nr.', inv.number || 'Entwurf'], ['Rechnungsdatum', fmtD(inv.date)], ['Leistung', period], ['Auftrags-Nr.', o.number]];
+  const meta = [[dun ? 'Rechnungs-Nr.' : 'Rechnungs-Nr.', inv.number || 'Entwurf'], ['Rechnungsdatum', fmtD(inv.date)], ['Leistung', period], ['Auftrags-Nr.', j.number]];
   if (inv.buyerRef) meta.push(['Ihre Referenz', inv.buyerRef]);
   if (dun) meta.unshift(['Datum', fmtD(dun.date)]);
   const sg = c.sign, line = i => r2(i.qty * i.price) * sg;
@@ -5484,7 +5487,7 @@ function invDoc(o, inv, dun) {
   return html`<div class="p-letter"><div class="p-addr">${sender ? html`<div class="p-sender">${sender}</div>` : ''}<div>${b.name}</div>${b.contact ? html`<div>${b.contact}</div>` : ''}<div>${b.street}</div><div>${[b.zip, b.city].filter(Boolean).join(' ')}</div></div>
   <div class="p-company">${coLogo() || (s.company ? html`<strong>${s.company}</strong>` : '')}<table class="p-meta">${meta.map(([k, v]) => html`<tr><td>${k}</td><td>${v}</td></tr>`)}</table></div></div>
   <h1 data-title="${title}">${head}</h1>${!invIssued(inv) ? html`<p><strong>ENTWURF – keine gültige Rechnung</strong></p>` : ''}
-  <p><strong>Veranstaltung:</strong> ${o.title}${o.address ? ' · ' + o.address : ''}</p>
+  <p><strong>Veranstaltung:</strong> ${j.title}${j.address ? ' · ' + j.address : ''}</p>
   ${dun ? html`<p class="prewrap">${dun.level === 1 ? 'Sehr geehrte Damen und Herren,\nsicher ist es Ihrer Aufmerksamkeit entgangen: Zu unserer unten genannten Rechnung konnten wir noch keinen (vollständigen) Zahlungseingang feststellen.' : 'Sehr geehrte Damen und Herren,\ntrotz unserer Zahlungserinnerung ist der unten genannte Betrag weiterhin offen. Wir bitten Sie, den Betrag nun umgehend zu überweisen.'}</p>
     <table class="p-sum"><tr><td>Rechnung ${inv.number} vom ${fmtD(inv.date)}, fällig ${fmtD(inv.dueDate)}</td><td class="r">${money(c.due)}</td></tr>${c.paid ? html`<tr><td>bereits gezahlt</td><td class="r">− ${money(c.paid)}</td></tr>` : ''}${c.fees ? html`<tr><td>Mahngebühren</td><td class="r">${money(c.fees)}</td></tr>` : ''}<tr class="p-total"><td>Offener Betrag</td><td class="r">${money(c.open)}</td></tr></table>
     <p>Bitte überweisen Sie den offenen Betrag bis zum <strong>${fmtD(dun.due)}</strong>${bank ? html` auf unser Konto: ${bank}` : ''}. Bitte geben Sie die Rechnungsnummer ${inv.number} an. Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.</p>
@@ -5565,7 +5568,7 @@ ${inv.dueDate ? `<cbc:DueDate>${inv.dueDate}</cbc:DueDate>` : ''}
 <cbc:InvoiceTypeCode>${type}</cbc:InvoiceTypeCode>
 ${notes.length ? `<cbc:Note>${xe(notes.join('\n\n'))}</cbc:Note>` : ''}
 <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
-<cbc:BuyerReference>${xe(inv.buyerRef || o.number)}</cbc:BuyerReference>
+<cbc:BuyerReference>${xe(inv.buyerRef || (inv.job || o).number)}</cbc:BuyerReference>
 ${inv.serviceFrom || inv.serviceTo ? `<cac:InvoicePeriod><cbc:StartDate>${inv.serviceFrom || inv.serviceTo}</cbc:StartDate><cbc:EndDate>${inv.serviceTo || inv.serviceFrom}</cbc:EndDate></cac:InvoicePeriod>` : ''}
 ${refs.filter(r => r.number).map(r => `<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${xe(r.number)}</cbc:ID>${r.date ? `<cbc:IssueDate>${r.date}</cbc:IssueDate>` : ''}</cac:InvoiceDocumentReference></cac:BillingReference>`).join('\n')}
 <cac:AccountingSupplierParty><cac:Party>
@@ -9976,7 +9979,7 @@ ${b.vatId ? `<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">${xe(b.vatId)}<
 <rsm:ExchangedDocument><ram:ID>${xe(inv.number)}</ram:ID><ram:TypeCode>${type}</ram:TypeCode><ram:IssueDateTime>${dt(inv.date)}</ram:IssueDateTime>${notes.length ? `<ram:IncludedNote><ram:Content>${xe(notes.join('\n\n'))}</ram:Content></ram:IncludedNote>` : ''}</rsm:ExchangedDocument>
 <rsm:SupplyChainTradeTransaction>
 ${lines}
-<ram:ApplicableHeaderTradeAgreement><ram:BuyerReference>${xe(inv.buyerRef || o.number)}</ram:BuyerReference>
+<ram:ApplicableHeaderTradeAgreement><ram:BuyerReference>${xe(inv.buyerRef || (inv.job || o).number)}</ram:BuyerReference>
 ${seller}
 ${buyer}
 </ram:ApplicableHeaderTradeAgreement>
