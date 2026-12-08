@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-LS/a3S1S8Je9bHTeDrsf7d84mOAdvPdhoycQo64Pams='; style-src 'sha256-HYM48jtoM7OKenLWJ8aA6R49AsERoaxNPG44qW34xH0='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5LgNGLmkL5u6s5XPSrwBeU0V5w/B43twlVPEoUv/PQc='; style-src 'sha256-egndzhqWGNxo28/Rx+gQmR4u7kmlxc4bjQEh8hMOs44='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -94,6 +94,7 @@ input[type=checkbox],input[type=radio]{width:19px;height:19px;min-height:0;accen
 .check.plain input:checked+span{color:var(--text);text-decoration:none}
 .hint{color:var(--muted);font-size:13px;margin:8px 0 0}
 .form-error{color:#ffb4b4;background:#3a1c1f;border:1px solid #6e2a2f;border-radius:9px;padding:9px 12px;margin:12px 0 0}
+[hidden]{display:none!important}
 .form-error[hidden]{display:none}
 .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .toolbar .search{max-width:320px}
@@ -914,7 +915,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.47', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.48', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6602,7 +6603,13 @@ ACTIONS['pack-add'] = async d => {
   const n = r.l.length + (r.free ? 1 : 0); audit('Packliste ergänzt', `${o.number}: ${n} Position(en)${tag ? ' (nachgetragen)' : ''}`);
   persist(); rerender(); toast(`${n} Position(en) auf die Packliste.`);
 };
-INPUTS['pa-filter'] = el => { const q = el.value.trim().toLowerCase(); el.closest('form').querySelectorAll('.pick-line').forEach(l => { l.hidden = !!q && !l.dataset.name.includes(q); }); };
+INPUTS['pa-filter'] = el => { const w = el.value.trim().toLowerCase().split(/\s+/).filter(Boolean), f = el.closest('form');
+  f.querySelectorAll('.pick-line').forEach(l => { l.hidden = !!w.length && !w.every(x => l.dataset.name.includes(x)); });
+  f.querySelectorAll('details.cat-group').forEach(g => { const ls = g.querySelectorAll('.pick-line'); if (!ls.length) return; const n = [...ls].filter(l => !l.hidden).length;
+    g.hidden = !!w.length && !n; if (w.length && n) g.open = true; const c = g.querySelector('summary .count'); if (c) c.textContent = w.length ? n + '/' + ls.length : ls.length; });
+  f.querySelectorAll('details.other-depot p.mt').forEach(p => { let x = p.nextElementSibling, v = false; while (x && x.classList.contains('pick-line')) { if (!x.hidden) v = true; x = x.nextElementSibling; } p.hidden = !!w.length && !v; });
+  let e = f.querySelector('.pa-none'); const none = !!w.length && !f.querySelector('.pick-line:not([hidden])');
+  if (none && !e) { e = document.createElement('p'); e.className = 'small muted pa-none'; el.after(e); } if (e) { e.hidden = !none; if (none) e.textContent = 'Nichts gefunden – unten als freie Position eintragen.'; } };
 ACTIONS['pack-kit'] = async d => {
   const o = ord(d.order); if (!o || !canDo('pack_edit')) return; const kits = state.catalog.kits || [];
   if (!kits.length) { if (await confirmDlg({ title: 'Noch keine Sets', message: 'Sets sind fertige Zusammenstellungen, z. B. „DJ Hochzeit Basis“ oder „PA mittel“. Legen Sie sie im Mietpark unter „Sets“ an.', confirm: 'Zu den Sets', danger: false })) go('#/gear/kits'); return; }
