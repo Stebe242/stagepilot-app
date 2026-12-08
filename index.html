@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-yp8nu15Gla+HlJCP1G/io1YKwOrN+nJBflKYKXTPZpI='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RDxDIu/GWAU5g3xvQN7LdpNEZrhRc4AqynMAc29jvL4='; style-src 'sha256-sv5/53yzVaosCo2k4w8O6xBFNVU8ObsosvnCtdnI9E0='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -963,6 +963,7 @@ body.search-open .top-search{display:block}
 .inv-tab-sub{grid-column:1/-1;grid-row:2;font-size:12px;color:var(--muted)}
 .inv-tab .badge{justify-self:end}
 .inv-tab-new{display:flex;align-items:center;gap:6px;min-width:0;border-style:dashed;color:var(--muted);font-weight:600}
+.rentf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:8px 12px;border:1px dashed var(--line2);border-radius:10px}.rentf label{margin:0;font-weight:600}.rentf input{width:90px}
 </style>
 </head>
 <body class="gated">
@@ -987,7 +988,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.65', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.66', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -2838,7 +2839,7 @@ function sanOrderExtras(x) {
     plannedHours: num(x.plannedHours, 100000),
     rooms: arr(x.rooms).slice(0, 300).map(sanRoom).filter(Boolean),
     offer: of ? { number: S(of.number, 30), date: D(of.date) || todayISO(), validUntil: D(of.validUntil), status: E(of.status, OFFER_STATUS, 'Entwurf'), sentAt: of.sentAt ? TS(of.sentAt) : '', decidedAt: of.decidedAt ? TS(of.decidedAt) : '', intro: S(of.intro, 2000), outro: S(of.outro, 2000), discount: num(of.discount, 100),
-      items: arr(of.items).filter(i => i && typeof i === 'object').slice(0, 500).map(i => ({ id: ID(i.id) || uid(), title: S(i.title, 500), unit: S(i.unit, 10), qty: num(i.qty), price: num(i.price), basis: E(i.basis, Object.keys(BASIS), 'manual'), mats: sanMats(i.mats) })) } : null,
+      items: arr(of.items).filter(i => i && typeof i === 'object').slice(0, 500).map(i => ({ id: ID(i.id) || uid(), title: S(i.title, 500), unit: S(i.unit, 10), qty: num(i.qty), price: num(i.price), basis: E(i.basis, Object.keys(BASIS), 'manual'), mats: sanMats(i.mats), ...(num(i.rb) ? { rb: num(i.rb) } : {}) })), ...(num(of.rentF, 365) ? { rentF: num(of.rentF, 365) } : {}) } : null,
     materials: arr(x.materials).filter(m => m && typeof m === 'object').slice(0, 300).map(m => ({ id: ID(m.id) || uid(), materialId: S(m.materialId, 64), base: num(m.base), factor: num(m.factor, 100) || 1, label: S(m.label, 300) })),
     bought: arr(x.bought).filter(v => typeof v === 'string').slice(0, 300).map(v => S(v, 64)),
     diary: arr(x.diary).filter(d => d && typeof d === 'object').slice(0, 3000).map(d => ({ id: ID(d.id) || uid(), date: D(d.date) || todayISO(), weather: E(d.weather, WEATHER, ''), staff: S(d.staff, 200), text: S(d.text, 3000) })),
@@ -3052,7 +3053,7 @@ function angebotTpl(o) {
   return html`<section class="card"><div class="card-head"><h2>Angebot ${of.number}</h2><div class="actions"><label class="sr-only" for="ofs">Status</label><select id="ofs" data-change="offer-status" data-order="${o.id}">${OFFER_STATUS.map(s => html`<option ${s === of.status ? 'selected' : ''}>${s}</option>`)}</select><button class="btn primary" data-act="offer-print" data-order="${o.id}">${icon('printer')} Drucken / PDF</button><button class="btn" data-act="mail-send" data-kind="offer" data-order="${o.id}">${icon('mail')} Per E-Mail</button><button class="btn ghost" data-act="offer-del" data-order="${o.id}" aria-label="Angebot löschen" title="Angebot löschen">${icon('trash')}</button></div></div>
   ${of.status === 'Versendet' ? html`<p class="hint">Versendet am ${fmtD(of.sentAt.slice(0, 10))}${followUps().includes(o) ? html` – <strong class="warn-text">Zeit zum Nachfassen!</strong>` : ''}</p>` : ''}
   <div class="fields three"><div><label for="of-date">Angebotsdatum</label><input id="of-date" type="date" value="${of.date}" data-change="offer-field" data-order="${o.id}" data-f="date"></div><div><label for="of-valid">Gültig bis</label><input id="of-valid" type="date" value="${of.validUntil}" data-change="offer-field" data-order="${o.id}" data-f="validUntil"></div><div><label for="of-disc">Nachlass (%)</label><input id="of-disc" type="number" min="0" max="100" step="0.5" value="${of.discount || ''}" data-change="offer-field" data-order="${o.id}" data-f="discount"></div></div>
-  <div class="table-wrap mt"><table class="calc offer-table"><thead><tr><th>Pos.</th><th>Leistung</th><th class="num">Menge</th><th>Einh.</th><th class="num">EP netto €</th><th class="num">GP netto</th><th></th></tr></thead><tbody>
+  ${typeof rentFactorBox === 'function' ? rentFactorBox(of, { order: o.id }) : ''}<div class="table-wrap mt"><table class="calc offer-table"><thead><tr><th>Pos.</th><th>Leistung</th><th class="num">Menge</th><th>Einh.</th><th class="num">EP netto €</th><th class="num">GP netto</th><th></th></tr></thead><tbody>
   ${of.items.length ? of.items.map((i, n) => html`<tr><td class="pos">${n + 1}</td><td>${inp(i, 'title', 'text', 'w-title')}${i.basis !== 'manual' ? html`<span class="small muted">aus Aufmaß: ${BASIS[i.basis]} (${fmtN(t[i.basis])} ${BASIS_UNIT[i.basis]})</span>` : ''}${i.mats.length ? html`<span class="small muted">${i.basis !== 'manual' ? ' · ' : ''}Material verknüpft</span>` : ''}</td><td data-l="Menge">${inp(i, 'qty', 'num', 'w-num')}</td><td data-l="Einheit">${inp(i, 'unit', 'text', 'w-unit', 'maxlength="10"')}</td><td data-l="EP netto €">${inp(i, 'price', 'num', 'w-num')}</td><td class="num" data-l="GP netto">${eur(Math.round(i.qty * i.price * 100) / 100)}</td>
     <td class="nowrap"><button class="icon-btn" data-act="item-move" data-dir="-1" data-order="${o.id}" data-id="${i.id}" aria-label="Nach oben" title="Nach oben" ${n === 0 ? raw('disabled') : ''}>${icon('up')}</button><button class="icon-btn" data-act="item-move" data-dir="1" data-order="${o.id}" data-id="${i.id}" aria-label="Nach unten" title="Nach unten" ${n === of.items.length - 1 ? raw('disabled') : ''}>${icon('down')}</button><button class="icon-btn" data-act="item-del" data-order="${o.id}" data-id="${i.id}" aria-label="Position löschen" title="Löschen">${icon('trash')}</button></td></tr>`) : html`<tr><td colspan="7" class="muted">Noch keine Positionen.</td></tr>`}
   </tbody></table></div>
@@ -3096,7 +3097,7 @@ ACTIONS['item-move'] = d => { const o = ord(d.order); if (!o || !o.offer) return
 CHANGES['offer-item'] = el => {
   const o = ord(el.dataset.order), it = o && o.offer && o.offer.items.find(x => x.id === el.dataset.id); if (!it) return;
   const f = el.dataset.f;
-  if (f === 'qty' || f === 'price') { it[f] = num(el.value); if (f === 'qty') it.basis = 'manual'; } else if (f === 'title') it.title = S(el.value, 500); else if (f === 'unit') it.unit = S(el.value, 10);
+  if (f === 'qty' || f === 'price') { it[f] = num(el.value); if (f === 'qty') it.basis = 'manual'; if (f === 'price') delete it.rb; } else if (f === 'title') it.title = S(el.value, 500); else if (f === 'unit') it.unit = S(el.value, 10);
   persist(); rerender();
 };
 CHANGES['offer-field'] = el => {
@@ -5326,7 +5327,8 @@ function sanInvoices(v, fb) {
     date: D(i.date) || todayISO(), dueDate: D(i.dueDate), serviceFrom: D(i.serviceFrom), serviceTo: D(i.serviceTo), issuedAt: i.issuedAt ? TS(i.issuedAt) : '',
     intro: S(i.intro, 2000), outro: S(i.outro, 2000), discount: num(i.discount, 100), vatRate: [0, 7, 19].includes(i.vatRate) ? i.vatRate : 19, small: i.small === true, reverse: i.reverse === true,
     buyerRef: S(i.buyerRef, 100), cancelOf: S(i.cancelOf, 30), cancelledBy: S(i.cancelledBy, 30), sentAt: i.sentAt ? TS(i.sentAt) : '',
-    items: arr(i.items).filter(x => x && typeof x === 'object').slice(0, 500).map(x => ({ id: ID(x.id) || uid(), title: S(x.title, 500), unit: S(x.unit, 10), qty: num(x.qty), price: num(x.price) })),
+    items: arr(i.items).filter(x => x && typeof x === 'object').slice(0, 500).map(x => ({ id: ID(x.id) || uid(), title: S(x.title, 500), unit: S(x.unit, 10), qty: num(x.qty), price: num(x.price), ...(num(x.rb) ? { rb: num(x.rb) } : {}) })),
+    ...(num(i.rentF, 365) ? { rentF: num(i.rentF, 365) } : {}),
     deductions: arr(i.deductions).filter(x => x && typeof x === 'object').slice(0, 50).map(x => ({ number: S(x.number, 30), date: D(x.date), net: num(x.net, 1e9), vat: num(x.vat, 1e9) })),
     payments: arr(i.payments).filter(x => x && typeof x === 'object').slice(0, 200).map(x => ({ id: ID(x.id) || uid(), date: D(x.date) || todayISO(), amount: num(x.amount, 1e9), note: S(x.note, 200) })).filter(x => x.amount > 0),
     dunning: arr(i.dunning).filter(x => x && typeof x === 'object').slice(0, 10).map(x => ({ level: Math.max(1, Math.min(3, Math.round(num(x.level, 3)) || 1)), date: D(x.date) || todayISO(), due: D(x.due), fee: num(x.fee, 1000) })),
@@ -5403,7 +5405,7 @@ CHANGES['inv-field'] = el => {
 CHANGES['inv-item'] = el => {
   const [o, inv] = findInv({ order: el.dataset.order, id: el.dataset.inv }); draftOnly(inv);
   const it = inv.items.find(x => x.id === el.dataset.id); if (!it) return; const f = el.dataset.f;
-  if (f === 'qty' || f === 'price') it[f] = num(el.value); else if (f === 'unit') it.unit = S(el.value, 10).trim(); else it.title = S(el.value, 500);
+  if (f === 'qty' || f === 'price') { it[f] = num(el.value); if (f === 'price') delete it.rb; } else if (f === 'unit') it.unit = S(el.value, 10).trim(); else it.title = S(el.value, 500);
   persist(); rerender();
 };
 ACTIONS['inv-item-add'] = d => { const [o, inv] = findInv(d); draftOnly(inv); const it = { id: uid(), title: '', unit: 'Stk', qty: 1, price: 0 }; inv.items.push(it); persist(); rerender(); const el = document.getElementById(`ii-${it.id}-title`); if (el) el.focus(); };
@@ -5624,7 +5626,7 @@ ACTIONS['inv-xml'] = async d => {
 // ---------- Reiter „Rechnung“ im Auftrag ----------
 function invItemsEditor(o, inv) {
   const inp = (i, f, type, cls) => html`<input id="ii-${i.id}-${f}" class="tbl-input ${cls}" ${raw(type === 'num' ? 'type="number" step="0.01" min="0" inputmode="decimal"' : `maxlength="${f === 'unit' ? 10 : 500}"`)} value="${i[f]}" data-change="inv-item" data-order="${o.id}" data-inv="${inv.id}" data-id="${i.id}" data-f="${f}" aria-label="${f}">`;
-  return html`<div class="table-wrap mt"><table class="calc offer-table"><thead><tr><th>Pos.</th><th>Leistung</th><th class="num">Menge</th><th>Einh.</th><th class="num">EP netto €</th><th class="num">GP netto</th><th></th></tr></thead><tbody>
+  return html`${typeof rentFactorBox === 'function' ? rentFactorBox(inv, { order: o.id, inv: inv.id }) : ''}<div class="table-wrap mt"><table class="calc offer-table"><thead><tr><th>Pos.</th><th>Leistung</th><th class="num">Menge</th><th>Einh.</th><th class="num">EP netto €</th><th class="num">GP netto</th><th></th></tr></thead><tbody>
   ${inv.items.map((i, n) => html`<tr><td class="pos">${n + 1}</td><td>${inp(i, 'title', 'text', 'w-title')}</td><td data-l="Menge">${inp(i, 'qty', 'num', 'w-num')}</td><td data-l="Einheit">${inp(i, 'unit', 'text', 'w-unit')}</td><td data-l="Einzelpreis">${inp(i, 'price', 'num', 'w-num')}</td><td class="num" data-l="Gesamt">${eur(r2(i.qty * i.price))}</td><td><button class="icon-btn" data-act="inv-item-del" data-order="${o.id}" data-inv="${inv.id}" data-id="${i.id}" aria-label="Position löschen">${icon('trash')}</button></td></tr>`)}
   </tbody></table></div><div class="row-actions"><button class="btn" data-act="inv-item-add" data-order="${o.id}" data-id="${inv.id}">${icon('plus')} Position</button><button class="btn" data-act="gear-to-doc" data-order="${o.id}" data-inv="${inv.id}">${icon('box')} Aus Mietpark</button><button class="btn" data-act="inv-hours" data-order="${o.id}" data-id="${inv.id}">${icon('clock')} Erfasste Stunden übernehmen</button></div>`;
 }
@@ -6566,7 +6568,9 @@ NAV.splice(NAV.findIndex(n => n && n[0] === 'offers'), 0, ['gear', 'Mietpark', '
 Object.assign(TITLES, { gear: 'Mietpark', bands: 'Bands & Acts' });
 
 // ---------- Bereinigen ----------
-const gearSan = g => ({
+// Beim Laden/Abgleich: Bestand von Geräten mit Einzelstücken aus deren Status (einsatzbereit = Lager/Unterwegs)
+const gearSan = g => { const x = gearSan0(g); if (x.units.length) x.qty = x.units.filter(u => u.status === 'Lager' || u.status === 'Unterwegs').length; return x; };
+const gearSan0 = g => ({
   id: ID(g.id) || uid(), name: S(g.name, 200).trim() || 'Gerät', cat: catName(g.cat) || 'Sonstiges', qty: Math.round(num(g.qty, 100000)),
   weight: num(g.weight, 100000), power: Math.round(num(g.power, 1000000)), value: num(g.value), rate: num(g.rate), serial: S(g.serial, 500),
   store: S(g.store, 100), units: arr(g.units).filter(u => u && typeof u === 'object').slice(0, 2000).map(unitSan), checkType: g.checkType ? E(g.checkType, CHECK_TYPES, 'Sonstige') : '', plug: plugOf(g.plug), deposit: num(g.deposit), dmx: Math.round(num(g.dmx, 512)), dmxMode: S(g.dmxMode, 40), spk: E(g.spk, ['', ...SPK], ''), depot: ID(g.depot) || '', checkDue: D(g.checkDue) || '', interval: Math.round(num(g.interval, 120)) || 12, notes: S(g.notes, 2000)
@@ -6588,9 +6592,7 @@ function sanPack(v) {
 }
 
 // ---------- Hilfen ----------
-// Bestand von Geräten mit Einzelstücken immer aus deren Status (einsatzbereit = Lager/Unterwegs) – auch wenn eine Statusänderung
-// (Rücknahme, Abgleich mit einem anderen Gerät) die gespeicherte Stückzahl nicht nachgezogen hat
-const gearList = () => { const l = state.catalog.gear || []; for (const g of l) if (g.units && g.units.length) { const n = g.units.filter(u => UNIT_USABLE.has(u.status)).length; if (g.qty !== n) g.qty = n; } return l; };
+const gearList = () => (state.catalog.gear || []);
 const gearById = id => gearList().find(g => g.id === id);
 // ---------- Lager (Standorte): jedes Gerät gehört zu genau einem Lager ----------
 const depots = () => state.catalog.depots || [];
@@ -6739,7 +6741,7 @@ CHANGES['pack-cond'] = el => {
 CHANGES['pack-ucond'] = el => {
   const o = ord(el.dataset.order), r = o && packOf(o).rows.find(x => x.id === el.dataset.id), inv = el.dataset.inv; if (!r || !r.units.includes(inv)) return;
   const v = COND_KEYS.includes(el.value) ? el.value : ''; if (v) r.ucond[inv] = v; else delete r.ucond[inv];
-  const f = !isWorker() && findUnit(inv); if (f) { const st = v ? COND.find(c => c[0] === v)[2] : (f.u.status === 'Unterwegs' ? 'Unterwegs' : 'Lager'); if (f.u.status !== st) { f.u.status = st; unitLog(f.u, `Rücknahme ${o.number}: ${v ? COND.find(c => c[0] === v)[1] : 'in Ordnung'}`); syncGearQty(f.g); } }
+  const f = !isWorker() && findUnit(inv); if (f) { const st = v ? COND.find(c => c[0] === v)[2] : (f.u.status === 'Unterwegs' ? 'Unterwegs' : 'Lager'); if (f.u.status !== st) { f.u.status = st; syncGearQty(f.g); unitLog(f.u, `Rücknahme ${o.number}: ${v ? COND.find(c => c[0] === v)[1] : 'in Ordnung'}`); syncGearQty(f.g); } }
   if (v && r.back < r.qty && !r.units.slice(0, r.back).includes(inv)) r.back = Math.min(r.qty, r.back + 1);
   condFromUnits(r); persist(); rerender();
 };
@@ -6806,7 +6808,8 @@ CHANGES['pack-num'] = el => {
   persist(); rerender();
 };
 // Einzelstücke (Inventarnummern) einer vollständig zurückgebuchten Zeile: Unterwegs → Lager bzw. Zustand
-function unitsHome(o, r) { if (isWorker()) return; for (const inv of r.units) { const f = findUnit(inv), c = COND.find(x => x[0] === r.ucond[inv]); if (f && f.u.status === 'Unterwegs') { f.u.status = c ? c[2] : 'Lager'; unitLog(f.u, `Zurück von ${o.number}${c ? ': ' + c[1] : ''}`); syncGearQty(f.g); } } }
+function unitsHome(o, r) { unitsHome0(o, r); const g = !isWorker() && gearById(r.gearId); if (g) syncGearQty(g); }
+function unitsHome0(o, r) { if (isWorker()) return; for (const inv of r.units) { const f = findUnit(inv), c = COND.find(x => x[0] === r.ucond[inv]); if (f && f.u.status === 'Unterwegs') { f.u.status = c ? c[2] : 'Lager'; unitLog(f.u, `Zurück von ${o.number}${c ? ': ' + c[1] : ''}`); syncGearQty(f.g); } } }
 ACTIONS['pack-all'] = d => { const o = ord(d.order); if (!o) return; for (const r of packOf(o).rows) { r[d.k] = r.qty; if (d.k === 'back') unitsHome(o, r); } audit(d.k === 'out' ? 'Packliste verladen' : 'Rücknahme vollständig', o.number); persist(); rerender(); };
 ACTIONS['pack-del'] = d => { const o = ord(d.order); if (!o || !canDo('pack_edit')) return; const p = packOf(o); p.rows = p.rows.filter(r => r.id !== d.id); persist(); rerender(); };
 ACTIONS['pack-note'] = async d => {
@@ -6855,36 +6858,63 @@ ACTIONS['pack-kit'] = async d => {
   let miss = 0; for (const [id, q] of k.items) { const g = gearById(id); if (g) addToPack(o, g, q * n); else miss++; }
   persist(); rerender(); toast(`Set „${k.name}“ hinzugefügt.${miss ? ` ${miss} Gerät(e) gibt es nicht mehr im Mietpark.` : ''}`);
 };
+// Packliste → Angebot/Rechnung. Eine Rechnung wird immer neu angelegt (bestehende bleiben unverändert). Ein Angebot gibt es je Auftrag
+// einmal: fehlt es, wird es angelegt; ist es noch Entwurf, werden nur früher übernommene Mietpositionen ersetzt (nichts doppelt).
+// Jede Mietposition merkt sich ihren Preis je Miettag (rb); den Faktor kann man danach im Angebot / in der Rechnung ändern.
+const rentItems = (rows, mode, f) => { const out = [], it = (title, qty, unit, rb) => out.push({ id: uid(), title, unit, qty, rb: r2(rb), price: r2(rb * f) });
+  if (mode === 'each') rows.forEach(x => it(`Miete ${x.name}`, x.qty, 'Stk', x.rate));
+  else if (mode === 'cat') byCats(rows).forEach(([c, l]) => { if (l.length) it(`Mietpaket ${c}: ${l.map(x => `${x.qty}× ${x.name}`).join(', ')}`, 1, 'Psch', l.reduce((a, x) => a + x.qty * x.rate, 0)); });
+  else it(`Technik-Miete laut Packliste (${rows.reduce((a, x) => a + x.qty, 0)} Teile)`, 1, 'Psch', rows.reduce((a, x) => a + x.qty * x.rate, 0));
+  return out; };
+const rentVat = () => state.settings.smallBusiness ? 0 : (Number.isFinite(state.settings.vatRate) ? state.settings.vatRate : 19);
+let poRows = [];
+function poPreviewHtml(mode, f) {
+  const items = rentItems(poRows, mode, f), net = r2(items.reduce((a, i) => a + r2(i.qty * i.price), 0)), v = rentVat(), vat = r2(net * v / 100);
+  return html`<div class="table-wrap"><table class="calc"><thead><tr><th>Position</th><th class="num">Menge</th><th class="num">je Tag</th><th class="num">× ${fmtN(f)}</th><th class="num">Gesamt</th></tr></thead><tbody>${items.map(i => html`<tr><td class="small">${i.title}</td><td class="num">${fmtN(i.qty)}</td><td class="num nowrap">${eur(i.rb)}</td><td class="num nowrap">${eur(i.price)}</td><td class="num nowrap">${eur(r2(i.qty * i.price))}</td></tr>`)}</tbody></table></div>
+  <div class="sumbox"><div class="kv"><span>Summe netto</span><strong>${eur(net)}</strong></div>${v ? html`<div class="kv"><span>zzgl. ${v} % USt</span><strong>${eur(vat)}</strong></div>` : ''}<div class="kv total"><span>Gesamt</span><strong id="po-total">${eur(r2(net + vat))}</strong></div></div>`;
+}
+const poUpdate = el => { const f = el.form, box = f && f.querySelector('#po-prev'); if (!box) return; const fac = num(f.elements.f.value, 365); render(box, fac ? poPreviewHtml(f.elements.mode.value, fac) : html`<p class="small warn-text">Bitte einen Faktor größer 0 eintragen.</p>`); };
+INPUTS['po-calc'] = poUpdate; CHANGES['po-calc'] = poUpdate;
+// Faktor nachträglich im Angebot / Rechnungsentwurf ändern
+function rentFactorBox(doc, ids) {
+  const n = (doc.items || []).filter(i => i.rb).length; if (!n) return '';
+  const locked = ids.inv ? doc.status !== 'Entwurf' : false, id = 'rf-' + (ids.inv || 'of');
+  return html`<div class="rentf"><label for="${id}">Mietfaktor (Miettage)</label><input id="${id}" class="tbl-input w-num" inputmode="decimal" value="${doc.rentF ? String(doc.rentF).replace('.', ',') : ''}" data-change="rent-f" data-order="${ids.order}" data-inv="${ids.inv || ''}" ${locked ? raw('disabled') : ''}><span class="small muted">gilt für ${n} Mietposition${n === 1 ? '' : 'en'} aus der Packliste: Einzelpreis = Preis je Tag × Faktor</span></div>`;
+}
+CHANGES['rent-f'] = el => {
+  const o = ord(el.dataset.order); if (!o) return; const doc = el.dataset.inv ? o.invoices.find(i => i.id === el.dataset.inv) : o.offer; if (!doc) return;
+  if (el.dataset.inv) draftOnly(doc); const f = num(el.value, 365); if (!f) throw new Error('Bitte einen Faktor größer 0 eintragen.');
+  doc.rentF = f; for (const i of doc.items) if (i.rb) i.price = r2(i.rb * f); persist(); rerender(); toast(`Mietfaktor ${fmtN(f)} übernommen.`);
+};
 ACTIONS['pack-offer'] = async d => {
   const o = ord(d.order); if (!o || isWorker()) return;
   const rows = packOf(o).rows.filter(r => r.rate > 0 && r.qty > 0); if (!rows.length) { toast('Keine Position mit Tagesmiete auf der Packliste.', 'info'); return; }
+  poRows = rows;
   const days = daysIn(packRange(o)), def = days <= 1 ? 1 : Math.round((1 + (days - 1) * 0.5) * 100) / 100, dep = packTotals(o).deposit;
-  const drafts = (o.invoices || []).filter(i => i.status === 'Entwurf' && i.kind !== 'Stornorechnung' && i.kind !== 'Abschlagsrechnung');
-  const def2 = d.to === 'inv' ? (drafts.length ? 'd:' + drafts[drafts.length - 1].id : 'inv') : 'offer';
-  const r = await modal({ title: 'Mietpositionen übernehmen', submit: 'Übernehmen', body: html`<p class="muted small">${rows.length} Positionen mit Tagesmiete. Üblich ist z. B. 1. Tag voll, jeder weitere Tag zur Hälfte.</p>
+  const of = o.offer, offerOk = !of || of.status === 'Entwurf', def2 = d.to === 'inv' || of ? 'inv' : 'offer';
+  const r = await modal({ title: 'Mietpositionen übernehmen', submit: 'Übernehmen', wide: true, body: html`<p class="muted small">${rows.length} Positionen mit Tagesmiete${days ? ` · ${days} Tag${days === 1 ? '' : 'e'} laut Packliste` : ''}. Üblich ist z. B. 1. Tag voll, jeder weitere Tag zur Hälfte. Den Faktor können Sie später im Angebot bzw. in der Rechnung noch ändern.</p>
     <div class="fields"><div class="full"><label for="po-to">Übernehmen in</label><select id="po-to" name="to">
-      <option value="offer" ${def2 === 'offer' ? raw('selected') : ''}>${o.offer ? `Angebot ${o.offer.number || ''}`.trim() : 'Neues Angebot'}</option>
-      <option value="inv" ${def2 === 'inv' ? raw('selected') : ''}>Neue Rechnung (Entwurf) – ohne Angebot</option>
-      ${drafts.map(i => html`<option value="d:${i.id}" ${def2 === 'd:' + i.id ? raw('selected') : ''}>Vorhandener Entwurf: ${i.kind} vom ${fmtD(i.date)}</option>`)}</select></div>
-    <div><label for="po-f">Berechnungsfaktor (Miettage)</label><input id="po-f" name="f" value="${String(def).replace('.', ',')}" inputmode="decimal"></div>
-    <div><label for="po-m">Darstellung</label><select id="po-m" name="mode"><option value="each">Jede Position einzeln</option><option value="cat">Je Bereich zusammengefasst</option><option value="one">Eine Pauschale</option></select></div>
-    ${dep ? html`<div class="full"><label class="check plain"><input type="checkbox" name="dep" checked> Kaution ${eur(dep)} im Schlusstext nennen (Hinweis, keine Umsatzsteuer)</label></div>` : ''}</div>` });
-  if (!r) return; const f = num(r.f, 365) || 1, out = [];
-  const it = (title, qty, unit, price) => out.push({ id: uid(), title, unit, qty, price: Math.round(price * 100) / 100 });
-  if (r.mode === 'each') rows.forEach(x => it(`Miete ${x.name}`, x.qty, 'Stk', x.rate * f));
-  else if (r.mode === 'cat') byCats(rows).forEach(([c, l]) => { if (l.length) it(`Mietpaket ${c}: ${l.map(x => `${x.qty}× ${x.name}`).join(', ')}`, 1, 'Psch', l.reduce((a, x) => a + x.qty * x.rate, 0) * f); });
-  else it(`Technik-Miete laut Packliste (${rows.reduce((a, x) => a + x.qty, 0)} Teile)`, 1, 'Psch', rows.reduce((a, x) => a + x.qty * x.rate, 0) * f);
+      <option value="inv" ${def2 === 'inv' ? raw('selected') : ''}>Neue Rechnung (Entwurf)</option>
+      <option value="offer" ${def2 === 'offer' ? raw('selected') : ''} ${offerOk ? '' : raw('disabled')}>${!of ? 'Neues Angebot' : offerOk ? `Angebot ${of.number} – Mietpositionen darin ersetzen` : `Angebot ${of.number} (${of.status}) – nicht mehr änderbar`}</option></select>
+      <p class="hint">Bestehende Rechnungen bleiben unverändert. Im Angebot werden nur früher aus der Packliste übernommene Mietpositionen ersetzt, alles andere bleibt.</p></div>
+    <div><label for="po-f">Berechnungsfaktor (Miettage)</label><input id="po-f" name="f" value="${String(def).replace('.', ',')}" inputmode="decimal" data-input="po-calc"></div>
+    <div><label for="po-m">Darstellung</label><select id="po-m" name="mode" data-change="po-calc"><option value="each">Jede Position einzeln</option><option value="cat">Je Bereich zusammengefasst</option><option value="one">Eine Pauschale</option></select></div>
+    ${dep ? html`<div class="full"><label class="check plain"><input type="checkbox" name="dep" checked> Kaution ${eur(dep)} im Schlusstext nennen (Hinweis, keine Umsatzsteuer)</label></div>` : ''}</div>
+    <h3 class="mt">Vorschau</h3><div id="po-prev">${poPreviewHtml('each', def)}</div>`,
+    validate: x => { if (!num(x.f, 365)) throw new Error('Bitte einen Faktor größer 0 eintragen.'); return x; } });
+  if (!r) return; const f = num(r.f, 365) || 1, out = rentItems(rows, r.mode, f);
   const depLine = doc => { if (!(r.dep && dep)) return; const line = `Kaution: ${eur(dep)}, zahlbar bei Abholung bzw. Anlieferung. Sie wird nach vollständiger und unbeschädigter Rückgabe erstattet.`; doc.outro = (doc.outro || '').replace(/^Kaution: .*$\n?/m, '').replace(/^\n+/, ''); doc.outro = line + (doc.outro ? '\n\n' + doc.outro : ''); };
   if (r.to === 'offer') {
-    if (!o.offer) ACTIONS['offer-create']({ order: o.id });
-    out.forEach(x => o.offer.items.push({ ...x, basis: 'manual', mats: [] })); depLine(o.offer);
-    audit('Mietpositionen ins Angebot', o.offer.number); persist(); go('#/order/' + o.id + '/angebot'); toast('Mietpositionen ins Angebot übernommen.'); return;
+    if (!o.offer) ACTIONS['offer-create']({ order: o.id }); else if (o.offer.status !== 'Entwurf') throw new Error(`Angebot ${o.offer.number} ist „${o.offer.status}“ und wird nicht mehr geändert. Bitte „Neue Rechnung“ wählen.`);
+    const kept = o.offer.items.filter(i => !i.rb), gone = o.offer.items.length - kept.length;
+    o.offer.items = kept.concat(out.map(x => ({ ...x, basis: 'manual', mats: [] }))); o.offer.rentF = f; depLine(o.offer);
+    audit('Mietpositionen ins Angebot', `${o.offer.number} · Faktor ${fmtN(f)}`); persist(); go('#/order/' + o.id + '/angebot');
+    toast(gone ? `Mietpositionen im Angebot ersetzt (Faktor ${fmtN(f)}).` : `Mietpositionen ins Angebot übernommen (Faktor ${fmtN(f)}).`); return;
   }
-  let inv = String(r.to).startsWith('d:') ? o.invoices.find(i => i.id === r.to.slice(2) && i.status === 'Entwurf') : null;
-  if (!inv) { inv = newInvoice(o, 'Rechnung', []); const rg = packRange(o); if (rg) { inv.serviceFrom = rg.from || inv.serviceFrom; inv.serviceTo = rg.to || inv.serviceTo; } o.invoices.push(inv); }
-  inv.items = inv.items.filter(x => x.title || x.price).concat(out); depLine(inv); ui.invOpen = inv.id;
-  audit('Mietpositionen in Rechnung', `${o.number}: ${out.length} Position(en)`); persist(); go(`#/order/${o.id}/rechnung`); rerender(); if (typeof scrollToInv === 'function') scrollToInv(inv.id);
-  toast('Mietpositionen im Rechnungsentwurf – prüfen und dann „Rechnung stellen“.');
+  const inv = newInvoice(o, 'Rechnung', []); const rg = packRange(o); if (rg) { inv.serviceFrom = rg.from || inv.serviceFrom; inv.serviceTo = rg.to || inv.serviceTo; }
+  inv.items = out; inv.rentF = f; depLine(inv); o.invoices.push(inv); ui.invOpen = inv.id;
+  audit('Mietpositionen in neue Rechnung', `${o.number}: ${out.length} Position(en) · Faktor ${fmtN(f)}`); persist(); go(`#/order/${o.id}/rechnung/${inv.id}`);
+  toast('Neuer Rechnungsentwurf mit den Mietpositionen – prüfen und dann „Rechnung stellen“.');
 };
 ACTIONS['pack-damage'] = d => {
   const o = ord(d.order); if (!o) return; let n = 0;
@@ -6920,7 +6950,7 @@ ROUTES.gear = (arg = '') => {
     <div class="actions">${invToolsTpl(list)}${isWorker() ? '' : html`<button class="btn small" data-act="gear-csv-in">CSV importieren</button><button class="btn small" data-act="gear-csv-out">CSV exportieren</button>`}</div></div>
     <p class="small muted">${md && dv !== 'all' ? html`<strong>${depotName(dv)}:</strong> ` : ''}${gearList().filter(inD).length} Geräte · ${gearList().filter(inD).reduce((a, g) => a + g.qty, 0)} Stück · ${allUnits().length} mit Inventarnummer${np ? '' : ` · Wiederbeschaffungswert ${eur(total)}`}</p>
     ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr>${gth('name', 'Gerät')}${gth('cat', 'Kategorie')}${gth('qty', 'Bestand', 'num')}${gth('inv', 'Inventar-Nr.')}${gth('out', 'heute unterwegs', 'num')}${gth('kg', 'kg', 'num')}${gth('w', 'Watt', 'num')}${np ? '' : gth('rate', 'Tagesmiete', 'num')}${gth('check', 'Prüfung')}<th></th></tr></thead><tbody>
-    ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><a href="#/gear/item/${g.id}" title="Details, Einzelstücke und wo es gerade ist"><strong>${g.name}</strong></a>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}${g.plug ? html`<br><span class="small muted">${icon('bolt')} ${g.plug}</span>` : ''}${md && dv === 'all' ? html`<br><span class="badge">${depotName(gearDepot(g))}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${g.qty}${g.units && g.units.length && g.units.length !== g.qty ? html`<br><span class="small muted">${g.units.length - g.qty} nicht einsatzbereit</span>` : ''}</td>
+    ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><a href="#/gear/item/${g.id}" title="Details, Einzelstücke und wo es gerade ist"><strong>${g.name}</strong></a>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}${g.plug ? html`<br><span class="small muted">${icon('bolt')} ${g.plug}</span>` : ''}${md && dv === 'all' ? html`<br><span class="badge">${depotName(gearDepot(g))}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${gearStock(g)}${g.units && g.units.length && g.units.length !== gearStock(g) ? html`<br><span class="small muted">${g.units.length - gearStock(g)} nicht einsatzbereit</span>` : ''}</td>
       <td class="small">${(g.units || []).length ? html`<a href="#/gear/item/${g.id}">${invRange(g.units)}</a>${us ? html`<br><span class="muted">${g.units.filter(u => u.status === us).map(u => u.inv).join(', ')}</span>` : ''}` : html`<a class="muted" href="#/gear/item/${g.id}">ohne Nr.</a>`}</td>
       <td class="num">${b.hard ? html`<a href="#/gear/item/${g.id}" class="badge ${b.hard > g.qty ? 'danger' : 'warn'}" title="Wo? ${b.who.map(w => w.o.number + ' ' + w.o.title).join(', ')}">${b.hard}</a>` : '–'}</td><td class="num">${fmtN(g.weight, 1)}</td><td class="num">${g.power || '–'}</td>${np ? '' : html`<td class="num nowrap">${eur(g.rate)}</td>`}
       <td class="small">${g.checkDue ? html`<span class="${g.checkDue < todayISO() ? 'warn-text' : ''}">${fmtD(g.checkDue)}</span>` : '–'}</td>
