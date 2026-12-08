@@ -1,0 +1,5 @@
+Contact: mailto:st.zander@gmx.de
+Expires: 2027-12-04T00:00:00Z
+Preferred-Languages: de, en
+Policy: https://stebe242.github.io/stagepilot-app/SECURITY.md
+Canonical: https://stebe242.github.io/stagepilot-app/.well-known/security.txt
