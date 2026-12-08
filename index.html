@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-edlqncTLl4clC3IpFAjuhT+sg1kMrb1TY0PmZDIY5ZU='; style-src 'sha256-ww9kKhDtM6E2f9B5dylietbSb3RlCSh2zor/DwBZWU8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IRJEnB88mmVWZnIzChDLIBpgc/MJVPAiXIOr8WziOo0='; style-src 'sha256-Fbix7JL1LXLrnDG5DsRhwu1okVYoEJe/mgEcx62zn5k='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -668,10 +668,10 @@ body.previewing .tabbar{display:none}
 /* 1.0.13: Firmenlogo */
 #print .p-logo,#print.pdf-measure .p-logo{display:block;max-height:20mm;max-width:62mm;width:auto;height:auto;margin:0 0 6px auto;border:0;object-fit:contain}
 #print .p-logo-auto{display:block;float:right;max-height:16mm;max-width:50mm;width:auto;height:auto;margin:0 0 3mm 6mm;border:0;object-fit:contain}#print .qr-card .p-logo-auto{float:none;margin:0 auto 3mm;max-height:12mm}
-.co-logo{display:flex;align-items:center;flex-shrink:0;max-width:200px;height:52px;padding:4px 8px;background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.co-logo{display:flex;align-items:center;flex-shrink:0;max-width:240px;height:64px;box-sizing:border-box;padding:4px 8px;background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .co-logo[hidden]{display:none}
 .co-logo img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;display:block}
-@media (max-width:720px){.co-logo{height:34px;max-width:120px;padding:3px 6px;border-radius:8px}}
+@media (max-width:720px){.co-logo{height:40px;max-width:140px;padding:3px 6px;border-radius:8px}}
 .logo-box{display:flex;gap:14px;align-items:flex-start;margin:4px 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .logo-prev{width:132px;height:72px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;flex-shrink:0}
 .logo-prev.empty{display:flex;align-items:center;justify-content:center;color:#888;font-size:13px}
@@ -929,7 +929,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.52', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.53', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
