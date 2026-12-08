@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-pkbDNycCYwNQlc/acf3dj+nAzNQSxMMLxgan9gZR70A='; style-src 'sha256-egndzhqWGNxo28/Rx+gQmR4u7kmlxc4bjQEh8hMOs44='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1J2GzxcdctY4cFAK73SkU3aJzMDNhne1CMIXxBxbDrk='; style-src 'sha256-ww9kKhDtM6E2f9B5dylietbSb3RlCSh2zor/DwBZWU8='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -892,6 +892,20 @@ tr.sum td{border-top:2px solid var(--line2)}
 .tv-seg .seg-btn.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:600}
 #print table.p-labels .p-lbl-brand{display:flex;align-items:center;gap:6px;margin-top:4px}#print table.p-labels img.p-lbl-logo{float:none;width:auto;height:auto;max-height:28px;max-width:110px;margin:0;image-rendering:auto}
 .check-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 12px}.plain-list{margin:0;padding-left:18px}
+
+/* Menü: Gruppen und Anpassen */
+.nav-group{display:flex;align-items:center;justify-content:space-between;width:100%;margin:12px 0 4px;padding:4px 12px;background:none;border:0;color:var(--muted);font:700 11px/1.2 inherit;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:8px}
+.nav-group:hover{color:var(--text)}
+.nav-group .ic{width:14px;height:14px}
+.navcfg{display:flex;flex-direction:column;gap:4px;max-width:560px}
+.navcfg-row{display:flex;align-items:center;gap:10px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.navcfg-row .check{flex:1;margin:0}
+.navcfg-row.grp{background:var(--panel2);margin-top:8px}
+.navcfg-row.grp input[type=text]{flex:1;font-weight:700}
+.navcfg-row.off .check span{color:var(--muted);text-decoration:line-through}
+.navcfg-btns{display:flex;gap:2px;margin-left:auto}
+@media(max-width:720px){body.nav-open .nav-group{grid-column:1/-1;margin:6px 0 0}}
+@media(max-width:720px){body.nav-open nav.side .nav-sep{display:block;grid-column:1/-1;margin:4px 6px}}
 </style>
 </head>
 <body class="gated">
@@ -915,7 +929,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.50', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.51', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1367,7 +1381,7 @@ function renderNav(active) {
   render('#tab-items', html`${TABS.map(([k, l, i]) => html`<a href="#/${k}" draggable="false" class="${k === active && !open ? 'active' : ''}" ${k === active ? raw('aria-current="page"') : ''}>${icon(i)}<span>${l}</span>${k === 'tasks' && over ? html`<span class="tab-badge">${over}</span>` : ''}</a>`)}
     <button type="button" class="${!inTabs || open ? 'active' : ''}" data-act="nav-more" aria-expanded="${open ? 'true' : 'false'}" aria-controls="nav">${icon('menu')}<span>Mehr</span>${backupWarn || followUps().length ? html`<span class="tab-badge">!</span>` : ''}</button>`);
   placeTabInd();
-  render('#nav', html`<div class="nav-sheet-head"><strong>Menü <span class="muted small">· Version ${APP.version}</span></strong><button type="button" class="icon-btn" data-act="nav-close" aria-label="Menü schließen">×</button></div>${navItems().map(n => n ? html`<a href="#/${n[0]}" data-nav="${n[0]}" class="${n[0] === active ? 'active' : ''}" ${n[0] === active ? raw('aria-current="page"') : ''}>${icon(n[2])}<span>${n[1]}</span>${n[0] === 'tasks' && over ? html`<span class="nav-badge" title="Überfällige Aufgaben">${over}</span>` : ''}${n[0] === 'offers' && followUps().length ? html`<span class="nav-badge" title="Angebote nachfassen">${followUps().length}</span>` : ''}${n[0] === 'backup' && backupWarn ? html`<span class="nav-badge" title="Backup fällig">!</span>` : ''}</a>` : raw('<div class="nav-sep" role="separator"></div>'))}`);
+  render('#nav', html`<div class="nav-sheet-head"><strong>Menü <span class="muted small">· Version ${APP.version}</span></strong><button type="button" class="icon-btn" data-act="nav-close" aria-label="Menü schließen">×</button></div>${navHtml(active, k => { const n = [k]; return html`${n[0] === 'tasks' && over ? html`<span class="nav-badge" title="Überfällige Aufgaben">${over}</span>` : ''}${n[0] === 'offers' && followUps().length ? html`<span class="nav-badge" title="Angebote nachfassen">${followUps().length}</span>` : ''}${n[0] === 'backup' && backupWarn ? html`<span class="nav-badge" title="Backup fällig">!</span>` : ''}`; })}`);
 }
 const TITLES = { dashboard: 'Dashboard', orders: 'Aufträge', order: 'Auftrag', sites: 'Einsatzübersicht', customers: 'Kunden', customer: 'Kunde', tasks: 'Aufgaben', checklists: 'Checklisten', photos: 'Fotodokumentation', exports: 'Export & Druck', backup: 'Datensicherung', settings: 'Einstellungen', info: 'Info & Sicherheit', search: 'Suche', offers: 'Angebote', invoices: 'Rechnungen', plan: 'Wochenplan', times: 'Zeiterfassung', catalog: 'Leistungen & Preise' };
 // Reiterleiste (z. B. im Auftrag): nach dem Neuaufbau nicht wieder links anfangen – der aktive Reiter bleibt sichtbar.
@@ -1391,6 +1405,7 @@ function renderView() {
   if (isWorker()) { if (RO_ROUTES.has(name)) roLock($('#view')); const tb = $('#view .otab-body'); if (tb && RO_TABS.has(tb.dataset.tab)) roLock(tb); }
   afterRender(); applyCoLogo();
   if (name === 'settings') { renderStorageInfo(); renderTeamBox(); }
+  if (name === 'team') renderTeamBox();
   if (name === 'backup') { renderSnapshotBox(); renderAutoVersions(); renderAutoFolder(); }
   updateTimerChip(); renderCloudChip();
 }
@@ -2741,7 +2756,7 @@ const tradeOf = o => TYPE_TRADE[o.type] || 'Allgemein';
 
 // ---------- Validierung der neuen Daten ----------
 function sanSettingsExtras(s) {
-  return { vatRate: [0, 7, 19].includes(s.vatRate) ? s.vatRate : 19, smallBusiness: s.smallBusiness === true, offerValidDays: [14, 30, 60, 90].includes(s.offerValidDays) ? s.offerValidDays : 30, followUpDays: [0, 7, 10, 14, 21].includes(s.followUpDays) ? s.followUpDays : 10, warrantyYears: [2, 4, 5].includes(s.warrantyYears) ? s.warrantyYears : 5, vobRule: s.vobRule !== false, offerTerms: typeof s.offerTerms === 'string' ? S(s.offerTerms, 3000) : DEFAULT_TERMS, offerIntro: typeof s.offerIntro === 'string' ? S(s.offerIntro, 2000) : DEFAULT_INTRO, offerOutro: typeof s.offerOutro === 'string' ? S(s.offerOutro, 2000) : DEFAULT_OUTRO, bank: S(s.bank, 300), taxId: S(s.taxId, 60), ...sanInvoiceSettings(s), logo: typeof s.logo === 'string' && s.logo.length < 400000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s.logo) ? s.logo : '', logoInApp: s.logoInApp !== false, ...onlineSettingsSan(s), trades: arr(s.trades).filter(t => TRADES.includes(t)) };
+  return { navCfg: navCfgSan(s.navCfg), vatRate: [0, 7, 19].includes(s.vatRate) ? s.vatRate : 19, smallBusiness: s.smallBusiness === true, offerValidDays: [14, 30, 60, 90].includes(s.offerValidDays) ? s.offerValidDays : 30, followUpDays: [0, 7, 10, 14, 21].includes(s.followUpDays) ? s.followUpDays : 10, warrantyYears: [2, 4, 5].includes(s.warrantyYears) ? s.warrantyYears : 5, vobRule: s.vobRule !== false, offerTerms: typeof s.offerTerms === 'string' ? S(s.offerTerms, 3000) : DEFAULT_TERMS, offerIntro: typeof s.offerIntro === 'string' ? S(s.offerIntro, 2000) : DEFAULT_INTRO, offerOutro: typeof s.offerOutro === 'string' ? S(s.offerOutro, 2000) : DEFAULT_OUTRO, bank: S(s.bank, 300), taxId: S(s.taxId, 60), ...sanInvoiceSettings(s), logo: typeof s.logo === 'string' && s.logo.length < 400000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s.logo) ? s.logo : '', logoInApp: s.logoInApp !== false, ...onlineSettingsSan(s), trades: arr(s.trades).filter(t => TRADES.includes(t)) };
 }
 const sanMats = v => arr(v).filter(m => Array.isArray(m) && typeof m[0] === 'string').slice(0, 10).map(m => [S(m[0], 64), num(m[1], 100) || 1]);
 function sanRoom(r) {
@@ -3258,7 +3273,7 @@ ACTIONS['cl-save-tpl'] = async d => {
 
 // ---------- Katalog, Preise, Mitarbeiter, Angebotseinstellungen ----------
 // StagePilot: kein Materialkatalog (Ergiebigkeit/Gebinde/Aufmaß stammen aus HandwerkerPilot) – Leistungen sind Miet-, Personal- und Pauschalpositionen
-const CAT_TABS = [['svc', 'Leistungen'], ['team', 'Mitarbeiter & Vorlagen'], ['setup', 'Angebote, Rechnungen & Steuern']];
+const CAT_TABS = [['svc', 'Leistungen'], ['team', 'Vorlagen'], ['setup', 'Angebote, Rechnungen & Steuern']];
 const EV_UNITS = ['Tag', 'Psch', 'Std', 'Stk', 'Pers.', 'km', 'm', 'm²', 'Set'];
 ROUTES.catalog = arg => {
   const T = CAT_TABS.some(t => t[0] === arg) ? arg : 'svc';
@@ -3274,8 +3289,7 @@ ROUTES.catalog = arg => {
   ${T === 'mat' ? html`<section class="card"><div class="card-head"><h2>Material (${mats.length})</h2><button class="btn primary" data-act="cmat-new">${icon('plus')} Material</button></div>
   <div class="table-wrap"><table class="calc"><thead><tr><th>Material</th><th>Bereich</th><th class="num">Ergiebigkeit</th><th class="num">Gebinde</th><th class="num">Verschnitt</th><th></th></tr></thead><tbody>${mats.map(m => html`<tr><td>${m.name}</td><td class="small">${m.trade}</td><td class="num nowrap">${fmtN(m.coverage, 3)} je ${m.unit}</td><td class="num nowrap">${fmtN(m.pack)} ${m.unit}</td><td class="num">${fmtN(m.waste, 1)} %</td><td class="nowrap"><button class="icon-btn" data-act="cmat-edit" data-id="${m.id}" aria-label="Material bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="cmat-del" data-id="${m.id}" aria-label="Material löschen">${icon('trash')}</button></td></tr>`)}</tbody></table></div>
   <p class="hint">Ergiebigkeit = Fläche (bzw. Menge), die eine Einheit pro Arbeitsgang abdeckt. Beispiel: Farbe 7 m² je Liter; Fliesenkleber 0,25 m² je kg (= 4 kg/m²).</p></section>` : ''}
-  ${T === 'team' ? html`<div class="grid2"><section class="card"><div class="card-head"><h2>Mitarbeiter</h2><button class="btn primary" data-act="emp-new">${icon('plus')} Mitarbeiter</button></div>
-  ${state.employees.length ? html`<div class="list">${state.employees.map(e => html`<div class="item"><div class="item-main"><strong>${e.name}</strong><span class="small muted">${e.active ? 'aktiv' : 'inaktiv'} · ${fmtH(state.time.filter(t => t.employeeId === e.id).reduce((a, t) => a + t.hours, 0))} erfasst</span></div><div class="item-meta"><button class="icon-btn" data-act="emp-edit" data-id="${e.id}" aria-label="Mitarbeiter bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="emp-del" data-id="${e.id}" aria-label="Mitarbeiter löschen">${icon('trash')}</button></div></div>`)}</div>` : html`<p class="muted">Noch keine Mitarbeiter. Ohne Eintrag wird bei der Zeiterfassung automatisch „${s.owner || 'Ich'}“ angelegt.</p>`}</section>
+  ${T === 'team' ? html`<div class="grid2"><section class="card"><h2>Mitarbeiter</h2><p class="muted">Mitarbeiter, Team und Einladungen stehen jetzt gesammelt unter <a href="#/team">Personal</a>.</p><a class="btn" href="#/team">${icon('users')} Zu Personal</a></section>
   <section class="card"><h2>Eigene Checklisten-Vorlagen</h2>${state.catalog.templates.length ? html`<div class="list">${state.catalog.templates.map(t => html`<div class="item"><div class="item-main"><strong>${t.title}</strong><span class="small muted">${t.items.length} Punkte</span></div><button class="icon-btn" data-act="tpl-del" data-id="${t.id}" aria-label="Vorlage löschen">${icon('trash')}</button></div>`)}</div>` : html`<p class="muted">Speichern Sie eine angepasste Checkliste im Auftrag mit „Als Vorlage speichern“.</p>`}
   <p class="hint">Mitgelieferte Vorlagen: ${Object.values(TEMPLATES).map(t => t.title).join(', ')}.</p></section></div>` : ''}
   ${T === 'setup' ? html`<section class="card"><h2>Angebote, Rechnungen, Steuern & Fristen</h2><p class="hint">Gilt für alle neuen Angebote und Rechnungen. Kaution und Tagesmieten einzelner Geräte stehen im <a href="#/gear">Mietpark</a>.</p><form data-form="offer-settings" class="fields">
@@ -3345,6 +3359,8 @@ ACTIONS['cmat-del'] = async d => { const m = matById(d.id); if (!m) return; cons
 async function employeeForm(e) {
   const r = await modal({ title: e ? 'Mitarbeiter bearbeiten' : 'Neuer Mitarbeiter', submit: 'Speichern', body: html`<label for="em-n">Name</label><input id="em-n" name="name" required maxlength="100" value="${e ? e.name : ''}">${e ? html`<label class="check plain mt"><input type="checkbox" name="active" ${e.active ? 'checked' : ''}><span>Aktiv (in der Zeiterfassung auswählbar)</span></label>` : ''}<p class="hint">Bitte nur die für die Zeiterfassung nötigen Angaben speichern.</p>` });
   if (!r) return; const name = S(r.name, 100).trim(); if (!name) return;
+  // Teammitglied mit App: Name zentral ändern, damit er bei allen und dauerhaft gilt
+  if (e && cloudOn() && cloud.members.some(m => m.id === e.id) && name !== e.name) { if (!(isOffice() || e.id === cloud.uid)) { toast('Den Namen kann nur Chef oder Büro ändern.', 'error'); return; } await memberRename(e.id, name); }
   if (e) Object.assign(e, { name, active: !!r.active }); else state.employees.push({ id: uid(), name, active: true });
   persist(); rerender();
 }
@@ -3587,7 +3603,7 @@ const sanPerms = v => Object.fromEntries(PERM_KEYS.filter(k => v && v[k] === tru
 const can = k => !isWorker() || !!(cloud && cloud.perms && cloud.perms[k]);
 // Bearbeiten-Rechte: „Alles im Auftrag bearbeiten“ (edit) schließt die einzelnen Bereiche ein
 const canDo = k => can('edit') || can(k);
-const WORKER_HIDDEN = new Set(['offers', 'gear', 'customers', 'customer', 'catalog', 'exports', 'backup', 'invoices']);
+const WORKER_HIDDEN = new Set(['team', 'offers', 'gear', 'customers', 'customer', 'catalog', 'exports', 'backup', 'invoices']);
 const WORKER_NEEDS = { offers: 'prices', catalog: 'prices', invoices: 'prices', customers: 'customers', customer: 'customers', gear: 'gear', angebot: 'prices', rechnung: 'prices', material: 'prices' };
 const workerMay = name => !WORKER_NEEDS[name] || can(WORKER_NEEDS[name]);
 const routeAllowed = name => (!isWorker() || !WORKER_HIDDEN.has(name) || (WORKER_NEEDS[name] && can(WORKER_NEEDS[name]))) && featRoute(name);
@@ -3722,7 +3738,7 @@ async function cloudReload() { if (!cloudDirty) return; cloudDirty = false; cbas
 function cloudForget() { cloud = null; cdkKey = null; cbase = null; clearTimeout(syncTimer); setCloud('idle'); }
 
 // ---------- Abbildung: lokaler Zustand <-> Server-Datensätze ----------
-const DEVICE_SETTINGS = ['autoLockMin', 'backupDays', 'lastBackupAt'];
+const DEVICE_SETTINGS = ['autoLockMin', 'backupDays', 'lastBackupAt', 'navCfg'];
 const CORE = ['id', 'number', 'title', 'type', 'status', 'priority', 'address', 'km', 'scope', 'tabs', 'start', 'end', 'description', 'checklist', 'plannedHours', 'rooms', 'diary', 'defects', 'timesheets', 'apptTime', 'remindedFor', 'confirmedAt', 'event', 'runsheet', 'acts', 'dj', 'pack', 'rig', 'patch', 'createdAt', 'updatedAt'];
 const OFFICE = ['customerId', 'value', 'offer', 'materials', 'bought', 'acceptance', 'invoices', 'crew', 'packRates'];
 const KORD = { settings: 0, catalog: 1, customer: 2, order: 3, office: 4, task: 5, time: 6, photo: 7, ask: 8, avail: 9, ledger: 10, gearpub: 11 };
@@ -3902,9 +3918,25 @@ function mergeVal(l, r) {
 function syncEmployees() {
   if (!cloudOn()) return;
   const list = isOffice() ? cloud.members : cloud.members.filter(m => m.id === cloud.uid);
-  for (const m of list) addEmployee(m.id, m.name, m.active);
+  let renamed = false;
+  for (const m of list) { addEmployee(m.id, m.name, m.active); const e = state.employees.find(x => x.id === m.id); if (e && m.name && m.name !== 'Unbekannt' && e.name !== m.name) { e.name = S(m.name, 100); renamed = true; } } // umbenannt (Teamliste ist maßgeblich)
   if (!cloud.members.length) addEmployee(cloud.uid, cloud.name || 'Ich');
+  return renamed;
 }
+// Namen eines Teammitglieds ändern (Chef/Büro: alle, sonst nur sich selbst) – verschlüsselt auf dem Server
+async function memberRename(uid, name) {
+  name = S(name, 100).trim(); if (!name) throw new Error('Bitte einen Namen eingeben.');
+  await rpc('member_rename', { p_company: cloud.cid, p_user: uid, p_name: await encName(name) });
+  const m = cloud.members.find(x => x.id === uid); if (m) m.name = name; if (uid === cloud.uid) cloud.name = name;
+  const e = state.employees.find(x => x.id === uid); if (e) e.name = name;
+  audit('Name geändert', name); await cloudPersist(); persist();
+}
+ACTIONS['member-name'] = async d => {
+  const m = cloud.members.find(x => x.id === d.id); if (!m || !(isOffice() || m.id === cloud.uid)) return;
+  const r = await modal({ title: 'Name ändern', submit: 'Speichern', body: html`<label for="mn-n">Name</label><input id="mn-n" name="name" required maxlength="100" value="${m.name}" autocomplete="off"><p class="hint">Der neue Name erscheint bei allen im Team – in der Teamliste, bei Zeiten, Anfragen und Zuweisungen.</p>`,
+    validate: async x => { await memberRename(m.id, x.name); return true; } });
+  if (!r) return; toast('Name geändert.'); if ($('#team-box')) renderTeamBox(); rerender();
+};
 
 // ---------- Abgleich ----------
 async function refreshMembers() {
@@ -3966,7 +3998,15 @@ async function pull(full) {
   if (replaced.length) { const after = await extract(); for (const id of replaced) { const x = after.get(id); if (x && cloud.recs[id]) { cloud.recs[id].h = hashOf(x.data); baseSet(id, x.data); } } }
   return { changed, conflicts };
 }
+// Abgleich-Version: Der Server nimmt nur Änderungen von Apps an, die vor dem Überschreiben prüfen (siehe patchOne).
+// Ältere App-Versionen werden abgewiesen, damit ein lange nicht benutztes Gerät keinen alten Stand über neuere Änderungen schreibt.
+const SYNC_V = 2;
+const tooOld = e => /App-Version veraltet/.test(msgOf(e));
 async function push() {
+  if ((cloud.syncV || 0) < SYNC_V) { // Was eine ältere Version nicht hochladen durfte, jetzt noch einmal versuchen (mit Zusammenführung)
+    for (const [r, rec] of Object.entries(cloud.recs)) if (rec.rej) { if (rec.n) delete cloud.recs[r]; else delete rec.rej; }
+    cloud.syncV = SYNC_V;
+  }
   const loc = await extract(), posts = [], patches = []; let rejected = 0;
   for (const [r, x] of loc) {
     const h = hashOf(x.data), rec = cloud.recs[r];
@@ -3979,12 +4019,30 @@ async function push() {
   ord2(posts); ord2(patches);
   const sent = []; // für Benachrichtigungen: was wurde hochgeladen, wie sah es vorher aus
   const done = (it, row) => { cloud.recs[it.r] = { h: it.h, u: row.updated_at, k: it.x.kind, i: it.x.kind === 'office' ? it.x.data.orderId : it.x.data.id }; sent.push({ r: it.r, kind: it.x.kind, owner: it.x.owner, data: it.x.data, old: cbase ? cbase.r[it.r] : undefined, isNew: !!it.isNew }); baseSet(it.r, it.x.data); };
-  const body = async it => ({ id: it.r, company_id: cloud.cid, kind: it.x.kind, order_id: it.x.oid, owner_id: it.x.owner, data: await sealC(cdkKey, enc.encode(JSON.stringify(it.x.data)), recAad(it.x.kind, it.r)) });
+  const body = async it => ({ cv: SYNC_V, id: it.r, company_id: cloud.cid, kind: it.x.kind, order_id: it.x.oid, owner_id: it.x.owner, data: await sealC(cdkKey, enc.encode(JSON.stringify(it.x.data)), recAad(it.x.kind, it.r)) });
+  const late = { changed: false, conflicts: 0, again: false };
   const patchOne = async it => {
-    const payload = it.x ? { data: (await body(it)).data, deleted: false, order_id: it.x.oid } : { deleted: true };
+    const payload = it.x ? { cv: SYNC_V, data: (await body(it)).data, deleted: false, order_id: it.x.oid } : { cv: SYNC_V, deleted: true };
+    // Nur überschreiben, wenn auf dem Server noch der Stand liegt, den dieses Gerät zuletzt gesehen hat.
+    // Hat ein Kollege inzwischen gespeichert, wird erst zusammengeführt und im nächsten Durchlauf hochgeladen.
+    const u0 = (cloud.recs[it.r] || {}).u, guard = it.x && u0 ? `&updated_at=eq.${encodeURIComponent(u0)}` : '';
     let rows;
-    try { rows = await api(`records?id=eq.${it.r}&select=id,updated_at`, { method: 'PATCH', body: payload, prefer: 'return=representation' }); }
-    catch (e) { if (e.kind === 'http' && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) rows = []; else throw e; }
+    try { rows = await api(`records?id=eq.${it.r}${guard}&select=id,updated_at`, { method: 'PATCH', body: payload, prefer: 'return=representation' }); }
+    catch (e) { if (tooOld(e)) throw e; if (e.kind === 'http' && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) rows = []; else throw e; }
+    if (!rows.length && guard) {
+      const cur = (await api(`records?id=eq.${it.r}&select=id,kind,data,deleted,updated_at`))[0];
+      if (cur && cur.updated_at !== u0) {
+        if (cur.deleted) { cloud.recs[it.r] = { ...cloud.recs[it.r], u: '' }; return patchOne(it); }
+        let D; try { D = await decRow(cur); } catch (e) { console.warn(e); D = null; }
+        if (D) {
+          const st = { n: 0 }, b = cbase ? cbase.r[it.r] : undefined;
+          if (applyPut(it.x.kind, b !== undefined ? merge3(b, it.x.data, D, st) : mergeVal(it.x.data, D))) { late.changed = true; late.conflicts += st.n; }
+          cloud.recs[it.r] = { h: hashOf(D), u: cur.updated_at, k: it.x.kind, i: it.x.kind === 'office' ? it.x.data.orderId : it.x.data.id }; baseSet(it.r, D); late.again = true;
+          if (!cloud.lastPull || tsOf(cur.updated_at) > tsOf(cloud.lastPull)) cloud.lastPull = cur.updated_at;
+          return;
+        }
+      }
+    }
     if (!rows.length) { // keine Berechtigung (z. B. Auftrag nicht mehr zugewiesen)
       if (it.x) { cloud.recs[it.r] = { ...cloud.recs[it.r], rej: it.h }; rejected++; } else delete cloud.recs[it.r];
       return;
@@ -3994,6 +4052,7 @@ async function push() {
   const postOne = async it => {
     try { const rows = await api('records?select=id,updated_at', { method: 'POST', body: await body(it), prefer: 'return=representation' }); done(it, rows[0]); }
     catch (e) {
+      if (tooOld(e)) throw e;
       if (e.status === 409) { cloud.recs[it.r] = { h: '-', u: '', k: it.x.kind }; await patchOne(it); return; }
       if (e.kind === 'http' && (e.status === 403 || e.status === 400)) { cloud.recs[it.r] = { h: '-', u: '', k: it.x.kind, rej: it.h, n: 1 }; rejected++; return; }
       throw e;
@@ -4004,12 +4063,12 @@ async function push() {
     try {
       const rows = await api('records?select=id,updated_at', { method: 'POST', body: await Promise.all(chunk.map(body)), prefer: 'return=representation' });
       const byId = new Map(rows.map(x => [x.id, x])); for (const it of chunk) if (byId.has(it.r)) done(it, byId.get(it.r));
-    } catch (e) { if (e.kind !== 'http') throw e; for (const it of chunk) await postOne(it); }
+    } catch (e) { if (e.kind !== 'http' || tooOld(e)) throw e; for (const it of chunk) await postOne(it); }
     setCloud('sync', `${Math.min(i + 100, posts.length)} / ${posts.length} hochgeladen`);
   }
   for (let i = 0; i < patches.length; i += 4) await Promise.all(patches.slice(i, i + 4).map(patchOne));
   if (sent.length && typeof pushAfterSync === 'function') pushAfterSync(sent).catch(e => console.warn(e));
-  return { sent: posts.length + patches.length, rejected };
+  return { sent: posts.length + patches.length, rejected, late };
 }
 // ---------- Fotos: Bilder Ende-zu-Ende-verschlüsselt hoch- und herunterladen ----------
 // cloud.blobs: Foto-Datensätze, deren Bild bereits auf dem Server liegt (von diesem oder einem anderen Gerät).
@@ -4053,21 +4112,28 @@ function cloudOnSaved() {
   if (cloudStatus !== 'login' && cloudStatus !== 'revoked') setCloud(navigator.onLine === false ? 'offline' : 'pending');
   clearTimeout(syncTimer); syncTimer = setTimeout(() => cloudSync(), 2000);
 }
+let deferSince = 0;
+const editingNow = () => (typeof dlg !== 'undefined' && dlg.open) || (isField(document.activeElement) && !!document.activeElement.closest('#view'));
 async function cloudSync(opt = {}) {
   if (!cloudOn() || !state || blockSaves) return;
   if (syncing) { syncAgain = true; return; }
   if (navigator.onLine === false) { setCloud('offline'); return; }
+  // Während ein Dialog offen ist oder ein Feld bearbeitet wird, nichts vom Server einspielen – sonst ginge die laufende Eingabe verloren.
+  if (!opt.manual && editingNow()) { if (!deferSince) deferSince = Date.now(); if (Date.now() - deferSince < 120000) { clearTimeout(syncTimer); syncTimer = setTimeout(() => cloudSync(opt), 3000); return; } }
+  deferSince = 0;
   syncing = true;
   const run = async () => {
     await cloudReload(); if (!cloudOn() || !state) return;
     setCloud('sync');
     const full = !!opt.full || !cloud.lastPull || Date.now() - fullAt > 15 * 60000;
     let info = { roleChanged: false, assignChanged: false, membersChanged: false };
-    if (full || opt.members || Date.now() - membersAt > 5 * 60000) { info = await refreshMembers(); membersAt = Date.now(); }
+    if (full || opt.members || opt.manual || Date.now() - membersAt > 2 * 60000) { info = await refreshMembers(); membersAt = Date.now(); if (info.membersChanged && syncEmployees()) { cloudQuiet = true; await persist(); cloudQuiet = false; } }
     if (!syncOn()) { await cloudPersist(); setCloud('local'); if (info.membersChanged && !dlg.open) rerender(); return; }
     const res = await pull(full || info.assignChanged); if (full || info.assignChanged) fullAt = Date.now();
     if (res.changed) { cloudQuiet = true; await persist(); cloudQuiet = false; if (removedPhotos.length) deletePhotoData(removedPhotos.splice(0)); }
     const p = await push();
+    if (p.late.changed) { res.changed = true; cloudQuiet = true; await persist(); cloudQuiet = false; }
+    res.conflicts += p.late.conflicts; if (p.late.again) syncAgain = true;
     await syncPhotoBlobs();
     cloud.lastOk = nowISO(); cloud.rejected = p.rejected;
     await cloudPersist(); await baseSave().catch(e => console.warn(e));
@@ -4083,6 +4149,7 @@ async function cloudSync(opt = {}) {
     if (e.kind === 'offline') setCloud('offline');
     else if (e.kind === 'auth') setCloud('login', e.message);
     else if (e.kind === 'revoked') { setCloud('revoked', e.message); rerender(); }
+    else if (tooOld(e)) { setCloud('error', 'Bitte die App aktualisieren – diese Version darf nicht mehr abgleichen.'); if (typeof applyUpdate === 'function' && PWA_ON) { if (newVersion) applyUpdate(); else checkUpdate(false).then(() => { if (newVersion && !dlg.open) applyUpdate(); }); } }
     else { console.error(e); setCloud('error', msgOf(e)); }
     if (opt.manual && e.kind !== 'offline') toast(msgOf(e), 'error');
   } finally {
@@ -4096,7 +4163,7 @@ function cloudStart() {
   setCloud(cloud.revoked ? 'revoked' : navigator.onLine === false ? 'offline' : 'pending');
   cloudSync({ full: true });
 }
-setInterval(() => { if (cloudOn() && document.visibilityState !== 'hidden') cloudSync(); }, 60000);
+setInterval(() => { if (cloudOn() && document.visibilityState !== 'hidden') cloudSync(); }, 30000);
 window.addEventListener('online', () => cloudSync({ full: true }));
 window.addEventListener('offline', () => { if (cloudOn()) setCloud('offline'); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloudOn()) cloudSync(); });
@@ -4316,11 +4383,11 @@ function cloudCard() {
     <p class="muted">Dieses Gerät ist mit keinem Konto verbunden. Legen Sie Ihr Konto an – Ihre Daten bleiben dabei auf diesem Gerät. Den Team-Abgleich für mehrere Geräte und Mitarbeiter können Sie danach einschalten.</p>
     <div class="row-actions"><button class="btn primary" data-act="cloud-create">${icon('plus')} Konto anlegen</button><button class="btn" data-act="cloud-switch">Mit bestehendem Konto anmelden …</button></div></section>`;
   return html`<section class="card"><div class="card-head"><h2>${icon('users')} Konto & Team</h2><span class="badge ok">${roleName(cloud)}</span></div>${licLine()}
-    <div class="kv"><span>Betrieb</span><strong>${cloud.cname}</strong></div><div class="kv"><span>Konto</span><strong>${cloud.email}</strong></div>
+    <div class="kv"><span>Betrieb</span><strong>${cloud.cname}</strong></div><div class="kv"><span>Konto</span><strong>${cloud.email}</strong></div><div class="kv"><span>Ihr Name im Team</span><strong>${cloud.name || '–'} <button class="btn small ghost" data-act="member-name" data-id="${cloud.uid}">${icon('edit')} ändern</button></strong></div>
     <div id="cloud-status">${cloudStatusTpl()}</div>
     ${syncTpl()}
     <div class="row-actions">${syncOn() ? html`<button class="btn" data-act="cloud-sync">Jetzt abgleichen</button>` : ''}${isChef() ? html`<button class="btn primary" data-act="invite-new">${icon('plus')} Person einladen</button>` : ''}<button class="btn ghost" data-act="cloud-logout">Abmelden …</button></div>
-    ${isOffice() && syncOn() ? html`<h3 class="mt">Team</h3><div id="team-box"><p class="muted small">Wird geladen …</p></div>` : ''}
+    ${isOffice() && syncOn() ? html`<p class="hint mt">Team, Einladungen und Rechte verwalten Sie unter <a href="#/team">Personal</a>.</p>` : ''}
     ${deleteZoneTpl()}
     ${isChef() ? html`<details class="adv mt"><summary>Wiederherstellungsschlüssel</summary><p class="hint">Falls der bisherige Schlüssel verloren ging, können Sie einen neuen erzeugen. Der alte wird damit ungültig.</p><button class="btn small" data-act="recovery-new">Neuen Schlüssel erzeugen …</button></details>` : ''}</section>`;
 }
@@ -4334,7 +4401,7 @@ async function renderTeamBox() {
     const ROLE_OPTS = m => html`<label class="sr-only" for="mr-${m.id}">Rolle von ${m.name}</label><select id="mr-${m.id}" data-change="member-role" data-id="${m.id}">${Object.entries(ROLES).map(([k, l]) => html`<option value="${k}" ${k === m.role ? 'selected' : ''}>${l}${k === 'chef' && m.title === 'buero' ? ' (angezeigt als Büro)' : ''}</option>`)}</select>`;
     const rh = await recoveryHint();
     render(host, html`${rh}<div class="list">${cloud.members.map(m => html`<div class="item"><div class="item-main"><strong>${m.name}${m.id === cloud.uid ? ' (Sie)' : ''}</strong><span class="small muted">${roleName(m)} · ${ROLE_INFO[m.role]}${permLine(m)}${m.active ? '' : ' · pausiert'}</span></div>
-      <div class="item-meta">${isChef() && m.id !== cloud.uid ? html`${ROLE_OPTS(m)}${m.role === 'mitarbeiter' ? html`<button class="btn small ghost" data-act="member-perms" data-id="${m.id}" title="Was darf ${m.name} sehen und ändern?">${icon('lock')} Rechte</button>` : ''}<button class="btn small ghost" data-act="member-reset" data-id="${m.id}" title="Link zum Zurücksetzen des Passworts erzeugen">Passwort zurücksetzen</button><button class="btn small ghost" data-act="member-active" data-id="${m.id}">${m.active ? 'Pausieren' : 'Aktivieren'}</button><button class="icon-btn" data-act="member-del" data-id="${m.id}" aria-label="${m.name} entfernen" title="Aus dem Betrieb entfernen">${icon('trash')}</button>` : html`<span class="badge">${roleName(m)}</span>`}</div></div>`)}</div>
+      <div class="item-meta"><button class="btn small ghost" data-act="member-name" data-id="${m.id}" title="Namen von ${m.name} ändern">${icon('edit')} Name</button>${isChef() && m.id !== cloud.uid ? html`${ROLE_OPTS(m)}${m.role === 'mitarbeiter' ? html`<button class="btn small ghost" data-act="member-perms" data-id="${m.id}" title="Was darf ${m.name} sehen und ändern?">${icon('lock')} Rechte</button>` : ''}<button class="btn small ghost" data-act="member-reset" data-id="${m.id}" title="Link zum Zurücksetzen des Passworts erzeugen">Passwort zurücksetzen</button><button class="btn small ghost" data-act="member-active" data-id="${m.id}">${m.active ? 'Pausieren' : 'Aktivieren'}</button><button class="icon-btn" data-act="member-del" data-id="${m.id}" aria-label="${m.name} entfernen" title="Aus dem Betrieb entfernen">${icon('trash')}</button>` : html`<span class="badge">${roleName(m)}</span>`}</div></div>`)}</div>
       ${invites.length ? html`<h3 class="mt">Offene Einladungen</h3><p class="small muted">Noch nicht angenommen. Den Link sieht man hier aus Sicherheitsgründen nicht mehr – mit „Neuer Link“ bekommen Sie einen frischen (der alte wird ungültig).</p><div class="list">${invites.map(i => { const exp = new Date(i.expires_at) <= new Date();
         return html`<div class="item inv-item"><div class="item-main"><strong>${i.name || 'Einladung'}</strong> ${exp ? html`<span class="badge danger">abgelaufen</span>` : html`<span class="badge warn">wartet auf Annahme</span>`}<span class="small muted">${i.email || 'keine E-Mail-Adresse hinterlegt'} · ${ROLES[i.role] || i.role}${permLine(i)}</span><span class="small muted">eingeladen am ${fmtDT(i.created_at)} · ${exp ? 'abgelaufen am' : 'gültig bis'} ${fmtDT(i.expires_at)}</span></div>
         <div class="item-meta"><button class="btn small ghost" data-act="invite-edit" data-id="${i.id}">${icon('edit')} Bearbeiten</button><button class="btn small ghost" data-act="invite-renew" data-id="${i.id}" title="Neuen Link erzeugen und erneut senden">${icon('mail')} Neuer Link</button><button class="btn small ghost danger-text" data-act="invite-del" data-id="${i.id}">${icon('trash')} Zurückziehen</button></div></div>`; })}</div>` : ''}`);
@@ -5458,7 +5525,7 @@ function invCard(o, inv) {
     <div><label for="iv-di-${inv.id}">Nachlass %</label><input id="iv-di-${inv.id}" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="${inv.discount || ''}" data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="discount"></div>
     <div><label for="iv-v-${inv.id}">Umsatzsteuer</label><select id="iv-v-${inv.id}" data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="vatRate" ${inv.small || inv.reverse ? raw('disabled') : ''}>${[19, 7, 0].map(v => html`<option value="${v}" ${v === inv.vatRate ? 'selected' : ''}>${v} %</option>`)}</select></div>
     <div><label for="iv-r-${inv.id}">Ihre Referenz / Leitweg-ID</label><input id="iv-r-${inv.id}" maxlength="100" value="${inv.buyerRef}" placeholder="optional" data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="buyerRef"></div></div>
-    <div class="row-actions"><label class="check plain"><input type="checkbox" ${inv.small ? 'checked' : ''} data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="small"><span>Kleinunternehmer (§ 19 UStG)</span></label><label class="check plain"><input type="checkbox" ${inv.reverse ? 'checked' : ''} data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="reverse"><span>Bauleistung an Bauunternehmer (§ 13b UStG)</span></label></div>
+    <div class="row-actions"><label class="check plain"><input type="checkbox" ${inv.small ? 'checked' : ''} data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="small"><span>Kleinunternehmer (§ 19 UStG)</span></label><label class="check plain"><input type="checkbox" ${inv.reverse ? 'checked' : ''} data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="reverse"><span>Kunde schuldet die Umsatzsteuer (§ 13b UStG, z. B. Firma im EU-Ausland)</span></label></div>
     ${invItemsEditor(o, inv)}${invSumBox(inv)}
     <details class="adv"><summary>Texte der Rechnung</summary><div class="fields"><div class="full"><label for="iv-in-${inv.id}">Einleitung</label><textarea id="iv-in-${inv.id}" maxlength="2000" data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="intro">${inv.intro}</textarea></div><div class="full"><label for="iv-out-${inv.id}">Schlusstext</label><textarea id="iv-out-${inv.id}" maxlength="2000" data-change="inv-field" data-order="${o.id}" data-id="${inv.id}" data-f="outro">${inv.outro}</textarea></div></div></details>
     ${p.length ? html`<div class="alert warn"><p><strong>Vor dem Stellen noch ergänzen:</strong></p><ul class="small">${p.map(x => html`<li>${x}</li>`)}</ul></div>` : ''}
@@ -6004,8 +6071,8 @@ function featuresCard() {
 // Gestellte Rechnungen als DATEV-Buchungsstapel (EXTF, Format 700/21) für den Steuerberater.
 // Erlöse auf Automatikkonten (USt rechnet DATEV selbst heraus), Gegenkonto: Sammeldebitor.
 const DATEV_ACCOUNTS = {
-  '03': { 19: '8400', 7: '8300', 0: '8200', small: '8195', reverse: '8337', label: 'SKR 03' },
-  '04': { 19: '4400', 7: '4300', 0: '4200', small: '4185', reverse: '4337', label: 'SKR 04' }
+  '03': { 19: '8400', 7: '8300', 0: '8200', small: '8195', reverse: '8336', label: 'SKR 03' },
+  '04': { 19: '4400', 7: '4300', 0: '4200', small: '4185', reverse: '4336', label: 'SKR 04' }
 };
 function sanDatev(v) {
   const d = v && typeof v === 'object' ? v : {}, dig = (x, n) => String(x ?? '').replace(/\D/g, '').slice(0, n);
@@ -10280,6 +10347,86 @@ function timesBig() {
       ${emps.map(e => { const l = all.filter(t => t.employeeId === e); return html`<tr><td><strong>${empName(e)}</strong></td>${kws.map(k => { const h = ofKw(l, k); return html`<td class="num">${h ? fmtN(h) : '–'}</td>`; })}<td class="num">${new Set(l.map(t => t.date)).size}</td><td class="num"><strong>${fmtN(tvSum(l))}</strong></td></tr>`; })}
       ${emps.length > 1 ? html`<tr class="sum"><td><strong>Alle</strong></td>${kws.map(k => html`<td class="num"><strong>${ofKw(all, k) ? fmtN(ofKw(all, k)) : '–'}</strong></td>`)}<td class="num"></td><td class="num"><strong>${fmtN(tvSum(all))}</strong></td></tr>` : ''}</tbody></table></div>` : empty('Keine Zeiten in diesem Monat')}</section>`;
 }
+
+// ---- 44_navcfg.js ----
+// ===================== Menü: Reihenfolge, Gruppen, Ausblenden · Seite „Personal“ =====================
+// Gleiche Datei in beiden Apps. Die Menü-Einstellung gilt je Gerät (state.settings.navCfg, nicht im Team abgeglichen).
+// Einträge: Menüpunkt = Routenname, Gruppe = '|' + Name (leerer Name = nur Trennlinie).
+
+// ---------- Seite „Personal“: Team (Konten, Einladungen, Rechte) und Mitarbeiter an einem Ort ----------
+NAV.splice(NAV.findIndex(n => n && n[0] === 'times'), 0, ['team', 'Personal', 'users']);
+TITLES.team = 'Personal';
+const empListTpl = () => html`<section class="card"><div class="card-head"><h2>Mitarbeiter</h2>${isWorker() ? '' : html`<button class="btn primary" data-act="emp-new">${icon('plus')} Mitarbeiter</button>`}</div>
+  ${state.employees.length ? html`<div class="list">${state.employees.map(e => html`<div class="item"><div class="item-main"><strong>${e.name}</strong><span class="small muted">${e.active ? 'aktiv' : 'inaktiv'} · ${fmtH(state.time.filter(t => t.employeeId === e.id).reduce((a, t) => a + t.hours, 0))} erfasst</span></div>${isWorker() ? '' : html`<div class="item-meta"><button class="icon-btn" data-act="emp-edit" data-id="${e.id}" aria-label="Mitarbeiter bearbeiten">${icon('edit')}</button><button class="icon-btn" data-act="emp-del" data-id="${e.id}" aria-label="Mitarbeiter löschen">${icon('trash')}</button></div>`}</div>`)}</div>`
+  : html`<p class="muted">Noch keine Mitarbeiter. Ohne Eintrag wird bei der Zeiterfassung „Ich“ verwendet.</p>`}
+  <p class="hint">Mitarbeiter ohne App (z. B. Aushilfen) legen Sie hier an. Wer die App nutzt, kommt über „Person einladen“ dazu und erscheint automatisch.</p></section>`;
+ROUTES.team = () => html`${pageHead('Personal', 'Team mit App-Zugang, Einladungen und Rechte sowie Mitarbeiter ohne App.', html`${cloudOn() && isChef() ? html`<button class="btn primary" data-act="invite-new">${icon('plus')} Person einladen</button>` : ''}<a class="btn" href="#/times">${icon('clock')} Zeiterfassung</a>`)}
+  ${cloudOn() && isOffice() && syncOn() ? html`<section class="card"><h2>${icon('users')} Team mit App-Zugang</h2><div id="team-box"><p class="muted small">Wird geladen …</p></div></section>`
+    : cloudOn() ? '' : html`<section class="card"><h2>${icon('users')} Team mit App-Zugang</h2><p class="muted">Damit Kollegen die App mit denselben Daten nutzen, legen Sie unter <a href="#/settings">Einstellungen</a> ein Konto an und schalten den Team-Abgleich ein. Danach laden Sie hier Personen ein.</p></section>`}
+  ${empListTpl()}`;
+
+// ---------- Menü ----------
+ICONS['chevron-down'] = 'M6 9l6 6 6-6'; ICONS['chevron-right'] = 'M9 6l6 6-6 6';
+function navCfgSan(c) {
+  if (!c || typeof c !== 'object' || !Array.isArray(c.items)) return undefined;
+  const str = (a, n) => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string').slice(0, n).map(x => x.slice(0, 41));
+  return { items: str(c.items, 80).filter(x => /^(\|[^|]*|[a-z]{2,20})$/.test(x)), hidden: str(c.hidden, 60).filter(x => /^[a-z]{2,20}$/.test(x)), closed: str(c.closed, 40) };
+}
+const NAV_DEFAULT = ['dashboard', 'sites', 'plan', 'customers', 'orders', 'offers', 'invoices', 'books', 'gear', 'tasks', '|',
+  'team', 'asks', 'times', 'payroll', '|', 'bands', 'checklists', 'photos', '|', 'catalog', 'settings', 'exports', 'backup', 'info'];
+const navCfg = () => { const c = state.settings.navCfg; return c && typeof c === 'object' && Array.isArray(c.items) ? c : null; };
+const navLabel = k => { const n = NAV.find(x => x && x[0] === k); return n ? n[1] : k; };
+// Vollständige Reihenfolge: gespeicherte Einstellung (oder Standard), neue Menüpunkte (z. B. nach einem Update) kommen in die erste Gruppe
+function navOrder() {
+  const known = new Set(NAV.filter(Boolean).map(n => n[0])), c = navCfg(), out = [], seen = new Set();
+  for (const e of (c ? c.items : NAV_DEFAULT)) { if (typeof e !== 'string') continue; if (e[0] === '|') out.push(e.slice(0, 41)); else if (known.has(e) && !seen.has(e)) { out.push(e); seen.add(e); } }
+  const miss = [...known].filter(k => !seen.has(k)); if (miss.length) { const i = out.indexOf(out.find(x => x[0] === '|')); out.splice(i < 0 ? out.length : i, 0, ...miss); }
+  return out;
+}
+// Für das Menü: erlaubte, nicht ausgeblendete Punkte; Gruppen ohne Inhalt fallen weg
+function navEntries(active) {
+  const ok = new Set(navItems().filter(Boolean).map(n => n[0])), c = navCfg(), hid = new Set(c && Array.isArray(c.hidden) ? c.hidden : []), closed = new Set(c && Array.isArray(c.closed) ? c.closed : []);
+  const out = []; let grp = null, cur = null;
+  for (const e of navOrder()) {
+    if (e[0] === '|') { grp = { g: e.slice(1), closed: !!e.slice(1) && closed.has(e.slice(1)), items: [] }; out.push(grp); continue; }
+    if (!ok.has(e) || (hid.has(e) && e !== active)) continue;
+    if (!grp) { grp = { g: null, items: [] }; out.push(grp); }
+    grp.items.push(NAV.find(n => n && n[0] === e));
+    cur = grp;
+  }
+  return out.filter(g => g.items.length);
+}
+// Menü-HTML (ersetzt die Liste in renderNav)
+function navHtml(active, badge) {
+  return navEntries(active).map((g, i) => {
+    const open = !g.closed || g.items.some(n => n[0] === active), head = g.g === null ? '' : g.g ? html`<button type="button" class="nav-group" data-act="nav-fold" data-g="${g.g}" aria-expanded="${open ? 'true' : 'false'}"><span>${g.g}</span>${icon(open ? 'chevron-down' : 'chevron-right')}</button>` : i ? raw('<div class="nav-sep" role="separator"></div>') : '';
+    return html`${head}${(open ? g.items : g.items.filter(n => n[0] === active)).map(n => html`<a href="#/${n[0]}" data-nav="${n[0]}" class="${n[0] === active ? 'active' : ''}" ${n[0] === active ? raw('aria-current="page"') : ''}>${icon(n[2])}<span>${n[1]}</span>${badge(n[0])}</a>`)}`;
+  });
+}
+const navSave = c => { state.settings.navCfg = c; persist(); renderNav(({ order: 'orders', customer: 'customers' })[parseHash().name] ?? parseHash().name); };
+const navCfgEdit = () => { const c = navCfg(); return { items: navOrder(), hidden: c && Array.isArray(c.hidden) ? [...c.hidden] : [], closed: c && Array.isArray(c.closed) ? [...c.closed] : [] }; };
+ACTIONS['nav-fold'] = d => { const c = navCfgEdit(), s = new Set(c.closed); if (s.has(d.g)) s.delete(d.g); else s.add(d.g); c.closed = [...s]; navSave(c); };
+
+// ---------- Einstellungen: Menü anpassen ----------
+function navCfgCard() {
+  const c = navCfgEdit(), hid = new Set(c.hidden), items = c.items, ok = new Set(navItems().filter(Boolean).map(n => n[0]));
+  const row = (e, i) => e[0] === '|'
+    ? html`<div class="navcfg-row grp"><input type="text" value="${e.slice(1)}" maxlength="40" placeholder="Trennlinie (ohne Namen)" aria-label="Name der Gruppe" data-change="navcfg-name" data-i="${i}">
+        <span class="navcfg-btns"><button type="button" class="icon-btn" data-act="navcfg-move" data-i="${i}" data-v="-1" aria-label="Nach oben" ${i ? '' : raw('disabled')}>↑</button><button type="button" class="icon-btn" data-act="navcfg-move" data-i="${i}" data-v="1" aria-label="Nach unten" ${i < items.length - 1 ? '' : raw('disabled')}>↓</button><button type="button" class="icon-btn" data-act="navcfg-del" data-i="${i}" aria-label="Gruppe entfernen">${icon('trash')}</button></span></div>`
+    : html`<div class="navcfg-row ${hid.has(e) ? 'off' : ''} ${ok.has(e) ? '' : 'na'}"><label class="check plain"><input type="checkbox" ${hid.has(e) ? '' : 'checked'} data-change="navcfg-show" data-k="${e}"><span>${navLabel(e)}</span></label>${ok.has(e) ? '' : html`<span class="small muted">(ausgeschaltet)</span>`}
+        <span class="navcfg-btns"><button type="button" class="icon-btn" data-act="navcfg-move" data-i="${i}" data-v="-1" aria-label="${navLabel(e)} nach oben" ${i ? '' : raw('disabled')}>↑</button><button type="button" class="icon-btn" data-act="navcfg-move" data-i="${i}" data-v="1" aria-label="${navLabel(e)} nach unten" ${i < items.length - 1 ? '' : raw('disabled')}>↓</button></span></div>`;
+  return html`<section class="card" id="navcfg"><div class="card-head"><h2>${icon('menu')} Menü anpassen</h2><div class="actions"><button class="btn small" data-act="navcfg-add">${icon('plus')} Gruppe / Trennlinie</button>${navCfg() ? html`<button class="btn small ghost" data-act="navcfg-reset">Standard</button>` : ''}</div></div>
+    <p class="hint">Reihenfolge mit ↑ ↓ ändern, Haken entfernen zum Ausblenden. Gruppen mit Namen lassen sich im Menü auf- und zuklappen, ohne Namen sind sie eine Trennlinie. Gilt nur für dieses Gerät.</p>
+    <div class="navcfg">${items.map(row)}</div></section>`;
+}
+const _settingsRoute = ROUTES.settings;
+ROUTES.settings = a => html`${_settingsRoute(a)}${navCfgCard()}`;
+ACTIONS['navcfg-move'] = d => { const c = navCfgEdit(), i = +d.i, j = i + (+d.v); if (j < 0 || j >= c.items.length) return; [c.items[i], c.items[j]] = [c.items[j], c.items[i]]; navSave(c); rerender(); };
+ACTIONS['navcfg-add'] = () => { const c = navCfgEdit(); c.items.push('|Neue Gruppe'); navSave(c); rerender(); const ins = document.querySelectorAll('#navcfg [data-change=navcfg-name]'); if (ins.length) { ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } };
+ACTIONS['navcfg-del'] = d => { const c = navCfgEdit(); if (c.items[+d.i] && c.items[+d.i][0] === '|') c.items.splice(+d.i, 1); navSave(c); rerender(); };
+ACTIONS['navcfg-reset'] = async () => { if (!await confirmDlg({ title: 'Menü zurücksetzen?', message: 'Reihenfolge, Gruppen und ausgeblendete Punkte werden auf den Standard zurückgesetzt.', confirm: 'Zurücksetzen', danger: false })) return; delete state.settings.navCfg; persist(); renderNav(parseHash().name); rerender(); };
+CHANGES['navcfg-show'] = el => { const c = navCfgEdit(), s = new Set(c.hidden); if (el.checked) s.delete(el.dataset.k); else s.add(el.dataset.k); c.hidden = [...s]; navSave(c); rerender(); };
+CHANGES['navcfg-name'] = el => { const c = navCfgEdit(), i = +el.dataset.i; if (!c.items[i] || c.items[i][0] !== '|') return; const old = c.items[i].slice(1), nm = S(el.value, 40).trim().replace(/\|/g, ''); c.items[i] = '|' + nm; c.closed = c.closed.filter(x => x !== old); navSave(c); rerender(); };
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
