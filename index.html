@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-2+DJJ0iJQiDFATLilqhV3zCDbqZNNjQMIUPNaxWXYy8='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-DCyWbEbu+rnN9qvykYvJeBSLVNXJR2uYteLZEsVB+js='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -987,7 +987,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.61', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.62', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -996,7 +996,7 @@ const VENDOR = Object.freeze({
   web: 'https://stebe242.github.io/stagepilot-app/',
   supportUntil: '31.12.2031'
 });
-const LIMITS = Object.freeze({ photoIn: 40 * 1024 * 1024, edge: 1600, quality: 0.8, restore: 700 * 1024 * 1024, audit: 300, short: 200, long: 5000, minPw: 8 });
+const LIMITS = Object.freeze({ photoIn: 40 * 1024 * 1024, edge: 1600, quality: 0.8, restore: 700 * 1024 * 1024, audit: 2000, short: 200, long: 5000, minPw: 8 });
 const KDF_ITER = 600000;
 const DB_NAME = 'stagepilot';
 const LEGACY_KEY = 'stagepilot_v11_local';
@@ -1134,7 +1134,8 @@ const custName = o => (state.customers.find(c => c.id === o.customerId) || {}).n
 const custAddr = c => [c.street, [c.zip, c.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 const isOverdue = t => !t.done && t.due && t.due < todayISO();
 function audit(action, detail = '') {
-  state.audit.push({ ts: nowISO(), action, detail: String(detail).slice(0, 200) });
+  actFlush(); // vorher gemachte Änderungen zuerst protokollieren
+  state.audit.push({ ts: nowISO(), action, detail: String(detail).slice(0, 200), by: actName() });
   if (state.audit.length > LIMITS.audit) state.audit.splice(0, state.audit.length - LIMITS.audit);
 }
 const newCustomer = d => ({ id: uid(), name: '', contact: '', phone: '', email: '', street: '', zip: '', city: '', business: false, vatId: '', buyerRef: '', notes: '', createdAt: nowISO(), updatedAt: nowISO(), ...d });
@@ -1184,7 +1185,7 @@ function sanitizeState(o) {
   st.tasks = arr(o.tasks).filter(t => t && typeof t === 'object').slice(0, 50000).map(t => ({ id: uniq(t.id), text: S(t.text).trim(), done: t.done === true, priority: E(t.priority, PRIO, 'Normal'), due: D(t.due), orderId: oids.has(t.orderId) ? t.orderId : '', createdAt: TS(t.createdAt) })).filter(t => t.text);
   st.photos = arr(o.photos).filter(p => p && typeof p === 'object' && (oids.has(p.orderId) || (!p.orderId && ID(p.bandId)))).map(p => ({ id: uniq(p.id), orderId: p.orderId || '', category: E(catFix(p.category), CATS, 'Während'), note: S(p.note, 300), name: S(p.name, 120), date: TS(p.date), size: N(p.size), ...(ID(p.actId) ? { actId: p.actId } : {}), ...(!p.orderId && ID(p.bandId) ? { bandId: p.bandId } : {}) }));
   sanTopExtras(o, st);
-  st.audit = arr(o.audit).filter(a => a && typeof a === 'object').slice(-LIMITS.audit).map(a => ({ ts: TS(a.ts), action: S(a.action, 80), detail: S(a.detail, 200) }));
+  st.audit = arr(o.audit).filter(a => a && typeof a === 'object').slice(-LIMITS.audit).map(a => ({ ts: TS(a.ts), action: S(a.action, 80), detail: S(a.detail, 200), by: S(a.by, 80), t: a.t === 'c' ? 'c' : '', k: S(a.k, 80), h: /^#\/[a-z]+(\/[\w-]*)?$/.test(a.h || '') ? a.h : '' }));
   return st;
 }
 
@@ -1252,6 +1253,7 @@ function setSaveStatus(s) {
 // Schreibt den Zustand in eine Warteschlange; liefert true/false (nie eine Ausnahme).
 function persist() {
   if (blockSaves || !state) return Promise.resolve(false);
+  actTick();
   setSaveStatus('saving');
   const snapshot = JSON.stringify(state);
   saveChain = saveChain.then(async () => {
@@ -1451,6 +1453,7 @@ function keepTabInView(prevX) {
   if (l < bar.scrollLeft + pad || r > bar.scrollLeft + bar.clientWidth - pad) bar.scrollLeft = Math.max(0, l - (bar.clientWidth - a.offsetWidth) / 2);
 }
 function renderView() {
+  actEnsure();
   if (!state || blockSaves) return;
   let { name, arg } = parseHash();
   if (!routeAllowed(name)) name = 'dashboard';
@@ -1995,8 +1998,7 @@ ROUTES.settings = () => {
   <section class="card"><h2>Speicher</h2><div id="storage-info"><p class="muted">Wird ermittelt …</p></div><p class="hint">Der Browser kann Daten bei Speichermangel löschen, solange kein „dauerhafter Speicher“ gewährt wurde. Backups bleiben trotzdem unverzichtbar.</p></section>
   <section class="card"><h2>Daten</h2><p class="muted">Beispieldaten helfen beim Ausprobieren. „Alle Daten löschen“ entfernt sämtliche Kunden, Aufträge, Fotos, Einstellungen und den Passwortschutz endgültig von diesem Gerät.</p>
     <div class="row-actions">${cloudOn() ? '' : html`<button class="btn" data-act="demo-load">Beispieldaten hinzufügen</button>`}${hasDemo() && (!cloudOn() || isOffice()) ? html`<button class="btn" data-act="demo-remove">Beispieldaten entfernen</button>` : ''}<button class="btn danger" data-act="reset-all">${icon('trash')} Alle Daten löschen</button></div></section></div>
-  <section class="card"><div class="card-head"><h2>Aktivitätsprotokoll</h2><button class="btn small" data-act="audit-export">${icon('download')} Exportieren</button></div><p class="muted small">Sicherheitsrelevante Vorgänge (Backups, Wiederherstellungen, Löschungen, Passwortänderungen). Gespeichert ${meta && meta.encrypted ? 'verschlüsselt ' : ''}auf diesem Gerät, maximal ${LIMITS.audit} Einträge.</p>
-  ${state.audit.length ? html`<div class="table-wrap"><table><thead><tr><th>Zeitpunkt</th><th>Vorgang</th><th>Details</th></tr></thead><tbody>${[...state.audit].reverse().slice(0, 25).map(a => html`<tr><td class="nowrap">${fmtDT(a.ts)}</td><td>${a.action}</td><td class="muted">${a.detail}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Noch keine Einträge.</p>`}</section>`;
+  ${auditCard(meta)}`;
 };
 
 // ===================== Info & Sicherheit =====================
@@ -2351,7 +2353,7 @@ ACTIONS['ics'] = () => {
   download(`StagePilot_Termine_${fileDate()}.ics`, L.join('\r\n'), 'text/calendar;charset=utf-8'); audit('Export', `Kalender (${n} Termine)`); persist();
 };
 ACTIONS['audit-export'] = () => {
-  download(`StagePilot_Aktivitaetsprotokoll_${fileDate()}.txt`, ['AKTIVITÄTSPROTOKOLL ' + APP.name + ' ' + APP.version, '', ...state.audit.map(a => `${fmtDT(a.ts)}\t${a.action}\t${a.detail}`)].join('\r\n'), 'text/plain;charset=utf-8');
+  download(`StagePilot_Aktivitaetsprotokoll_${fileDate()}.txt`, ['AKTIVITÄTSPROTOKOLL ' + APP.name + ' ' + APP.version, '', 'Zeitpunkt\tWer\tVorgang\tDetails', ...state.audit.map(a => `${fmtDT(a.ts)}\t${a.by || ''}\t${a.action}\t${a.detail}`)].join('\r\n'), 'text/plain;charset=utf-8');
 };
 
 // ===================== Druck =====================
@@ -4026,7 +4028,7 @@ async function refreshMembers() {
 async function decRow(row) { return JSON.parse(dec.decode(await openC(cdkKey, row.data, recAad(row.kind, row.id)))); }
 const tsOf = s => Date.parse(String(s).replace(/(\.\d{3})\d+/, '$1'));
 async function pull(full) {
-  const sel = 'id,kind,order_id,owner_id,data,deleted,updated_at';
+  const sel = 'id,kind,order_id,owner_id,data,deleted,updated_at,updated_by';
   let rows = [], gone = [];
   if (full) {
     const ids = await pageAll(`records?company_id=eq.${cloud.cid}&select=id,updated_at&order=id`);
@@ -4042,10 +4044,13 @@ async function pull(full) {
   const dec2 = [];
   for (const r of rows) { if (!(r.kind in KORD)) continue; try { dec2.push({ ...r, plain: await decRow(r) }); } catch (e) { console.warn('Datensatz nicht lesbar', r.id, e); } }
   dec2.sort((a, b) => KORD[a.kind] - KORD[b.kind]);
-  await baseLoad(); const loc = await extract(); let changed = false, conflicts = 0; const replaced = [];
+  await baseLoad(); actFlush(); actHold = Date.now(); const loc = await extract(); let changed = false, conflicts = 0; const replaced = [];
+  // Aktivitätsprotokoll: wer hat die eingehenden Änderungen gemacht
+  const byId = new Map(), whoOf = u => u ? (u === cloud.uid ? cloud.name : (cloud.members.find(m => m.id === u) || {}).name) || 'Teammitglied' : '';
   for (const row of dec2) {
     const rec = cloud.recs[row.id], L = loc.get(row.id), D = row.plain, dh = hashOf(D);
     const lid = row.kind === 'office' ? D.orderId : D.id;
+    if (row.updated_by) { if (lid) byId.set(lid, whoOf(row.updated_by)); if (row.kind === 'catalog') byId.set('*catalog', whoOf(row.updated_by)); }
     if (row.deleted) { if (L) { applyDel(row.kind, lid); changed = true; } cloud.recs[row.id] = { h: '', u: row.updated_at, k: row.kind, i: lid, d: 1 }; baseSet(row.id); continue; }
     if (roKind(row.kind)) { if (applyPut(row.kind, D)) changed = true; cloud.recs[row.id] = { h: dh, u: row.updated_at, k: row.kind, i: lid }; continue; }
     const lh = L ? hashOf(L.data) : null;
@@ -4062,6 +4067,8 @@ async function pull(full) {
   for (const id of gone) { const rec = cloud.recs[id]; delete cloud.recs[id]; baseSet(id); if (rec && !rec.d && rec.i) { applyDel(rec.k, rec.i); changed = true; } }
   if (changed) syncEmployees();
   if (replaced.length) { const after = await extract(); for (const id of replaced) { const x = after.get(id); if (x && cloud.recs[id]) { cloud.recs[id].h = hashOf(x.data); baseSet(id, x.data); } } }
+  if (changed) actFlush(byId);
+  actHold = 0;
   return { changed, conflicts };
 }
 // Abgleich-Version: Der Server nimmt nur Änderungen von Apps an, die vor dem Überschreiben prüfen (siehe patchOne).
@@ -10698,6 +10705,97 @@ document.addEventListener('auxclick', e => {
 });
 // Mittelklick soll nicht das Scroll-Symbol des Browsers zeigen
 document.addEventListener('mousedown', e => { if (e.button === 1 && dtDesktop() && e.target.closest && (e.target.closest('.doc-tab') || dtLinkOf(e))) e.preventDefault(); });
+
+// ---- 46_activity.js ----
+// ===================== Aktivitätsprotokoll: wer hat was angelegt, geändert, gelöscht =====================
+// Gleiche Datei in beiden Apps.
+// Nach jedem Speichern (verzögert) wird der Datenstand mit dem letzten verglichen. Eigene Änderungen werden mit dem eigenen Namen,
+// beim Abgleich eingehende Änderungen mit dem Namen des Kollegen protokolliert. Viele Änderungen kurz hintereinander am selben
+// Eintrag werden zu einem Eintrag zusammengefasst (15 Minuten), sehr viele auf einmal (z. B. Beispieldaten) zu einer Zeile.
+const actName = () => (typeof cloud !== 'undefined' && cloud && cloud.name) || (state && state.settings && state.settings.owner) || '';
+const actRoute = h => { const m = /^#\/([a-z]+)/.exec(h || ''); return m && ROUTES[m[1]] ? h : ''; };
+const actEmp = id => ((state.employees || []).find(e => e.id === id) || {}).name || '';
+const ACT_ENT = [
+  ['customers', 'Kunde', 'Kunden', x => x.name, x => '#/customer/' + x.id],
+  ['orders', 'Auftrag', 'Aufträge', x => [x.number, x.title].filter(Boolean).join(' · '), x => '#/order/' + x.id],
+  ['tasks', 'Aufgabe', 'Aufgaben', x => x.text, x => x.orderId ? '#/order/' + x.orderId : '#/tasks'],
+  ['time', 'Zeiteintrag', 'Zeiteinträge', x => [x.date ? fmtD(x.date) : '', actEmp(x.employeeId), x.hours ? fmtH(x.hours) : ''].filter(Boolean).join(' · '), () => '#/times'],
+  ['employees', 'Mitarbeiter', 'Mitarbeiter', x => x.name, () => '#/team'],
+  ['photos', 'Foto', 'Fotos', x => x.note || x.category || '', x => x.orderId ? '#/order/' + x.orderId : x.bandId ? '#/bands/' + x.bandId : ''],
+  ['bands', 'Act', 'Acts', x => x.name, x => '#/bands/' + x.id],
+  ['catalog.services', 'Leistung', 'Leistungen', x => x.title, () => '#/catalog'],
+  ['catalog.gear', 'Mietpark-Artikel', 'Mietpark-Artikel', x => x.name || x.title, () => '#/gear'],
+];
+// Bekannte Felder → lesbarer Name für „was wurde geändert“
+const ACT_FIELDS = { name: 'Name', title: 'Titel', text: 'Text', status: 'Status', number: 'Nummer', customerId: 'Kunde', start: 'Termin', end: 'Termin', date: 'Datum', due: 'Fälligkeit',
+  address: 'Ort', street: 'Anschrift', zip: 'Anschrift', city: 'Anschrift', phone: 'Telefon', email: 'E-Mail', contact: 'Ansprechpartner', notes: 'Notizen', note: 'Notiz',
+  offer: 'Angebot', invoices: 'Rechnungen', materials: 'Material', rooms: 'Aufmaß', diary: 'Tagebuch', crew: 'Personal', pack: 'Packliste', gear: 'Mietpark', items: 'Positionen',
+  done: 'Erledigt', assignees: 'Zuständig', assigned: 'Zuständig', price: 'Preis', unit: 'Einheit', hours: 'Stunden', from: 'Zeit', to: 'Zeit', employeeId: 'Mitarbeiter',
+  orderId: 'Auftrag', category: 'Kategorie', active: 'Aktiv', rate: 'Satz', qty: 'Menge', stock: 'Bestand', rider: 'Rider', setlist: 'Ablauf', schedule: 'Ablauf', checklists: 'Checklisten' };
+const ACT_SKIP = new Set(['updatedAt', 'createdAt', 'seq']);
+const actHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const actList = path => { let v = state; for (const k of path.split('.')) v = v && v[k]; return Array.isArray(v) ? v : []; };
+let actSnap = null, actFor = null, actTimer = 0;
+function actTake() {
+  const snap = {};
+  for (const [path, , , label, link] of ACT_ENT) { const m = new Map(); for (const x of actList(path)) if (x && x.id) { const f = {}; for (const k of Object.keys(x)) if (!ACT_SKIP.has(k)) f[k] = actHash(JSON.stringify(x[k]) || ''); let nm = '', h = ''; try { nm = String(label(x) || ''); h = link(x); } catch {} m.set(x.id, { f, nm, h }); } snap[path] = m; }
+  return snap;
+}
+function actEnsure() { if (state && actFor !== state) { actFor = state; actSnap = actTake(); } }
+function actPush(e) {
+  const a = state.audit, last = a[a.length - 1];
+  if (last && last.t === 'c' && last.k && last.k === e.k && last.action === e.action && last.by === e.by && Date.parse(e.ts) - Date.parse(last.ts) < 15 * 60000) {
+    last.ts = e.ts; last.detail = e.detail; return;
+  }
+  a.push(e); if (a.length > LIMITS.audit) a.splice(0, a.length - LIMITS.audit);
+}
+// Vergleicht den aktuellen Stand mit dem letzten; byId: Map Datensatz-ID → Name (für Änderungen von Kollegen beim Abgleich)
+function actFlush(byId) {
+  if (!state) return false;
+  if (actFor !== state || !actSnap) { actEnsure(); return false; }
+  const now = actTake(), me = actName(), ts = nowISO(); let n = 0;
+  for (const [path, one, many] of ACT_ENT) {
+    const a = actSnap[path] || new Map(), b = now[path], ch = [];
+    for (const [id, { f }] of b) {
+      const o = a.get(id) && a.get(id).f; if (!o) { ch.push(['angelegt', id, '']); continue; }
+      const keys = [...new Set([...Object.keys(o), ...Object.keys(f)])].filter(k => o[k] !== f[k]); if (!keys.length) continue;
+      ch.push(['geändert', id, [...new Set(keys.map(k => ACT_FIELDS[k]).filter(Boolean))].join(', ')]);
+    }
+    for (const id of a.keys()) if (!b.has(id)) ch.push(['gelöscht', id, '']);
+    if (!ch.length) continue;
+    const who = id => (byId && (byId.get(id) || (path.startsWith('catalog.') && byId.get('*catalog')))) || me;
+    if (ch.length > 15) { // sehr viele auf einmal: eine Zeile je Person
+      const per = new Map(); for (const c of ch) { const w = who(c[1]); per.set(w, (per.get(w) || 0) + 1); }
+      for (const [w, cnt] of per) { actPush({ ts, t: 'c', by: S(w, 80), action: `${cnt} ${many} geändert`, detail: '', h: '', k: '' }); n++; }
+      continue;
+    }
+    for (const [what, id, fields] of ch) {
+      const e = (what === 'gelöscht' ? a : b).get(id) || {}, nm = S(e.nm || '', 120);
+      actPush({ ts, t: 'c', by: S(who(id), 80), action: `${one} ${what}`, detail: what === 'geändert' && fields ? `${nm}${nm ? ' – ' : ''}${fields}` : nm, h: what === 'gelöscht' ? '' : S(actRoute(e.h), 120), k: S(path + ':' + id, 80) }); n++;
+    }
+  }
+  actSnap = now; return n > 0;
+}
+// Nach dem Speichern: kurz warten (Tippen), dann vergleichen
+// Während eines Abgleichs warten, damit eingehende Änderungen dem richtigen Kollegen zugeordnet werden (höchstens 60 s)
+let actHold = 0;
+function actTick() { clearTimeout(actTimer); actTimer = setTimeout(() => { if (actHold && Date.now() - actHold < 60000) return actTick(); if (actFlush()) persist(); }, 1500); }
+
+// ---------- Anzeige (Einstellungen → Daten) ----------
+function auditCard(meta) {
+  const all = [...state.audit].reverse(), who = [...new Set(all.map(a => a.by).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
+  const f = ui.auditWho || '', kind = ui.auditKind || '', n = ui.auditN || 25;
+  const list = all.filter(a => (!f || a.by === f) && (!kind || (kind === 'c' ? a.t === 'c' : a.t !== 'c')));
+  const sel = (id, ch, val, opts, lab) => html`<label class="sr-only" for="${id}">${lab}</label><select id="${id}" class="small-select" data-change="${ch}">${opts.map(([v, l]) => html`<option value="${v}" ${v === val ? 'selected' : ''}>${l}</option>`)}</select>`;
+  return html`<section class="card" id="audit"><div class="card-head"><h2>Aktivitätsprotokoll</h2><div class="actions">${sel('au-k', 'audit-kind', kind, [['', 'Alles'], ['c', 'Änderungen an Daten'], ['s', 'Sicherheit & System']], 'Art')}${who.length > 1 ? sel('au-w', 'audit-who', f, [['', 'Alle Personen'], ...who.map(w => [w, w])], 'Person') : ''}<button class="btn small" data-act="audit-export">${icon('download')} Exportieren</button></div></div>
+  <p class="muted small">Wer hat wann was angelegt, geändert oder gelöscht – auch Änderungen von Kollegen, sobald sie auf dieses Gerät kommen – sowie sicherheitsrelevante Vorgänge (Backups, Wiederherstellungen, Passwortänderungen). Gespeichert ${meta && meta.encrypted ? 'verschlüsselt ' : ''}auf diesem Gerät, bis zu ${LIMITS.audit.toLocaleString('de-DE')} Einträge.</p>
+  ${list.length ? html`<div class="table-wrap"><table><thead><tr><th>Zeitpunkt</th><th>Wer</th><th>Vorgang</th><th>Details</th></tr></thead><tbody>${list.slice(0, n).map(a => html`<tr><td class="nowrap">${fmtDT(a.ts)}</td><td class="nowrap">${a.by || html`<span class="muted">–</span>`}</td><td>${a.action}</td><td class="muted">${a.h ? html`<a href="${a.h}">${a.detail || 'öffnen'}</a>` : a.detail}</td></tr>`)}</tbody></table></div>
+    ${list.length > n ? html`<div class="row-actions"><button class="btn small" data-act="audit-more">Mehr anzeigen (noch ${list.length - n})</button><button class="btn small ghost" data-act="audit-all">Alle anzeigen</button></div>` : ''}` : html`<p class="muted">Noch keine Einträge.</p>`}</section>`;
+}
+ACTIONS['audit-more'] = () => { ui.auditN = (ui.auditN || 25) + 100; rerender(); };
+ACTIONS['audit-all'] = () => { ui.auditN = LIMITS.audit; rerender(); };
+CHANGES['audit-who'] = el => { ui.auditWho = el.value; ui.auditN = 25; rerender(); };
+CHANGES['audit-kind'] = el => { ui.auditKind = el.value; ui.auditN = 25; rerender(); };
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
