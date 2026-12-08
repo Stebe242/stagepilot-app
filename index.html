@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lFPIIKcJXY3gGJ0v6QM0z+Ttd/Gha6/UDI0ovqWGBiQ='; style-src 'sha256-egndzhqWGNxo28/Rx+gQmR4u7kmlxc4bjQEh8hMOs44='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-pkbDNycCYwNQlc/acf3dj+nAzNQSxMMLxgan9gZR70A='; style-src 'sha256-egndzhqWGNxo28/Rx+gQmR4u7kmlxc4bjQEh8hMOs44='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -915,7 +915,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.49', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.50', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -5482,7 +5482,7 @@ function rechnungTpl(o) {
   const partials = issuedPartials(o).length;
   return html`<section class="card"><h2>Neue Rechnung</h2><div class="row-actions">
     ${partials ? B('Schlussrechnung', `Schlussrechnung (abzgl. ${partials} Abschl.)`, hasFinal ? '' : 'primary') : B('Rechnung', o.offer ? 'Rechnung aus Angebot' : 'Rechnung', hasFinal ? '' : 'primary')}
-    ${B('Abschlagsrechnung', 'Abschlagsrechnung')}${o.offer ? B('Leer', 'Leere Rechnung') : ''}</div>
+    ${B('Abschlagsrechnung', 'Abschlagsrechnung')}${o.offer ? B('Leer', 'Leere Rechnung') : ''}${o.pack && o.pack.rows && o.pack.rows.some(r => r.rate > 0 && r.qty > 0) ? html`<button class="btn" data-act="pack-offer" data-order="${o.id}" data-to="inv">${icon('plus')} Aus Packliste</button>` : ''}</div>
     <p class="hint">${o.offer ? `Die Positionen werden aus dem Angebot ${o.offer.number} übernommen und lassen sich im Entwurf anpassen (z. B. Zusatztage, Nachträge, erfasste Stunden).` : 'Positionen im Entwurf eintragen oder erfasste Stunden übernehmen.'}</p></section>
   ${list.length ? list.map(inv => invCard(o, inv)) : ''}`;
 }
@@ -6485,7 +6485,7 @@ OTAB_VIEW.pack = o => {
     ${conf.length ? html`<div class="alert danger"><p><strong>Nicht genug Bestand:</strong> ${conf.map(([row, a]) => `${row.name} (${-a.free} fehlen)`).join(', ')}. Andere Aufträge im selben Zeitraum belegen diese Geräte. Zumieten, tauschen oder Menge anpassen.</p></div>` : ''}
     <div class="metrics small-metrics">${[['Positionen', p.rows.length], ['Stück', t.pcs], ['Gewicht', fmtN(t.kg, 0) + ' kg'], ['Anschlussleistung', fmtN(t.w / 1000, 1) + ' kW'], ...(np ? [] : [['Mietwert je Tag', eur(t.rate)]]), ...(!np && t.deposit ? [['Kaution', eur(t.deposit)]] : [])].map(([l, v]) => html`<div class="metric static"><span class="muted small">${l}</span><strong>${v}</strong></div>`)}</div>
     ${t.plugs.length ? html`<p class="small"><strong>Stromanschlüsse an den Geräten:</strong> ${plugLine(t.plugs)} <span class="muted">– passende Kabel einpacken</span></p>` : ''}
-    ${p.rows.length ? html`<div class="row-actions"><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="out">Alles verladen ✓</button><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="back">Alles zurück ✓</button><button class="btn small" data-act="pack-print" data-order="${o.id}">${icon('printer')} Packliste drucken</button>${isWorker() || !featOn('offers') ? '' : html`<button class="btn small" data-act="pack-offer" data-order="${o.id}">${icon('euro')} Ins Angebot übernehmen</button>`}</div>
+    ${p.rows.length ? html`<div class="row-actions"><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="out">Alles verladen ✓</button><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="back">Alles zurück ✓</button><button class="btn small" data-act="pack-print" data-order="${o.id}">${icon('printer')} Packliste drucken</button>${isWorker() || !featOn('offers') ? '' : html`<button class="btn small" data-act="pack-offer" data-order="${o.id}">${icon('euro')} In Angebot oder Rechnung</button>`}</div>
     <div class="table-wrap"><table class="calc pack"><thead><tr><th>Gerät</th><th class="num">Menge</th><th>Verfügbar</th><th class="num">Verladen</th><th class="num">Zurück</th><th class="num">kg</th>${np ? '' : html`<th class="num">Tagesmiete</th>`}<th></th></tr></thead>
     ${byCat.map(([c, list]) => html`<tbody><tr class="grp"><th colspan="${np ? 7 : 8}">${c}</th></tr>${list.map(row => { const miss = row.out > 0 && row.back < Math.min(row.out, row.qty); return html`<tr class="${row.back >= row.qty && row.qty ? 'done' : ''}">
       <td>${row.name}${row.gearId ? '' : html` <span class="badge" title="nicht aus dem Mietpark">extern</span>`}${rowElsewhere(o, row) ? html` <span class="badge warn" title="Gerät steht in einem anderen Lager">aus ${rowElsewhere(o, row)}</span>` : ''}${row.added ? html`<br><span class="small warn-text">nachgetragen: ${row.added}</span>` : ''}${row.note ? html`<br><span class="small muted">${row.note}</span>` : ''}${condSum(row.cond) ? html`<br><span class="small">${condLine(row)}</span>` : ''}${miss && t.back ? html` <span class="badge danger">fehlt ${Math.min(row.out, row.qty) - row.back}</span>` : ''}</td>
@@ -6636,20 +6636,33 @@ ACTIONS['pack-kit'] = async d => {
 ACTIONS['pack-offer'] = async d => {
   const o = ord(d.order); if (!o || isWorker()) return;
   const rows = packOf(o).rows.filter(r => r.rate > 0 && r.qty > 0); if (!rows.length) { toast('Keine Position mit Tagesmiete auf der Packliste.', 'info'); return; }
-  const days = daysIn(packRange(o)), def = days <= 1 ? 1 : Math.round((1 + (days - 1) * 0.5) * 100) / 100;
-  const r = await modal({ title: 'Mietpositionen ins Angebot', submit: 'Übernehmen', body: html`<p class="muted small">${rows.length} Positionen mit Tagesmiete. Üblich ist z. B. 1. Tag voll, jeder weitere Tag zur Hälfte.</p>
-    <div class="fields"><div><label for="po-f">Berechnungsfaktor (Miettage)</label><input id="po-f" name="f" value="${String(def).replace('.', ',')}" inputmode="decimal"></div>
+  const days = daysIn(packRange(o)), def = days <= 1 ? 1 : Math.round((1 + (days - 1) * 0.5) * 100) / 100, dep = packTotals(o).deposit;
+  const drafts = (o.invoices || []).filter(i => i.status === 'Entwurf' && i.kind !== 'Stornorechnung' && i.kind !== 'Abschlagsrechnung');
+  const def2 = d.to === 'inv' ? (drafts.length ? 'd:' + drafts[drafts.length - 1].id : 'inv') : 'offer';
+  const r = await modal({ title: 'Mietpositionen übernehmen', submit: 'Übernehmen', body: html`<p class="muted small">${rows.length} Positionen mit Tagesmiete. Üblich ist z. B. 1. Tag voll, jeder weitere Tag zur Hälfte.</p>
+    <div class="fields"><div class="full"><label for="po-to">Übernehmen in</label><select id="po-to" name="to">
+      <option value="offer" ${def2 === 'offer' ? raw('selected') : ''}>${o.offer ? `Angebot ${o.offer.number || ''}`.trim() : 'Neues Angebot'}</option>
+      <option value="inv" ${def2 === 'inv' ? raw('selected') : ''}>Neue Rechnung (Entwurf) – ohne Angebot</option>
+      ${drafts.map(i => html`<option value="d:${i.id}" ${def2 === 'd:' + i.id ? raw('selected') : ''}>Vorhandener Entwurf: ${i.kind} vom ${fmtD(i.date)}</option>`)}</select></div>
+    <div><label for="po-f">Berechnungsfaktor (Miettage)</label><input id="po-f" name="f" value="${String(def).replace('.', ',')}" inputmode="decimal"></div>
     <div><label for="po-m">Darstellung</label><select id="po-m" name="mode"><option value="each">Jede Position einzeln</option><option value="cat">Je Bereich zusammengefasst</option><option value="one">Eine Pauschale</option></select></div>
-    ${packTotals(o).deposit ? html`<div class="full"><label class="check plain"><input type="checkbox" name="dep" checked> Kaution ${eur(packTotals(o).deposit)} im Angebot nennen (Hinweis im Schlusstext, keine Umsatzsteuer)</label></div>` : ''}</div>` });
-  if (!r) return; const f = num(r.f, 365) || 1;
-  if (!o.offer) ACTIONS['offer-create']({ order: o.id });
-  const items = o.offer.items, it = (title, qty, unit, price) => items.push({ id: uid(), title, unit, qty, price: Math.round(price * 100) / 100, basis: 'manual', mats: [] });
+    ${dep ? html`<div class="full"><label class="check plain"><input type="checkbox" name="dep" checked> Kaution ${eur(dep)} im Schlusstext nennen (Hinweis, keine Umsatzsteuer)</label></div>` : ''}</div>` });
+  if (!r) return; const f = num(r.f, 365) || 1, out = [];
+  const it = (title, qty, unit, price) => out.push({ id: uid(), title, unit, qty, price: Math.round(price * 100) / 100 });
   if (r.mode === 'each') rows.forEach(x => it(`Miete ${x.name}`, x.qty, 'Stk', x.rate * f));
   else if (r.mode === 'cat') byCats(rows).forEach(([c, l]) => { if (l.length) it(`Mietpaket ${c}: ${l.map(x => `${x.qty}× ${x.name}`).join(', ')}`, 1, 'Psch', l.reduce((a, x) => a + x.qty * x.rate, 0) * f); });
   else it(`Technik-Miete laut Packliste (${rows.reduce((a, x) => a + x.qty, 0)} Teile)`, 1, 'Psch', rows.reduce((a, x) => a + x.qty * x.rate, 0) * f);
-  const dep = packTotals(o).deposit;
-  if (r.dep && dep) { const line = `Kaution: ${eur(dep)}, zahlbar bei Abholung bzw. Anlieferung. Sie wird nach vollständiger und unbeschädigter Rückgabe erstattet.`; o.offer.outro = (o.offer.outro || '').replace(/^Kaution: .*$\n?/m, '').replace(/^\n+/, ''); o.offer.outro = line + (o.offer.outro ? '\n\n' + o.offer.outro : ''); }
-  audit('Mietpositionen ins Angebot', o.offer.number); persist(); go('#/order/' + o.id + '/angebot'); toast('Mietpositionen übernommen.');
+  const depLine = doc => { if (!(r.dep && dep)) return; const line = `Kaution: ${eur(dep)}, zahlbar bei Abholung bzw. Anlieferung. Sie wird nach vollständiger und unbeschädigter Rückgabe erstattet.`; doc.outro = (doc.outro || '').replace(/^Kaution: .*$\n?/m, '').replace(/^\n+/, ''); doc.outro = line + (doc.outro ? '\n\n' + doc.outro : ''); };
+  if (r.to === 'offer') {
+    if (!o.offer) ACTIONS['offer-create']({ order: o.id });
+    out.forEach(x => o.offer.items.push({ ...x, basis: 'manual', mats: [] })); depLine(o.offer);
+    audit('Mietpositionen ins Angebot', o.offer.number); persist(); go('#/order/' + o.id + '/angebot'); toast('Mietpositionen ins Angebot übernommen.'); return;
+  }
+  let inv = String(r.to).startsWith('d:') ? o.invoices.find(i => i.id === r.to.slice(2) && i.status === 'Entwurf') : null;
+  if (!inv) { inv = newInvoice(o, 'Rechnung', []); const rg = packRange(o); if (rg) { inv.serviceFrom = rg.from || inv.serviceFrom; inv.serviceTo = rg.to || inv.serviceTo; } o.invoices.push(inv); }
+  inv.items = inv.items.filter(x => x.title || x.price).concat(out); depLine(inv); ui.invOpen = inv.id;
+  audit('Mietpositionen in Rechnung', `${o.number}: ${out.length} Position(en)`); persist(); go(`#/order/${o.id}/rechnung`); rerender(); if (typeof scrollToInv === 'function') scrollToInv(inv.id);
+  toast('Mietpositionen im Rechnungsentwurf – prüfen und dann „Rechnung stellen“.');
 };
 ACTIONS['pack-damage'] = d => {
   const o = ord(d.order); if (!o) return; let n = 0;
