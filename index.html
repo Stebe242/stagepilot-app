@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-DCyWbEbu+rnN9qvykYvJeBSLVNXJR2uYteLZEsVB+js='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-mpOmcNBtsRlwQuctpWKJ1NzVpPWJ/gW8CVoCNRlpyYs='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -987,7 +987,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.62', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.63', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6588,7 +6588,9 @@ function sanPack(v) {
 }
 
 // ---------- Hilfen ----------
-const gearList = () => (state.catalog.gear || []);
+// Bestand von Geräten mit Einzelstücken immer aus deren Status (einsatzbereit = Lager/Unterwegs) – auch wenn eine Statusänderung
+// (Rücknahme, Abgleich mit einem anderen Gerät) die gespeicherte Stückzahl nicht nachgezogen hat
+const gearList = () => { const l = state.catalog.gear || []; for (const g of l) if (g.units && g.units.length) { const n = g.units.filter(u => UNIT_USABLE.has(u.status)).length; if (g.qty !== n) g.qty = n; } return l; };
 const gearById = id => gearList().find(g => g.id === id);
 // ---------- Lager (Standorte): jedes Gerät gehört zu genau einem Lager ----------
 const depots = () => state.catalog.depots || [];
@@ -6896,7 +6898,7 @@ ROUTES.gear = (arg = '') => {
     <div class="actions">${invToolsTpl(list)}${isWorker() ? '' : html`<button class="btn small" data-act="gear-csv-in">CSV importieren</button><button class="btn small" data-act="gear-csv-out">CSV exportieren</button>`}</div></div>
     <p class="small muted">${md && dv !== 'all' ? html`<strong>${depotName(dv)}:</strong> ` : ''}${gearList().filter(inD).length} Geräte · ${gearList().filter(inD).reduce((a, g) => a + g.qty, 0)} Stück · ${allUnits().length} mit Inventarnummer${np ? '' : ` · Wiederbeschaffungswert ${eur(total)}`}</p>
     ${list.length ? html`<div class="table-wrap"><table class="calc"><thead><tr>${gth('name', 'Gerät')}${gth('cat', 'Kategorie')}${gth('qty', 'Bestand', 'num')}${gth('inv', 'Inventar-Nr.')}${gth('out', 'heute unterwegs', 'num')}${gth('kg', 'kg', 'num')}${gth('w', 'Watt', 'num')}${np ? '' : gth('rate', 'Tagesmiete', 'num')}${gth('check', 'Prüfung')}<th></th></tr></thead><tbody>
-    ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><a href="#/gear/item/${g.id}" title="Details, Einzelstücke und wo es gerade ist"><strong>${g.name}</strong></a>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}${g.plug ? html`<br><span class="small muted">${icon('bolt')} ${g.plug}</span>` : ''}${md && dv === 'all' ? html`<br><span class="badge">${depotName(gearDepot(g))}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${g.qty}${g.units && g.units.length && g.units.length !== g.qty ? html`<br><span class="small muted">${g.units.length - g.qty} n. einsatzb.</span>` : ''}</td>
+    ${list.map(g => { const b = gearBooked(g.id, today, ''); return html`<tr><td><a href="#/gear/item/${g.id}" title="Details, Einzelstücke und wo es gerade ist"><strong>${g.name}</strong></a>${g.serial ? html`<br><span class="small muted">SN ${g.serial}</span>` : ''}${g.store ? html`<br><span class="small muted">${g.store}</span>` : ''}${g.plug ? html`<br><span class="small muted">${icon('bolt')} ${g.plug}</span>` : ''}${md && dv === 'all' ? html`<br><span class="badge">${depotName(gearDepot(g))}</span>` : ''}</td><td class="small">${g.cat}</td><td class="num">${g.qty}${g.units && g.units.length && g.units.length !== g.qty ? html`<br><span class="small muted">${g.units.length - g.qty} nicht einsatzbereit</span>` : ''}</td>
       <td class="small">${(g.units || []).length ? html`<a href="#/gear/item/${g.id}">${invRange(g.units)}</a>${us ? html`<br><span class="muted">${g.units.filter(u => u.status === us).map(u => u.inv).join(', ')}</span>` : ''}` : html`<a class="muted" href="#/gear/item/${g.id}">ohne Nr.</a>`}</td>
       <td class="num">${b.hard ? html`<a href="#/gear/item/${g.id}" class="badge ${b.hard > g.qty ? 'danger' : 'warn'}" title="Wo? ${b.who.map(w => w.o.number + ' ' + w.o.title).join(', ')}">${b.hard}</a>` : '–'}</td><td class="num">${fmtN(g.weight, 1)}</td><td class="num">${g.power || '–'}</td>${np ? '' : html`<td class="num nowrap">${eur(g.rate)}</td>`}
       <td class="small">${g.checkDue ? html`<span class="${g.checkDue < todayISO() ? 'warn-text' : ''}">${fmtD(g.checkDue)}</span>` : '–'}</td>
