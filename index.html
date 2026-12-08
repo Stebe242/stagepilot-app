@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-mpOmcNBtsRlwQuctpWKJ1NzVpPWJ/gW8CVoCNRlpyYs='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T0OPcFMB2u7TJpy33iRqJ7AxCXF4QwK/ru5dBVscLlc='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -987,7 +987,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.63', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.64', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -6630,7 +6630,7 @@ function gearWhere(g) {
     const rows = o.pack.rows.filter(x => x.gearId === g.id); if (!rows.length) continue;
     const open = rows.reduce((a, x) => a + rowOpen(x), 0); if (!open) continue;
     const loaded = rows.reduce((a, x) => a + Math.max(0, Math.min(x.out, x.qty) - Math.min(x.back, x.qty)), 0), r = packRange(o);
-    const e = { o, open, loaded, r, soft: o.status === 'Angebot' };
+    const e = { o, open, loaded, r, soft: o.status === 'Angebot', row: rows[0], nonr: rows.reduce((a, x) => a + outNoNr(x), 0) };
     if (loaded > 0 || (!e.soft && r && r.from <= t && r.to >= t)) now.push(e);
     else if (r && r.from > t) next.push(e);
     else if (!e.soft && r && r.to < t && o.status !== 'Erledigt') now.push({ ...e, late: true }); }
@@ -6639,7 +6639,7 @@ function gearWhere(g) {
 }
 const gearWhereTpl = g => { const { now, next } = gearWhere(g), rng = r => r ? `${fmtD(r.from)}${r.to !== r.from ? ' – ' + fmtD(r.to) : ''}` : 'ohne Datum';
   const line = (e, kind) => html`<div class="item"><div class="item-main"><a href="#/order/${e.o.id}/pack"><strong>${e.o.number} · ${e.o.title}</strong></a><span class="small muted">${custName(e.o)}${e.o.address ? ' · ' + e.o.address : ''} · ${rng(e.r)}</span></div>
-    <div class="item-meta"><span class="badge ${kind === 'now' ? (e.late ? 'danger' : 'warn') : e.soft ? '' : 'ok'}">${kind === 'now' ? `${e.open} Stk ${e.loaded ? 'unterwegs' : 'eingeplant'}${e.late ? ' – überfällig' : ''}` : `${e.open} Stk ${e.soft ? 'angefragt' : 'reserviert'}`}</span></div></div>`;
+    <div class="item-meta"><span class="badge ${kind === 'now' ? (e.late ? 'danger' : 'warn') : e.soft ? '' : 'ok'}">${kind === 'now' ? `${e.open} Stk ${e.loaded ? 'unterwegs' : 'eingeplant'}${e.late ? ' – überfällig' : ''}` : `${e.open} Stk ${e.soft ? 'angefragt' : 'reserviert'}`}</span>${kind === 'now' && e.nonr && !isWorker() ? html`<button class="link-btn small warn-text" data-act="pack-outpick" data-order="${e.o.id}" data-id="${e.row.id}">${e.nonr} ohne Nummer – welche?</button>` : ''}</div></div>`;
   return html`<section class="card" id="gear-where"><h2>${icon('box')} Wo ist ${g.name}?</h2>
     ${now.length ? html`<h3>Gerade unterwegs bzw. im Einsatz</h3><div class="list">${now.map(e => line(e, 'now'))}</div>` : html`<p class="muted">Zurzeit ist nichts davon unterwegs – alles im Lager${multiDepot() ? ` (${depotName(gearDepot(g))})` : ''}.</p>`}
     ${next.length ? html`<h3 class="mt">Demnächst</h3><div class="list">${next.slice(0, 10).map(e => line(e, 'next'))}</div>` : ''}</section>`; };
@@ -6688,7 +6688,7 @@ OTAB_VIEW.pack = o => {
     ${p.rows.length ? html`<div class="row-actions"><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="out">Alles verladen ✓</button><button class="btn small" data-act="pack-all" data-order="${o.id}" data-k="back">Alles zurück ✓</button><button class="btn small" data-act="pack-print" data-order="${o.id}">${icon('printer')} Packliste drucken</button>${isWorker() || !featOn('offers') ? '' : html`<button class="btn small" data-act="pack-offer" data-order="${o.id}">${icon('euro')} In Angebot oder Rechnung</button>`}</div>
     <div class="table-wrap"><table class="calc pack"><thead><tr><th>Gerät</th><th class="num">Menge</th><th>Verfügbar</th><th class="num">Verladen</th><th class="num">Zurück</th><th class="num">kg</th>${np ? '' : html`<th class="num">Tagesmiete</th>`}<th></th></tr></thead>
     ${byCat.map(([c, list]) => html`<tbody><tr class="grp"><th colspan="${np ? 7 : 8}">${c}</th></tr>${list.map(row => { const miss = row.out > 0 && row.back < Math.min(row.out, row.qty); return html`<tr class="${row.back >= row.qty && row.qty ? 'done' : ''}">
-      <td>${row.name}${row.gearId ? '' : html` <span class="badge" title="nicht aus dem Mietpark">extern</span>`}${rowElsewhere(o, row) ? html` <span class="badge warn" title="Gerät steht in einem anderen Lager">aus ${rowElsewhere(o, row)}</span>` : ''}${row.added ? html`<br><span class="small warn-text">nachgetragen: ${row.added}</span>` : ''}${row.note ? html`<br><span class="small muted">${row.note}</span>` : ''}${condSum(row.cond) ? html`<br><span class="small">${condLine(row)}</span>` : ''}${miss && t.back ? html` <span class="badge danger">fehlt ${Math.min(row.out, row.qty) - row.back}</span>` : ''}</td>
+      <td>${row.name}${row.gearId ? '' : html` <span class="badge" title="nicht aus dem Mietpark">extern</span>`}${rowElsewhere(o, row) ? html` <span class="badge warn" title="Gerät steht in einem anderen Lager">aus ${rowElsewhere(o, row)}</span>` : ''}${row.added ? html`<br><span class="small warn-text">nachgetragen: ${row.added}</span>` : ''}${row.note ? html`<br><span class="small muted">${row.note}</span>` : ''}${condSum(row.cond) ? html`<br><span class="small">${condLine(row)}</span>` : ''}${miss && t.back ? html` <span class="badge danger">fehlt ${Math.min(row.out, row.qty) - row.back}</span>` : ''}${outPickHint(o, row)}</td>
       <td class="num"><input class="qty" type="number" min="0" inputmode="numeric" value="${row.qty}" data-change="pack-num" data-order="${o.id}" data-id="${row.id}" data-k="qty" aria-label="Menge ${row.name}" ${worker ? 'disabled' : ''}></td>
       <td>${availBadge(row)}</td>
       <td class="num"><input class="qty" type="number" min="0" inputmode="numeric" value="${row.out}" data-change="pack-num" data-order="${o.id}" data-id="${row.id}" data-k="out" aria-label="Verladen ${row.name}"></td>
@@ -6744,6 +6744,28 @@ CHANGES['pack-ucond'] = el => {
   condFromUnits(r); persist(); rerender();
 };
 // Welche Stücke (Inventar-/Seriennummer) sind defekt, verdreckt oder zu prüfen? Für Zeilen ohne beim Verladen erfasste Nummern
+// Verladen ohne Scanner: welche Einzelstücke (Inventarnummern) sind mitgegangen?
+const unitGear = row => { const g = row && row.gearId ? gearById(row.gearId) : null; return g && (g.units || []).length ? g : null; };
+const outNoNr = row => Math.max(0, Math.min(row.out, row.qty) - Math.min(row.back, row.qty) - (row.units || []).filter(i => { const f = findUnit(i); return f && f.u.status === 'Unterwegs'; }).length);
+function outPickHint(o, row) {
+  if (isWorker() || !unitGear(row) || !row.out) return '';
+  const n = outNoNr(row), nrs = row.units;
+  return html`<br>${nrs.length ? html`<span class="small mono muted">${nrs.join(', ')}</span> ` : ''}<button class="link-btn small ${n ? 'warn-text' : ''}" data-act="pack-outpick" data-order="${o.id}" data-id="${row.id}">${icon('edit')} ${n ? `Welche Stücke? (${n} ohne Nummer)` : 'Stücke ändern'}</button>`;
+}
+ACTIONS['pack-outpick'] = async d => {
+  const o = ord(d.order), r = o && packOf(o).rows.find(x => x.id === d.id), g = unitGear(r); if (!g || isWorker()) return;
+  const us = g.units.filter(u => r.units.includes(u.inv) || u.status === 'Lager').sort((a, b) => a.inv.localeCompare(b.inv, 'de', { numeric: true }));
+  const res = await modal({ title: 'Verladene Stücke: ' + r.name, wide: true, submit: 'Übernehmen', body: html`<p class="small muted">Haken bei den Stücken setzen, die für ${o.number} ${o.title} verladen wurden (${Math.min(r.out, r.qty)} verladen). Sie stehen danach im Mietpark auf „Unterwegs“ und werden bei der Rücknahme wieder eingebucht. Zur Auswahl stehen Stücke im Lager.</p>
+    ${us.length > 8 ? html`<input type="search" placeholder="Inventar- oder Seriennummer suchen …" aria-label="Stück suchen" data-input="pa-filter" data-none="Nichts gefunden.">` : ''}
+    ${us.length ? html`<div class="unit-pick">${us.map(u => html`<div class="pick-line" data-name="${(u.inv + ' ' + u.serial + ' ' + u.note).toLowerCase()}"><label class="check plain" for="op-${u.id}"><input type="checkbox" id="op-${u.id}" name="o_${u.inv}" value="1" ${r.units.includes(u.inv) ? 'checked' : ''}><span><strong class="mono">${u.inv}</strong><span class="small muted">${u.serial ? ' · SN ' + u.serial : ''} · ${u.status}${u.note ? ' · ' + u.note : ''}</span></span></label></div>`)}</div>` : html`<p class="muted">Kein Stück im Lager.</p>`}` });
+  if (!res) return; let add = 0, rem = 0;
+  for (const u of us) { const on = res['o_' + u.inv] === '1', had = r.units.includes(u.inv);
+    if (on && !had) { r.units.push(u.inv); if (u.status === 'Lager') { u.status = 'Unterwegs'; unitLog(u, `Verladen für ${o.number} ${o.title}`); } add++; }
+    else if (!on && had) { r.units = r.units.filter(i => i !== u.inv); delete r.ucond[u.inv]; if (u.status === 'Unterwegs') { u.status = 'Lager'; unitLog(u, `Nicht verladen für ${o.number} (korrigiert)`); } rem++; } }
+  if (r.units.length > r.out) { r.out = r.units.length; if (r.out > r.qty) r.qty = r.out; }
+  syncGearQty(g); if (add || rem) audit('Stücke zugeordnet', `${o.number} · ${r.name}: ${r.units.join(', ') || '–'}`); persist(); rerender();
+  if (add || rem) toast(`${r.name}: ${r.units.length} Stück${r.units.length === 1 ? '' : 'e'} mit Nummer verladen.`);
+};
 ACTIONS['pack-upick'] = async d => {
   const o = ord(d.order), r = o && packOf(o).rows.find(x => x.id === d.id), g = r && gearById(r.gearId); if (!g || !(g.units || []).length) return;
   const us = g.units.filter(u => u.status !== 'Ausgemustert').sort((a, b) => (b.status === 'Unterwegs') - (a.status === 'Unterwegs') || a.inv.localeCompare(b.inv, 'de', { numeric: true }));
@@ -7165,7 +7187,7 @@ GEAR_VIEWS.item = id => {
   const g = gearById(id); if (!g) return empty('Gerät nicht gefunden.');
   const units = g.units || [];
   return html`${gearWhereTpl(g)}<section class="card"><div class="card-head"><h2>${g.name} <span class="muted small">· ${g.cat}</span></h2><div class="actions"><button class="btn primary" data-act="unit-add" data-id="${g.id}">${icon('plus')} Einzelstücke anlegen</button>${units.length ? html`<button class="btn" data-act="inv-labels" data-ids="${units.map(u => u.id).join(',')}">${icon('printer')} Etiketten</button>` : ''}</div></div>
-    <p class="muted small">${units.length ? `${units.length} Einzelstücke · einsatzbereit ${units.filter(u => UNIT_USABLE.has(u.status)).length} · unterwegs ${units.filter(u => u.status === 'Unterwegs').length}. Der Bestand für Packlisten wird aus den einsatzbereiten Stücken berechnet (defekte, vermisste und ausgemusterte zählen nicht).` : `Bisher nur als Menge erfasst (${g.qty} Stück). Mit Einzelstücken bekommt jedes Gerät eine Inventarnummer mit QR-Etikett und eine eigene Historie.`}</p>
+    <p class="muted small">${units.length ? `${units.length} Einzelstücke · einsatzbereit ${units.filter(u => UNIT_USABLE.has(u.status)).length} · unterwegs ${units.filter(u => u.status === 'Unterwegs').length}${(n => n ? ` (+ ${n} laut Packliste ohne Nummer – oben bei „Wo ist …?“ zuordnen)` : '')(gearWhere(g).now.reduce((a, e) => a + (e.nonr || 0), 0))}. Der Bestand für Packlisten wird aus den einsatzbereiten Stücken berechnet (defekte, vermisste und ausgemusterte zählen nicht).` : `Bisher nur als Menge erfasst (${g.qty} Stück). Mit Einzelstücken bekommt jedes Gerät eine Inventarnummer mit QR-Etikett und eine eigene Historie.`}</p>
     ${units.length ? html`<div class="table-wrap"><table class="calc"><thead><tr><th>Inventar-Nr.</th><th>Seriennr.</th><th>Status</th><th>Gekauft</th><th class="num">Preis</th><th>Notiz</th><th></th></tr></thead><tbody>
       ${units.map(u => html`<tr><td><a href="#/gear/unit/${u.id}"><strong>${u.inv}</strong></a></td><td class="small">${u.serial || '–'}</td>
         <td><select data-change="unit-status" data-id="${u.id}" aria-label="Status ${u.inv}">${UNIT_STATUS.map(s => html`<option ${s === u.status ? 'selected' : ''}>${s}</option>`)}</select></td>
