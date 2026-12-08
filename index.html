@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T0OPcFMB2u7TJpy33iRqJ7AxCXF4QwK/ru5dBVscLlc='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-yp8nu15Gla+HlJCP1G/io1YKwOrN+nJBflKYKXTPZpI='; style-src 'sha256-zW817cQOQyxwY9DZ+j/7Z8mFvjxAX61KSn7mj3zh1MA='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -987,7 +987,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.64', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.65', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -3448,7 +3448,7 @@ function letterHead(o, title, metaRows, fileTitle) {
 }
 function letterFoot() {
   const s = state.settings;
-  return html`<div class="p-foot">${[s.company, s.owner && s.owner !== s.company ? (s.company ? 'Inh. ' : '') + s.owner : '', s.street, s.zipCity, s.phone, s.email].filter(Boolean).join(' · ')}${s.bank ? html`<br>${s.bank}` : ''}${s.taxId ? html`<br>Steuernummer/USt-IdNr.: ${s.taxId}` : ''}</div>`;
+  return html`<div class="p-foot">${[s.company, s.owner && s.owner !== s.company ? (s.company ? 'Inh. ' : '') + s.owner : '', s.street, s.zipCity, s.phone, s.email].filter(Boolean).join(' · ')}${(l => l ? html`<br>${l}` : '')([s.bank, s.taxId ? 'Steuernr. ' + s.taxId : '', s.vatId ? 'USt-IdNr. ' + s.vatId : ''].filter(Boolean).join(' · '))}</div>`;
 }
 // Angebot als Druckvorlage (Drucken, PDF, E-Mail)
 function offerDoc(o) {
@@ -5519,7 +5519,7 @@ function invDoc(o, inv, dun) {
   ${!b.business && inv.kind !== 'Stornorechnung' ? html`<p class="small">Hinweis: Sie sind als Privatperson gesetzlich verpflichtet, diese Rechnung zwei Jahre aufzubewahren (§ 14b Abs. 1 Satz 5 UStG).</p>` : ''}
   ${inv.kind === 'Stornorechnung' ? html`<p>Der Betrag wird mit der ursprünglichen Rechnung ${inv.cancelOf} verrechnet.</p>` : c.due > 0 ? html`<p>Bitte überweisen Sie ${money(c.due)} ${inv.dueDate && inv.dueDate !== inv.date ? html`bis zum <strong>${fmtD(inv.dueDate)}</strong> ` : ''}ohne Abzug${bank ? html` auf unser Konto: ${bank}` : ''}. Verwendungszweck: ${inv.number || 'Rechnungsnummer'}.</p>` : ''}
   <p class="prewrap">${inv.outro}</p>${s.owner ? html`<p>${s.owner}</p>` : ''}`}
-  <div class="p-foot">${[s.company, s.owner && s.owner !== s.company ? (s.company ? 'Inh. ' : '') + s.owner : '', s.street, s.zipCity, s.phone, s.email].filter(Boolean).join(' · ')}${bank ? html`<br>${bank}` : s.bank ? html`<br>${s.bank}` : ''}${s.taxId ? html`<br>Steuernummer: ${s.taxId}` : ''}${s.vatId ? html`${s.taxId ? ' · ' : html`<br>`}USt-IdNr.: ${s.vatId}` : ''}</div>`;
+  <div class="p-foot">${[s.company, s.owner && s.owner !== s.company ? (s.company ? 'Inh. ' : '') + s.owner : '', s.street, s.zipCity, s.phone, s.email].filter(Boolean).join(' · ')}${(l => l ? html`<br>${l}` : '')([bank || s.bank, s.taxId ? 'Steuernr. ' + s.taxId : '', s.vatId ? 'USt-IdNr. ' + s.vatId : ''].filter(Boolean).join(' · '))}</div>`;
 }
 ACTIONS['inv-print'] = d => { const [o, inv] = findInv(d); if (!inv) return; if (!invIssued(inv)) toast('Das ist noch ein Entwurf – zum Versand erst „Rechnung stellen“.', 'info'); return printDoc(invDoc(o, inv), zugferdOpts(o, inv)); };
 ACTIONS['inv-dun'] = async d => {
