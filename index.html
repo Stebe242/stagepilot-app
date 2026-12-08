@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-QScJdvBQZ0GaoBDCs1qDfWf9IW3v0QVlg3A7GWFSp9s='; style-src 'sha256-K9T9/kUsXWzmsAv+ucTNvhUFXc13lKgeyzTFDD/96og='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-uEemgB+Qna0Rz6Ll6QXUfGLi4D7WeeN3yBaA11DU/HM='; style-src 'sha256-4eAIFAXeg9RHZaktDX1kJA5wu6fFgx/6Ua3reVfxINw='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -932,13 +932,15 @@ body.search-open #search-btn{border-color:var(--gold);color:var(--gold)}
 .top-search .ic{left:20px}
 body.search-open .top-search{display:block}
 }
-.doc-tabs{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:2px}
+.doc-tabs{flex:0 1 auto;display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:2px}
 .doc-tabs::-webkit-scrollbar{display:none}
-.doc-tab{display:flex;align-items:center;flex:0 1 200px;min-width:96px;height:46px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);opacity:.85}
+.doc-tab{display:flex;align-items:center;flex:0 1 auto;width:260px;min-width:110px;height:46px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);opacity:.85}
 .doc-tab:hover{opacity:1;border-color:var(--gold)}
 .doc-tab.on{background:var(--panel);opacity:1;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .doc-tab-go{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;background:none;border:0;color:var(--text);padding:0 2px 0 11px;cursor:pointer;text-align:left;font:inherit}
 .doc-tab-kind{font-size:10px;line-height:1.1;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-tab-kind:has(.dk-n){display:flex;gap:4px}.dk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}.dk-n{flex:none}
+.doc-tabs-host{gap:6px}.doc-tab{container-type:inline-size}@container (max-width:175px){.dk-t{display:none}}
 .doc-tab-text{font-size:12.5px;line-height:1.25;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-tab-x{flex:none;background:none;border:0;color:var(--muted);font-size:16px;line-height:1;width:24px;height:24px;margin-right:4px;border-radius:6px;cursor:pointer}
 .doc-tab-x:hover{background:var(--line);color:var(--text)}
@@ -979,7 +981,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.59', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.60', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -10610,10 +10612,10 @@ function dtLabel(h) {
   if (name === 'order' && id) {
     const o = ord(id), t = typeof OTABS !== 'undefined' && sub ? (OTABS.find(x => x[0] === sub) || [])[1] : '', inv = o && sub === 'rechnung' && sel ? o.invoices.find(i => i.id === sel) : null;
     // Oben die Art mit Nummer (Auftrag A-…, Angebot AN-…, Rechnung RE-…), darunter der Name
-    if (inv) return { kind: `${inv.kind === 'Stornorechnung' ? 'Storno' : inv.kind} ${inv.number || '(Entwurf)'}`, text: o.title || o.number };
+    if (inv) return { kind: `${inv.kind === 'Stornorechnung' ? 'Storno' : inv.kind} ${inv.number || '(Entwurf)'}`, no: inv.number || '(Entwurf)', text: o.title || o.number };
     if (!o) return { kind: t || 'Auftrag', text: 'nicht gefunden' };
     const no = sub === 'angebot' ? (o.offer && o.offer.number) || '' : o.number || '';
-    return { kind: `${t || 'Auftrag'}${no ? ' ' + no : ''}`, text: o.title || o.number || 'Auftrag' };
+    return { kind: `${t || 'Auftrag'}${no ? ' ' + no : ''}`, no, text: o.title || o.number || 'Auftrag' };
   }
   if (name === 'customer' && id) { const c = cust(id); return { kind: 'Kunde', text: c ? c.name || 'Kunde' : 'nicht gefunden' }; }
   if (name === 'bands' && id && state.bands) { const b = state.bands.find(x => x.id === id); return { kind: 'Act', text: b ? b.name : 'nicht gefunden' }; }
@@ -10624,8 +10626,8 @@ function docTabsHtml() {
   if (!dtDesktop() || !state) return '';
   const d = dtLoad(); dtSync();
   return html`<div class="doc-tabs" role="tablist" aria-label="Geöffnete Tabs">${d.tabs.map(t => { const l = dtLabel(t.h), on = t.id === d.active;
-    return html`<div class="doc-tab${on ? ' on' : ''}" role="presentation"><button type="button" role="tab" aria-selected="${on ? 'true' : 'false'}" class="doc-tab-go" data-act="dtab-go" data-id="${t.id}" title="${l.kind ? l.kind + ': ' : ''}${l.text}">${l.kind ? html`<span class="doc-tab-kind">${l.kind}</span>` : ''}<span class="doc-tab-text">${l.text}</span></button>${d.tabs.length > 1 ? html`<button type="button" class="doc-tab-x" data-act="dtab-close" data-id="${t.id}" aria-label="Tab schließen: ${l.text}">×</button>` : ''}</div>`; })}
-  <button type="button" class="doc-tab-new" data-act="dtab-new" title="Neuer Tab mit dieser Ansicht (Tipp: Strg/⌘-Klick oder Mittelklick auf einen Eintrag öffnet ihn in einem neuen Tab)" aria-label="Neuer Tab" ${d.tabs.length >= DT_MAX ? 'disabled' : ''}>+</button></div>`;
+    return html`<div class="doc-tab${on ? ' on' : ''}" role="presentation"><button type="button" role="tab" aria-selected="${on ? 'true' : 'false'}" class="doc-tab-go" data-act="dtab-go" data-id="${t.id}" title="${l.kind ? l.kind + ': ' : ''}${l.text}">${l.kind ? html`<span class="doc-tab-kind">${l.no ? html`<span class="dk-t">${l.kind.slice(0, -l.no.length).trim()}</span> <span class="dk-n">${l.no}</span>` : l.kind}</span>` : ''}<span class="doc-tab-text">${l.text}</span></button>${d.tabs.length > 1 ? html`<button type="button" class="doc-tab-x" data-act="dtab-close" data-id="${t.id}" aria-label="Tab schließen: ${l.text}">×</button>` : ''}</div>`; })}</div>
+  <button type="button" class="doc-tab-new" data-act="dtab-new" title="Neuer Tab mit dieser Ansicht (Tipp: Strg/⌘-Klick oder Mittelklick auf einen Eintrag öffnet ihn in einem neuen Tab)" aria-label="Neuer Tab" ${d.tabs.length >= DT_MAX ? 'disabled' : ''}>+</button>`;
 }
 function dtActivate(t) {
   const d = dtLoad(), cur = d.tabs.find(x => x.id === d.active);
