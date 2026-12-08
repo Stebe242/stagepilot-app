@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Ihfq7ojZTfDBe+OEk5hMkgWPk0RatyeB6hhIDaxdY3E='; style-src 'sha256-hnUQQAvWyCRl7sqQfKz+lrbYh2GKrm5pZ33uR8CjsGQ='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-QBoitkaeGIHQtOE2WqnhSucJP2jP3CgWd1bal70PnAI='; style-src 'sha256-DVbtRyNa/p9UaNU1JGPm25hZxcGQ0y0x71FHW4mhcqc='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -386,7 +386,7 @@ body.printing{background:#fff;color:#111}
 #print h3{font-size:11pt;margin:10px 0 4px;color:#111}
 #print table{width:100%;border-collapse:collapse;font-size:9.5pt}
 #print th,#print td{border:1px solid #aaa;padding:4px 6px;text-align:left;vertical-align:top;color:#111}
-#print th{background:#eee}
+#print th{background:#eee;white-space:nowrap}
 #print .p-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:12px}
 #print .p-company{text-align:right;font-size:9pt}
 #print .p-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -612,7 +612,7 @@ html.ios-app{height:auto;min-height:min(100lvh,calc(100% + env(safe-area-inset-t
 #print.pdf-measure h3{font-size:11pt;margin:10px 0 4px;color:#111}
 #print.pdf-measure table{width:100%;border-collapse:collapse;font-size:9.5pt}
 #print.pdf-measure th,#print.pdf-measure td{border:1px solid #aaa;padding:4px 6px;text-align:left;vertical-align:top;color:#111}
-#print.pdf-measure th{background:#eee}
+#print.pdf-measure th{background:#eee;white-space:nowrap}
 #print.pdf-measure .p-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:12px}
 #print.pdf-measure .p-company{text-align:right;font-size:9pt}
 #print.pdf-measure .p-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -920,6 +920,30 @@ tr.sum td{border-top:2px solid var(--line2)}
 .navcfg-btns{display:flex;gap:2px;margin-left:auto}
 @media(max-width:720px){body.nav-open .nav-group{grid-column:1/-1;margin:6px 0 0}}
 @media(max-width:720px){body.nav-open nav.side .nav-sep{display:block;grid-column:1/-1;margin:4px 6px}}
+/* 1.0.55: Tabs (Desktop) – mehrere Kunden, Aufträge, Angebote, Rechnungen gleichzeitig offen */
+.doc-tabs{position:sticky;top:var(--top);z-index:20;display:flex;align-items:flex-end;gap:4px;margin:-14px 0 18px;padding:8px 0 0;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line2);background:var(--bg)}
+.doc-tab{display:flex;align-items:center;flex:0 1 220px;min-width:110px;border:1px solid var(--line2);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel2);opacity:.8}
+.doc-tab:hover{opacity:1}
+.doc-tab.on{background:var(--panel);opacity:1;border-color:var(--gold);box-shadow:inset 0 2px 0 var(--gold)}
+.doc-tab-go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:none;border:0;color:var(--text);padding:6px 4px 6px 12px;cursor:pointer;text-align:left;font:inherit}
+.doc-tab-kind{font-size:10.5px;line-height:1.1;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.doc-tab-text{font-size:13px;line-height:1.25;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-tab-x{flex:none;background:none;border:0;color:var(--muted);font-size:17px;line-height:1;width:26px;height:26px;margin-right:4px;border-radius:6px;cursor:pointer}
+.doc-tab-x:hover{background:var(--line);color:var(--text)}
+.doc-tab-new{flex:none;align-self:center;background:none;border:1px dashed var(--line2);color:var(--muted);border-radius:8px;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer;margin:0 0 4px 4px}
+.doc-tab-new:hover:not([disabled]){color:var(--text);border-color:var(--gold)}
+[data-theme=glas] .doc-tabs{background:transparent;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+@media (max-width:720px){.doc-tabs{display:none}}
+@media print{.doc-tabs{display:none}}
+/* 1.0.55: Rechnungen im Auftrag als Reiter */
+.inv-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;scrollbar-width:thin}
+.inv-tab{flex:none;display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2);color:var(--text);text-decoration:none;min-width:150px}
+.inv-tab:hover{border-color:var(--gold)}
+.inv-tab.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:var(--panel)}
+.inv-tab-no{font-weight:700;font-size:14px}
+.inv-tab-sub{grid-column:1/-1;grid-row:2;font-size:12px;color:var(--muted)}
+.inv-tab .badge{justify-self:end}
+.inv-tab-new{display:flex;align-items:center;gap:6px;min-width:0;border-style:dashed;color:var(--muted);font-weight:600}
 </style>
 </head>
 <body class="gated">
@@ -943,7 +967,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.54', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.55', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1413,7 +1437,7 @@ function renderView() {
   const active = { order: 'orders', customer: 'customers', search: '' }[name] ?? name;
   renderNav(active);
   const oldTabs = $('#view .otabs'), tabsX = oldTabs ? oldTabs.scrollLeft : 0;
-  render('#view', html`${licLocked() ? licenseBanner() : ''}${ROUTES[name](arg)}`);
+  render('#view', html`${docTabsHtml()}${licLocked() ? licenseBanner() : ''}${ROUTES[name](arg)}`);
   keepTabInView(tabsX);
   document.title = `${TITLES[name] || ''} · StagePilot`;
   if (isWorker()) { if (RO_ROUTES.has(name)) roLock($('#view')); const tb = $('#view .otab-body'); if (tb && RO_TABS.has(tb.dataset.tab)) roLock(tb); }
@@ -1444,7 +1468,10 @@ function rerender() {
   if (anc === lastTap && el) lastTap = el;
   // Safari setzt die Scrollposition nach dem Austausch des Inhalts manchmal verzögert zurück – ohne Wischen sofort wieder hinstellen.
   const want = sc ? sc.scrollTop : window.scrollY, t0 = userScrollAt;
-  const hold = () => { if (userScrollAt !== t0) return; const cur = sc ? sc.scrollTop : window.scrollY; if (Math.abs(cur - want) > 30) { if (sc) sc.scrollTop = want; else window.scrollTo(window.scrollX, want); } };
+  // Inhalte, die erst kurz danach nachgeladen werden (z. B. Kästen in den Einstellungen), dürfen den angetippten Knopf nicht verschieben
+  const hold = () => { if (userScrollAt !== t0) return;
+    if (el && y0 !== null && el.isConnected) { const d = el.getBoundingClientRect().top - y0; if (Math.abs(d) >= 1) { if (sc) sc.scrollTop += d; else window.scrollBy(0, d); } return; }
+    const cur = sc ? sc.scrollTop : window.scrollY; if (Math.abs(cur - want) > 30) { if (sc) sc.scrollTop = want; else window.scrollTo(window.scrollX, want); } };
   requestAnimationFrame(hold); setTimeout(hold, 60); setTimeout(hold, 250);
   // Auf Touch-Geräten Eingabefelder und Auswahllisten nicht neu fokussieren – sonst öffnet iOS die Liste bzw. Tastatur sofort wieder.
   if (focusIn && el && !(TOUCH() && isField(el))) el.focus({ preventScroll: true });
@@ -1473,7 +1500,7 @@ function renderSaveAlert() {
 }
 const go = h => { if (location.hash === h) renderView(); else location.hash = h; };
 function closeNav(keepSearch) { document.body.classList.remove('nav-open'); if (keepSearch) return; document.body.classList.remove('search-open'); const b = $('#search-btn'); if (b) b.setAttribute('aria-expanded', 'false'); }
-window.addEventListener('hashchange', () => { closeNav(parseHash().name === 'search'); renderView(); const v = $('#view'); if (v && !TOUCH()) v.focus({ preventScroll: true }); scrollToTop(); });
+window.addEventListener('hashchange', () => { closeNav(parseHash().name === 'search'); renderView(); const v = $('#view'); if (v && !TOUCH()) v.focus({ preventScroll: true }); if (!dtTakeScroll()) scrollToTop(); });
 
 // ===================== Ereignisse (zentral, ohne Inline-Handler) =====================
 const ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {};
@@ -3005,7 +3032,7 @@ function angebotTpl(o) {
   ${of.items.length ? of.items.map((i, n) => html`<tr><td class="pos">${n + 1}</td><td>${inp(i, 'title', 'text', 'w-title')}${i.basis !== 'manual' ? html`<span class="small muted">aus Aufmaß: ${BASIS[i.basis]} (${fmtN(t[i.basis])} ${BASIS_UNIT[i.basis]})</span>` : ''}${i.mats.length ? html`<span class="small muted">${i.basis !== 'manual' ? ' · ' : ''}Material verknüpft</span>` : ''}</td><td data-l="Menge">${inp(i, 'qty', 'num', 'w-num')}</td><td data-l="Einheit">${inp(i, 'unit', 'text', 'w-unit', 'maxlength="10"')}</td><td data-l="EP netto €">${inp(i, 'price', 'num', 'w-num')}</td><td class="num" data-l="GP netto">${eur(Math.round(i.qty * i.price * 100) / 100)}</td>
     <td class="nowrap"><button class="icon-btn" data-act="item-move" data-dir="-1" data-order="${o.id}" data-id="${i.id}" aria-label="Nach oben" title="Nach oben" ${n === 0 ? raw('disabled') : ''}>${icon('up')}</button><button class="icon-btn" data-act="item-move" data-dir="1" data-order="${o.id}" data-id="${i.id}" aria-label="Nach unten" title="Nach unten" ${n === of.items.length - 1 ? raw('disabled') : ''}>${icon('down')}</button><button class="icon-btn" data-act="item-del" data-order="${o.id}" data-id="${i.id}" aria-label="Position löschen" title="Löschen">${icon('trash')}</button></td></tr>`) : html`<tr><td colspan="7" class="muted">Noch keine Positionen.</td></tr>`}
   </tbody></table></div>
-  <div class="row-actions"><button class="btn primary" data-act="offer-catalog" data-order="${o.id}">${icon('book')} Leistungen aus Katalog</button><button class="btn" data-act="offer-free" data-order="${o.id}">${icon('plus')} Freie Position</button>${of.items.some(i => i.basis !== 'manual') ? html`<button class="btn" data-act="offer-refresh" data-order="${o.id}">${icon('ruler')} Mengen aus Aufmaß aktualisieren</button>` : ''}</div>
+  <div class="row-actions"><button class="btn primary" data-act="offer-catalog" data-order="${o.id}">${icon('book')} Leistungen aus Katalog</button>${typeof gearList === 'function' ? html`<button class="btn" data-act="gear-to-doc" data-order="${o.id}">${icon('box')} Aus Mietpark</button>` : ''}<button class="btn" data-act="offer-free" data-order="${o.id}">${icon('plus')} Freie Position</button>${of.items.some(i => i.basis !== 'manual') ? html`<button class="btn" data-act="offer-refresh" data-order="${o.id}">${icon('ruler')} Mengen aus Aufmaß aktualisieren</button>` : ''}</div>
   <div class="sumbox"><div class="kv"><span>Summe netto</span><strong>${eur(c.net0)}</strong></div>${c.disc ? html`<div class="kv"><span>Nachlass ${fmtN(of.discount)} %</span><strong>− ${eur(c.disc)}</strong></div><div class="kv"><span>Netto nach Nachlass</span><strong>${eur(c.net)}</strong></div>` : ''}<div class="kv"><span>${state.settings.smallBusiness ? 'Keine USt. (§ 19 UStG)' : `zzgl. ${c.rate} % USt.`}</span><strong>${eur(c.vat)}</strong></div><div class="kv total"><span>Gesamtbetrag</span><strong>${eur(c.gross)}</strong></div></div></section>
   <section class="card"><h2>Texte im Angebot</h2><div class="fields"><div class="full"><label for="of-intro">Einleitung</label><textarea id="of-intro" maxlength="2000" data-change="offer-field" data-order="${o.id}" data-f="intro">${of.intro}</textarea></div><div class="full"><label for="of-outro">Schlusstext</label><textarea id="of-outro" maxlength="2000" data-change="offer-field" data-order="${o.id}" data-f="outro">${of.outro}</textarea></div></div><p class="hint">Standardtexte, Mehrwertsteuer und Bankverbindung stellen Sie unter <a href="#/catalog/setup">Leistungen & Preise</a> ein.</p></section>`;
 }
@@ -3393,11 +3420,11 @@ function letterHead(o, title, metaRows, fileTitle) {
   const s = state.settings, c = cust(o.customerId);
   const sender = [s.company, s.street, s.zipCity].filter(Boolean).join(' · ');
   return html`<div class="p-letter"><div class="p-addr">${sender ? html`<div class="p-sender">${sender}</div>` : ''}${c ? html`<div>${c.name}</div>${c.contact ? html`<div>${c.contact}</div>` : ''}<div>${c.street}</div><div>${[c.zip, c.city].filter(Boolean).join(' ')}</div>` : ''}</div>
-  <div class="p-company">${coLogo()}${s.company ? html`<strong>${s.company}</strong><br>` : ''}${[s.owner, s.street, s.zipCity, s.phone, s.email].filter(Boolean).map(x => html`${x}<br>`)}<table class="p-meta">${metaRows.map(([k, v]) => html`<tr><td>${k}</td><td>${v}</td></tr>`)}</table></div></div><h1 data-title="${fileTitle || title}">${title}</h1>`;
+  <div class="p-company">${coLogo() || (s.company ? html`<strong>${s.company}</strong>` : '')}<table class="p-meta">${metaRows.map(([k, v]) => html`<tr><td>${k}</td><td>${v}</td></tr>`)}</table></div></div><h1 data-title="${fileTitle || title}">${title}</h1>`;
 }
 function letterFoot() {
   const s = state.settings;
-  return html`<div class="p-foot">${[s.company, s.street, s.zipCity, s.phone, s.email].filter(Boolean).join(' · ')}${s.bank ? html`<br>${s.bank}` : ''}${s.taxId ? html`<br>Steuernummer/USt-IdNr.: ${s.taxId}` : ''}</div>`;
+  return html`<div class="p-foot">${[s.company, s.owner && s.owner !== s.company ? (s.company ? 'Inh. ' : '') + s.owner : '', s.street, s.zipCity, s.phone, s.email].filter(Boolean).join(' · ')}${s.bank ? html`<br>${s.bank}` : ''}${s.taxId ? html`<br>Steuernummer/USt-IdNr.: ${s.taxId}` : ''}</div>`;
 }
 // Angebot als Druckvorlage (Drucken, PDF, E-Mail)
 function offerDoc(o) {
@@ -5422,7 +5449,7 @@ function invDoc(o, inv, dun) {
   const title = dun ? `${DUN_LABEL[dun.level]} zu Rechnung ${inv.number}` : inv.kind === 'Stornorechnung' ? `Stornorechnung ${inv.number} zu ${inv.cancelOf}` : `${inv.kind} ${inv.number || '(Entwurf)'}`;
   const bank = [s.bankName, s.iban ? 'IBAN ' + s.iban.replace(/(.{4})/g, '$1 ').trim() : '', s.bic ? 'BIC ' + s.bic : ''].filter(Boolean).join(' · ');
   return html`<div class="p-letter"><div class="p-addr">${sender ? html`<div class="p-sender">${sender}</div>` : ''}<div>${b.name}</div>${b.contact ? html`<div>${b.contact}</div>` : ''}<div>${b.street}</div><div>${[b.zip, b.city].filter(Boolean).join(' ')}</div></div>
-  <div class="p-company">${coLogo()}${s.company ? html`<strong>${s.company}</strong><br>` : ''}${[s.owner, s.street, s.zipCity, s.phone, s.email].filter(Boolean).map(x => html`${x}<br>`)}<table class="p-meta">${meta.map(([k, v]) => html`<tr><td>${k}</td><td>${v}</td></tr>`)}</table></div></div>
+  <div class="p-company">${coLogo() || (s.company ? html`<strong>${s.company}</strong>` : '')}<table class="p-meta">${meta.map(([k, v]) => html`<tr><td>${k}</td><td>${v}</td></tr>`)}</table></div></div>
   <h1 data-title="${title}">${head}</h1>${!invIssued(inv) ? html`<p><strong>ENTWURF – keine gültige Rechnung</strong></p>` : ''}
   <p><strong>Veranstaltung:</strong> ${o.title}${o.address ? ' · ' + o.address : ''}</p>
   ${dun ? html`<p class="prewrap">${dun.level === 1 ? 'Sehr geehrte Damen und Herren,\nsicher ist es Ihrer Aufmerksamkeit entgangen: Zu unserer unten genannten Rechnung konnten wir noch keinen (vollständigen) Zahlungseingang feststellen.' : 'Sehr geehrte Damen und Herren,\ntrotz unserer Zahlungserinnerung ist der unten genannte Betrag weiterhin offen. Wir bitten Sie, den Betrag nun umgehend zu überweisen.'}</p>
@@ -5441,7 +5468,7 @@ function invDoc(o, inv, dun) {
   ${!b.business && inv.kind !== 'Stornorechnung' ? html`<p class="small">Hinweis: Sie sind als Privatperson gesetzlich verpflichtet, diese Rechnung zwei Jahre aufzubewahren (§ 14b Abs. 1 Satz 5 UStG).</p>` : ''}
   ${inv.kind === 'Stornorechnung' ? html`<p>Der Betrag wird mit der ursprünglichen Rechnung ${inv.cancelOf} verrechnet.</p>` : c.due > 0 ? html`<p>Bitte überweisen Sie ${money(c.due)} ${inv.dueDate && inv.dueDate !== inv.date ? html`bis zum <strong>${fmtD(inv.dueDate)}</strong> ` : ''}ohne Abzug${bank ? html` auf unser Konto: ${bank}` : ''}. Verwendungszweck: ${inv.number || 'Rechnungsnummer'}.</p>` : ''}
   <p class="prewrap">${inv.outro}</p>${s.owner ? html`<p>${s.owner}</p>` : ''}`}
-  <div class="p-foot">${[s.company, s.street, s.zipCity, s.phone, s.email].filter(Boolean).join(' · ')}${bank ? html`<br>${bank}` : s.bank ? html`<br>${s.bank}` : ''}${s.taxId ? html`<br>Steuernummer: ${s.taxId}` : ''}${s.vatId ? html`${s.taxId ? ' · ' : html`<br>`}USt-IdNr.: ${s.vatId}` : ''}</div>`;
+  <div class="p-foot">${[s.company, s.owner && s.owner !== s.company ? (s.company ? 'Inh. ' : '') + s.owner : '', s.street, s.zipCity, s.phone, s.email].filter(Boolean).join(' · ')}${bank ? html`<br>${bank}` : s.bank ? html`<br>${s.bank}` : ''}${s.taxId ? html`<br>Steuernummer: ${s.taxId}` : ''}${s.vatId ? html`${s.taxId ? ' · ' : html`<br>`}USt-IdNr.: ${s.vatId}` : ''}</div>`;
 }
 ACTIONS['inv-print'] = d => { const [o, inv] = findInv(d); if (!inv) return; if (!invIssued(inv)) toast('Das ist noch ein Entwurf – zum Versand erst „Rechnung stellen“.', 'info'); return printDoc(invDoc(o, inv), zugferdOpts(o, inv)); };
 ACTIONS['inv-dun'] = async d => {
@@ -5548,7 +5575,7 @@ function invItemsEditor(o, inv) {
   const inp = (i, f, type, cls) => html`<input id="ii-${i.id}-${f}" class="tbl-input ${cls}" ${raw(type === 'num' ? 'type="number" step="0.01" min="0" inputmode="decimal"' : `maxlength="${f === 'unit' ? 10 : 500}"`)} value="${i[f]}" data-change="inv-item" data-order="${o.id}" data-inv="${inv.id}" data-id="${i.id}" data-f="${f}" aria-label="${f}">`;
   return html`<div class="table-wrap mt"><table class="calc offer-table"><thead><tr><th>Pos.</th><th>Leistung</th><th class="num">Menge</th><th>Einh.</th><th class="num">EP netto €</th><th class="num">GP netto</th><th></th></tr></thead><tbody>
   ${inv.items.map((i, n) => html`<tr><td class="pos">${n + 1}</td><td>${inp(i, 'title', 'text', 'w-title')}</td><td data-l="Menge">${inp(i, 'qty', 'num', 'w-num')}</td><td data-l="Einheit">${inp(i, 'unit', 'text', 'w-unit')}</td><td data-l="Einzelpreis">${inp(i, 'price', 'num', 'w-num')}</td><td class="num" data-l="Gesamt">${eur(r2(i.qty * i.price))}</td><td><button class="icon-btn" data-act="inv-item-del" data-order="${o.id}" data-inv="${inv.id}" data-id="${i.id}" aria-label="Position löschen">${icon('trash')}</button></td></tr>`)}
-  </tbody></table></div><div class="row-actions"><button class="btn" data-act="inv-item-add" data-order="${o.id}" data-id="${inv.id}">${icon('plus')} Position</button><button class="btn" data-act="inv-hours" data-order="${o.id}" data-id="${inv.id}">${icon('clock')} Erfasste Stunden übernehmen</button></div>`;
+  </tbody></table></div><div class="row-actions"><button class="btn" data-act="inv-item-add" data-order="${o.id}" data-id="${inv.id}">${icon('plus')} Position</button><button class="btn" data-act="gear-to-doc" data-order="${o.id}" data-inv="${inv.id}">${icon('box')} Aus Mietpark</button><button class="btn" data-act="inv-hours" data-order="${o.id}" data-id="${inv.id}">${icon('clock')} Erfasste Stunden übernehmen</button></div>`;
 }
 function invSumBox(inv) {
   const c = invCalc(inv);
@@ -5559,7 +5586,7 @@ function invSumBox(inv) {
   ${c.laborNet > 0 ? html`<p class="hint">Darin Arbeitskosten (§ 35a EStG): ${eur(c.laborGross)} – wird Privatkunden auf der Rechnung ausgewiesen.</p>` : ''}</div>`;
 }
 function invCard(o, inv) {
-  const [lab, cls] = invStateLabel(inv), c = invCalc(inv), open = ui.invOpen === inv.id || !invIssued(inv), A = (act, label, ic, extra = '') => html`<button class="btn ${extra}" data-act="${act}" data-order="${o.id}" data-id="${inv.id}">${icon(ic)} ${label}</button>`;
+  const [lab, cls] = invStateLabel(inv), c = invCalc(inv), open = true, A = (act, label, ic, extra = '') => html`<button class="btn ${extra}" data-act="${act}" data-order="${o.id}" data-id="${inv.id}">${icon(ic)} ${label}</button>`;
   const head = html`<div class="card-head"><h2>${invTitle(inv)}</h2><span class="badge ${cls}">${lab}</span></div>
     <p class="small muted">${fmtD(inv.date)}${invIssued(inv) && inv.kind !== 'Stornorechnung' ? ` · fällig ${fmtD(inv.dueDate)}` : ''} · ${eur(c.due)}${inv.cancelOf ? ` · storniert ${inv.cancelOf}` : ''}${inv.cancelledBy ? ` · storniert durch ${inv.cancelledBy}` : ''}${inv.sentAt ? ` · versendet ${fmtD(inv.sentAt.slice(0, 10))}` : ''}${inv.dunning.length ? ` · ${DUN_LABEL[inv.dunning[inv.dunning.length - 1].level]} ${fmtD(inv.dunning[inv.dunning.length - 1].date)}` : ''}</p>`;
   if (!invIssued(inv)) {
@@ -5581,7 +5608,6 @@ function invCard(o, inv) {
   return html`<section class="card inv-card" id="inv-${inv.id}">${head}
   <div class="row-actions">${A('inv-print', 'Drucken / PDF', 'printer', 'primary')}<button class="btn" data-act="mail-send" data-kind="inv" data-order="${o.id}" data-inv="${inv.id}">${icon('mail')} Per E-Mail</button>${A('inv-xml', 'E-Rechnung (XRechnung)', 'download')}${can ? A('inv-pay', 'Zahlung erfassen', 'euro') : ''}${can && invOverdue(inv) ? A('inv-dun', inv.dunning.length ? 'Nächste Mahnstufe' : 'Zahlungserinnerung', 'alert') : ''}</div>
   ${(zp => html`<p class="small ${zp.length ? 'muted' : ''}">${zp.length ? `PDF ohne eingebettete E-Rechnung: ${zp[0]}` : html`${icon('check')} Die PDF enthält die E-Rechnung (ZUGFeRD, EN 16931) – das genügt für Firmenkunden. Behörden verlangen meist die XRechnung.`}</p>`)(zugferdProblems(o, inv))}
-  <button class="btn small ghost" data-act="inv-open" data-id="${inv.id}" aria-expanded="${open}">${open ? 'Details ausblenden' : 'Details anzeigen'}</button>
   ${open ? html`${invSumBox(inv)}
     <div class="table-wrap mt"><table class="calc"><thead><tr><th>Pos.</th><th>Leistung</th><th class="num">Menge</th><th>Einh.</th><th class="num">EP €</th><th class="num">GP €</th></tr></thead><tbody>${inv.items.map((i, n) => html`<tr><td>${n + 1}</td><td>${i.title}</td><td class="num">${fmtN(i.qty)}</td><td>${i.unit}</td><td class="num">${eur(i.price)}</td><td class="num">${eur(r2(i.qty * i.price) * c.sign)}</td></tr>`)}</tbody></table></div>
     ${inv.payments.length ? html`<h3 class="phase">Zahlungen</h3>${inv.payments.map(p => html`<div class="kv"><span>${fmtD(p.date)}${p.note ? ' · ' + p.note : ''}</span><span><strong>${eur(p.amount)}</strong> <button class="icon-btn" data-act="inv-pay-del" data-order="${o.id}" data-inv="${inv.id}" data-id="${p.id}" aria-label="Zahlung entfernen">${icon('trash')}</button></span></div>`)}` : ''}
@@ -5593,12 +5619,20 @@ function rechnungTpl(o) {
   const hasFinal = o.invoices.some(i => (i.kind === 'Schlussrechnung' || i.kind === 'Rechnung') && i.status !== 'Storniert' && i.status !== 'Entwurf');
   const B = (kind, label, cls = '') => html`<button class="btn ${cls}" data-act="inv-new" data-order="${o.id}" data-kind="${kind}">${icon('plus')} ${label}</button>`;
   const partials = issuedPartials(o).length;
-  return html`<section class="card"><h2>Neue Rechnung</h2><div class="row-actions">
+  // Mehrere Rechnungen als Reiter: oben die Leiste, darunter nur die gewählte (statt alle untereinander)
+  const seg = (parseHash().arg || '').split('/')[2] || '', has = id => id === 'neu' || o.invoices.some(i => i.id === id);
+  const sel = list.length ? (has(seg) ? seg : has(ui.invOpen) ? ui.invOpen : (list.find(i => !invIssued(i)) || list[0]).id) : 'neu';
+  const strip = list.length ? html`<div class="inv-tabs" role="tablist" aria-label="Rechnungen zu diesem Auftrag">${list.map(inv => { const [lab, cls] = invStateLabel(inv), on = inv.id === sel;
+    return html`<a href="#/order/${o.id}/rechnung/${inv.id}" role="tab" aria-selected="${on ? 'true' : 'false'}" class="inv-tab${on ? ' on' : ''}" data-act="inv-sel" data-order="${o.id}" data-id="${inv.id}"><span class="inv-tab-no">${inv.number || inv.kind}</span><span class="inv-tab-sub">${inv.number ? inv.kind + ' · ' : ''}${eur(invCalc(inv).due)}</span><span class="badge ${cls}">${lab}</span></a>`; })}
+    <a href="#/order/${o.id}/rechnung/neu" role="tab" aria-selected="${sel === 'neu' ? 'true' : 'false'}" class="inv-tab inv-tab-new${sel === 'neu' ? ' on' : ''}" data-act="inv-sel" data-order="${o.id}" data-id="neu">${icon('plus')} Neue Rechnung</a></div>` : '';
+  const cur = list.find(i => i.id === sel);
+  return html`${strip}${cur ? invCard(o, cur) : html`<section class="card"><h2>Neue Rechnung</h2><div class="row-actions">
     ${partials ? B('Schlussrechnung', `Schlussrechnung (abzgl. ${partials} Abschl.)`, hasFinal ? '' : 'primary') : B('Rechnung', o.offer ? 'Rechnung aus Angebot' : 'Rechnung', hasFinal ? '' : 'primary')}
     ${B('Abschlagsrechnung', 'Abschlagsrechnung')}${o.offer ? B('Leer', 'Leere Rechnung') : ''}${o.pack && o.pack.rows && o.pack.rows.some(r => r.rate > 0 && r.qty > 0) ? html`<button class="btn" data-act="pack-offer" data-order="${o.id}" data-to="inv">${icon('plus')} Aus Packliste</button>` : ''}</div>
     <p class="hint">${o.offer ? `Die Positionen werden aus dem Angebot ${o.offer.number} übernommen und lassen sich im Entwurf anpassen (z. B. Zusatztage, Nachträge, erfasste Stunden).` : 'Positionen im Entwurf eintragen oder erfasste Stunden übernehmen.'}</p></section>
-  ${list.length ? list.map(inv => invCard(o, inv)) : ''}`;
+`}`;
 }
+ACTIONS['inv-sel'] = d => { ui.invOpen = d.id; history.replaceState(null, '', `#/order/${d.order}/rechnung/${d.id}`); rerender(); };
 // „Leer“ = Rechnung ohne Positionen
 const _invNew = ACTIONS['inv-new'];
 ACTIONS['inv-new'] = d => d.kind === 'Leer' ? (() => { const o = ord(d.order); if (!o) return; const inv = newInvoice(o, 'Rechnung', [{ id: uid(), title: '', unit: 'Stk', qty: 1, price: 0 }]); o.invoices.push(inv); ui.invOpen = inv.id; audit('Rechnungsentwurf angelegt', `${o.number} · leer`); persist(); go(`#/order/${o.id}/rechnung`); rerender(); scrollToInv(inv.id); })() : _invNew(d);
@@ -6737,7 +6771,7 @@ INPUTS['pa-filter'] = el => { const w = el.value.trim().toLowerCase().split(/\s+
     g.hidden = !!w.length && !n; if (w.length && n) g.open = true; const c = g.querySelector('summary .count'); if (c) c.textContent = w.length ? n + '/' + ls.length : ls.length; });
   f.querySelectorAll('details.other-depot p.mt').forEach(p => { let x = p.nextElementSibling, v = false; while (x && x.classList.contains('pick-line')) { if (!x.hidden) v = true; x = x.nextElementSibling; } p.hidden = !!w.length && !v; });
   let e = f.querySelector('.pa-none'); const none = !!w.length && !f.querySelector('.pick-line:not([hidden])');
-  if (none && !e) { e = document.createElement('p'); e.className = 'small muted pa-none'; el.after(e); } if (e) { e.hidden = !none; if (none) e.textContent = 'Nichts gefunden – unten als freie Position eintragen.'; } };
+  if (none && !e) { e = document.createElement('p'); e.className = 'small muted pa-none'; el.after(e); } if (e) { e.hidden = !none; if (none) e.textContent = el.dataset.none || 'Nichts gefunden – unten als freie Position eintragen.'; } };
 ACTIONS['pack-kit'] = async d => {
   const o = ord(d.order); if (!o || !canDo('pack_edit')) return; const kits = state.catalog.kits || [];
   if (!kits.length) { if (await confirmDlg({ title: 'Noch keine Sets', message: 'Sets sind fertige Zusammenstellungen, z. B. „DJ Hochzeit Basis“ oder „PA mittel“. Legen Sie sie im Mietpark unter „Sets“ an.', confirm: 'Zu den Sets', danger: false })) go('#/gear/kits'); return; }
@@ -6969,6 +7003,31 @@ CHANGES['gear-file'] = async el => {
 };
 ORDER_EXT.push(x => ({ pack: x.pack ? sanPack(x.pack) : null }));
 CAT_EXT.push(c => ({ depots: (x => x.length > 1 ? x : [])(arr(c.depots).filter(d => d && typeof d === 'object' && S(d.name, 60).trim()).slice(0, 20).map(d => ({ id: ID(d.id) || uid(), name: S(d.name, 60).trim() }))), gear: arr(c.gear).filter(g => g && typeof g === 'object').slice(0, 5000).map(gearSan), kits: arr(c.kits).filter(k => k && typeof k === 'object').slice(0, 500).map(kitSan) }));
+// ---------- Mietpark direkt in Angebot oder Rechnung (ohne Packliste) ----------
+// d.to = 'offer' oder d.inv = Rechnungsentwurf. Preis = Tagesmiete × Berechnungsfaktor (Miettage).
+ACTIONS['gear-to-doc'] = async d => {
+  const o = ord(d.order); if (!o || isWorker()) return;
+  const inv = d.inv ? o.invoices.find(i => i.id === d.inv && !invIssued(i)) : null; if (d.inv && !inv) return;
+  const gl = gearList();
+  if (!gl.length) { if (await confirmDlg({ title: 'Mietpark ist leer', message: 'Legen Sie Ihr Equipment zuerst im Mietpark an (einzeln oder per CSV-Import).', confirm: 'Zum Mietpark', danger: false })) go('#/gear'); return; }
+  const rg = packRange(o), days = daysIn(rg), def = days <= 1 ? 1 : Math.round((1 + (days - 1) * 0.5) * 100) / 100;
+  const line = g => html`<div class="pick-line" data-name="${(g.name + ' ' + g.cat).toLowerCase()}"><label for="gd-${g.id}"><strong>${g.name}</strong><span class="small muted"> · ${g.rate ? eur(g.rate) + '/Tag' : 'keine Tagesmiete hinterlegt'} · Bestand ${g.qty}</span></label><input id="gd-${g.id}" class="qty" type="number" min="0" inputmode="numeric" name="g_${g.id}" placeholder="0"></div>`;
+  const r = await modal({ title: inv ? 'Mietpark in die Rechnung' : 'Mietpark ins Angebot', wide: true, submit: 'Übernehmen',
+    body: html`<input type="search" id="gd-q" placeholder="Suchen …" aria-label="Equipment suchen" data-input="pa-filter" data-none="Nichts gefunden.">
+      ${byCats(gl).map(([c, l]) => html`<details class="cat-group"><summary>${c} <span class="count">${l.length}</span></summary>${l.map(line)}</details>`)}
+      <div class="fields mt"><div><label for="gd-f">Berechnungsfaktor (Miettage)</label><input id="gd-f" name="f" value="${String(def).replace('.', ',')}" inputmode="decimal"></div>
+      <div><label for="gd-m">Darstellung</label><select id="gd-m" name="mode"><option value="each">Jede Position einzeln</option><option value="cat">Je Bereich zusammengefasst</option></select></div></div>
+      <p class="hint">${rg ? `Zeitraum ${fmtD(rg.from)}${rg.to !== rg.from ? ' – ' + fmtD(rg.to) : ''}: ${days} Tag${days === 1 ? '' : 'e'}. ` : ''}Vorschlag: 1. Tag voll, jeder weitere zur Hälfte. Preise lassen sich danach in jeder Position ändern.</p>`,
+    validate: dd => { const l = Object.entries(dd).filter(([k, v]) => k.startsWith('g_') && num(v) > 0).map(([k, v]) => [k.slice(2), Math.round(num(v, 100000))]); if (!l.length) throw new Error('Bitte bei mindestens einem Gerät eine Menge eintragen.'); return { l, f: num(dd.f, 365) || 1, mode: dd.mode }; } });
+  if (!r) return;
+  const rows = r.l.map(([id, n]) => { const g = gearById(id); return g ? { name: g.name, cat: g.cat, qty: n, rate: g.rate } : null; }).filter(Boolean), out = [];
+  const it = (title, qty, unit, price) => out.push({ id: uid(), title, unit, qty, price: Math.round(price * 100) / 100 });
+  if (r.mode === 'cat') byCats(rows).forEach(([c, l]) => it(`Mietpaket ${c}: ${l.map(x => `${x.qty}× ${x.name}`).join(', ')}`, 1, 'Psch', l.reduce((a, x) => a + x.qty * x.rate, 0) * r.f));
+  else rows.forEach(x => it(`Miete ${x.name}`, x.qty, 'Stk', x.rate * r.f));
+  if (inv) { inv.items = inv.items.filter(x => x.title || x.price).concat(out); audit('Mietpark in Rechnung', `${o.number}: ${out.length} Position(en)`); }
+  else { if (!o.offer) ACTIONS['offer-create']({ order: o.id }); out.forEach(x => o.offer.items.push({ ...x, basis: 'manual', mats: [] })); audit('Mietpark ins Angebot', `${o.number}: ${out.length} Position(en)`); }
+  persist(); rerender(); toast(`${out.length} Position(en) übernommen.`);
+};
 
 // ---- 23_inventory.js ----
 // ===================== Inventar: Einzelstücke, Inventarnummern, QR-Etiketten, Scannen, Inventur =====================
@@ -10481,6 +10540,95 @@ ACTIONS['navcfg-del'] = d => { const c = navCfgEdit(); if (c.items[+d.i] && c.it
 ACTIONS['navcfg-reset'] = async () => { if (!await confirmDlg({ title: 'Menü zurücksetzen?', message: 'Reihenfolge, Gruppen und ausgeblendete Punkte werden auf den Standard zurückgesetzt.', confirm: 'Zurücksetzen', danger: false })) return; delete state.settings.navCfg; persist(); renderNav(parseHash().name); rerender(); };
 CHANGES['navcfg-show'] = el => { const c = navCfgEdit(), s = new Set(c.hidden); if (el.checked) s.delete(el.dataset.k); else s.add(el.dataset.k); c.hidden = [...s]; navSave(c); rerender(); };
 CHANGES['navcfg-name'] = el => { const c = navCfgEdit(), i = +el.dataset.i; if (!c.items[i] || c.items[i][0] !== '|') return; const old = c.items[i].slice(1), nm = S(el.value, 40).trim().replace(/\|/g, ''); c.items[i] = '|' + nm; c.closed = c.closed.filter(x => x !== old); navSave(c); rerender(); };
+
+// ---- 45_tabs.js ----
+// ===================== Tabs (Desktop): mehrere Kunden, Aufträge, Angebote, Rechnungen gleichzeitig offen =====================
+// Gemeinsame Datei für StagePilot und HandwerkerPilot. Jeder Tab merkt sich eine Adresse (#/…) und die Scrollposition.
+// Der aktive Tab folgt der normalen Navigation. Strg/⌘-Klick oder Mittelklick auf einen Verweis öffnet ihn in einem neuen Tab,
+// „+“ dupliziert die aktuelle Ansicht. Nur auf großen Bildschirmen; die Liste bleibt auf diesem Gerät (keine Inhalte, nur Adressen).
+const DT_MAX = 12, DT_KEY = () => APP.name + '.tabs';
+const dtDesktop = () => matchMedia('(min-width: 721px)').matches;
+let dt = null, dtRestoreY = null;
+function dtLoad() {
+  if (dt) return dt;
+  dt = { tabs: [], active: '' };
+  try { const s = JSON.parse(localStorage.getItem(DT_KEY()) || 'null'); if (s && Array.isArray(s.tabs)) dt = { tabs: s.tabs.filter(t => t && typeof t.h === 'string' && /^#\/[a-z]/.test(t.h) && t.h.length < 300).slice(0, DT_MAX).map(t => ({ id: String(t.id || uid()), h: t.h, y: Math.max(0, Number(t.y) || 0) })), active: String(s.active || '') }; } catch { /* beschädigt – neu beginnen */ }
+  return dt;
+}
+function dtSave() { try { localStorage.setItem(DT_KEY(), JSON.stringify(dt)); } catch { /* voll/gesperrt – Tabs gelten dann nur bis zum Neuladen */ } }
+const dtCur = () => location.hash && /^#\/[a-z]/.test(location.hash) ? location.hash : '#/dashboard';
+const dtScroll = () => { const sc = shellScroll() ? document.querySelector('body>.layout') : null; return sc ? sc.scrollTop : window.scrollY; };
+const dtScrollTo = y => { const sc = shellScroll() ? document.querySelector('body>.layout') : null; if (sc) sc.scrollTop = y; else window.scrollTo(window.scrollX, y); };
+// Aktiven Tab an die aktuelle Adresse anpassen (wird bei jedem Seitenaufbau aufgerufen)
+function dtSync() {
+  const d = dtLoad(), h = dtCur();
+  let a = d.tabs.find(t => t.id === d.active);
+  if (!a) { a = d.tabs.find(t => t.h === h) || { id: uid(), h, y: 0 }; if (!d.tabs.includes(a)) d.tabs.push(a); d.active = a.id; }
+  if (a.h !== h) a.h = h;
+  dtSave(); return a;
+}
+// Beschriftung aus der Adresse: Kunde/Auftrag/Act mit Namen, sonst der Seitentitel
+function dtLabel(h) {
+  const m = /^#\/([a-z]+)(?:\/(.*))?$/.exec(h) || [], name = m[1] || 'dashboard'; let arg = ''; try { arg = m[2] ? decodeURIComponent(m[2]) : ''; } catch { arg = ''; }
+  const [id, sub, sel] = arg.split('/');
+  if (name === 'order' && id) {
+    const o = ord(id), t = typeof OTABS !== 'undefined' && sub ? (OTABS.find(x => x[0] === sub) || [])[1] : '', inv = o && sub === 'rechnung' && sel ? o.invoices.find(i => i.id === sel) : null;
+    if (inv) return { kind: inv.kind, text: `${inv.number || 'Entwurf'} · ${o.title || o.number}` };
+    return { kind: t || 'Auftrag', text: o ? o.title || o.number || 'Auftrag' : 'nicht gefunden' };
+  }
+  if (name === 'customer' && id) { const c = cust(id); return { kind: 'Kunde', text: c ? c.name || 'Kunde' : 'nicht gefunden' }; }
+  if (name === 'bands' && id && state.bands) { const b = state.bands.find(x => x.id === id); return { kind: 'Act', text: b ? b.name : 'nicht gefunden' }; }
+  return { kind: '', text: TITLES[name] || 'Seite' };
+}
+// Tab-Leiste über dem Inhalt (nur Desktop)
+function docTabsHtml() {
+  if (!dtDesktop() || !state) return '';
+  const d = dtLoad(); dtSync();
+  return html`<div class="doc-tabs" role="tablist" aria-label="Geöffnete Tabs">${d.tabs.map(t => { const l = dtLabel(t.h), on = t.id === d.active;
+    return html`<div class="doc-tab${on ? ' on' : ''}" role="presentation"><button type="button" role="tab" aria-selected="${on ? 'true' : 'false'}" class="doc-tab-go" data-act="dtab-go" data-id="${t.id}" title="${l.kind ? l.kind + ': ' : ''}${l.text}">${l.kind ? html`<span class="doc-tab-kind">${l.kind}</span>` : ''}<span class="doc-tab-text">${l.text}</span></button>${d.tabs.length > 1 ? html`<button type="button" class="doc-tab-x" data-act="dtab-close" data-id="${t.id}" aria-label="Tab schließen: ${l.text}">×</button>` : ''}</div>`; })}
+  <button type="button" class="doc-tab-new" data-act="dtab-new" title="Neuer Tab mit dieser Ansicht (Tipp: Strg/⌘-Klick oder Mittelklick auf einen Eintrag öffnet ihn in einem neuen Tab)" aria-label="Neuer Tab" ${d.tabs.length >= DT_MAX ? 'disabled' : ''}>+</button></div>`;
+}
+function dtActivate(t) {
+  const d = dtLoad(), cur = d.tabs.find(x => x.id === d.active);
+  if (cur) cur.y = dtScroll();
+  d.active = t.id; dtSave();
+  if (location.hash === t.h) { renderView(); dtScrollTo(t.y || 0); } else { dtRestoreY = t.y || 0; location.hash = t.h; }
+}
+// Neuer Tab (im Hintergrund wie im Browser), direkt neben dem aktiven
+function dtOpen(h, show) {
+  const d = dtLoad(); dtSync();
+  if (d.tabs.length >= DT_MAX) { toast(`Höchstens ${DT_MAX} Tabs – bitte erst einen schließen.`, 'info'); return; }
+  const t = { id: uid(), h, y: 0 }, i = d.tabs.findIndex(x => x.id === d.active);
+  d.tabs.splice(i + 1, 0, t); dtSave();
+  if (show) dtActivate(t); else { rerender(); toast(`In neuem Tab geöffnet: ${dtLabel(h).text}`, 'info'); }
+}
+ACTIONS['dtab-go'] = d => { const t = dtLoad().tabs.find(x => x.id === d.id); if (t && t.id !== dt.active) dtActivate(t); };
+ACTIONS['dtab-new'] = () => dtOpen(dtCur(), true);
+ACTIONS['dtab-close'] = d => {
+  const s = dtLoad(), i = s.tabs.findIndex(x => x.id === d.id); if (i < 0 || s.tabs.length < 2) return;
+  const was = s.tabs[i].id === s.active; s.tabs.splice(i, 1);
+  if (was) dtActivate(s.tabs[Math.min(i, s.tabs.length - 1)]); else { dtSave(); rerender(); }
+};
+// Nach dem Tab-Wechsel die gemerkte Scrollposition statt „nach oben“ (Aufruf aus dem hashchange-Ereignis)
+function dtTakeScroll() { if (dtRestoreY === null) return false; const y = dtRestoreY; dtRestoreY = null; dtScrollTo(y); requestAnimationFrame(() => dtScrollTo(y)); return true; }
+// Strg/⌘-Klick und Mittelklick auf App-Verweise → neuer Tab statt Browserfenster
+function dtLinkOf(e) {
+  const a = e.target.closest('a[href^="#/"], [data-go]'); if (!a || a.closest('.doc-tabs, nav.side, .tabbar')) return null;
+  return a.dataset.go ? '#/' + a.dataset.go : a.getAttribute('href');
+}
+document.addEventListener('click', e => {
+  if (!state || !dtDesktop() || !(e.ctrlKey || e.metaKey) || e.button !== 0) return;
+  const h = dtLinkOf(e); if (!h) return;
+  e.preventDefault(); e.stopImmediatePropagation(); dtOpen(h, e.shiftKey);
+}, true);
+document.addEventListener('auxclick', e => {
+  if (!state || !dtDesktop() || e.button !== 1) return;
+  const x = e.target.closest('.doc-tab'); if (x) { e.preventDefault(); const b = x.querySelector('[data-act=dtab-close]'); if (b) ACTIONS['dtab-close'](b.dataset); return; }
+  const h = dtLinkOf(e); if (!h) return;
+  e.preventDefault(); dtOpen(h, false);
+});
+// Mittelklick soll nicht das Scroll-Symbol des Browsers zeigen
+document.addEventListener('mousedown', e => { if (e.button === 1 && dtDesktop() && e.target.closest && (e.target.closest('.doc-tab') || dtLinkOf(e))) e.preventDefault(); });
 
 // ---- 99_boot.js ----
 // ===================== Start =====================
