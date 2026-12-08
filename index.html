@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IRJEnB88mmVWZnIzChDLIBpgc/MJVPAiXIOr8WziOo0='; style-src 'sha256-Fbix7JL1LXLrnDG5DsRhwu1okVYoEJe/mgEcx62zn5k='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Ihfq7ojZTfDBe+OEk5hMkgWPk0RatyeB6hhIDaxdY3E='; style-src 'sha256-hnUQQAvWyCRl7sqQfKz+lrbYh2GKrm5pZ33uR8CjsGQ='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -298,7 +298,7 @@ body.search-open #search-btn{border-color:var(--gold);color:var(--gold)}
 .timer-chip{padding:5px 9px;font-size:12px;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
 .layout{display:block;min-height:0}
 nav.side{display:none}
-body.nav-open nav.side{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start;position:fixed;z-index:45;left:0;right:0;bottom:var(--tabbar);top:auto;width:auto;height:auto;max-height:calc(100dvh - var(--tabbar) - 70px);overflow:auto;padding:10px 10px 14px;border:0;border-top:1px solid var(--line2);border-radius:18px 18px 0 0;background:var(--bg2);box-shadow:0 -12px 40px rgba(0,0,0,.45);animation:sheetUp .18s ease-out}
+body.nav-open nav.side{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start;position:fixed;z-index:45;left:0;right:0;bottom:var(--tabbar);top:auto;width:auto;height:auto;max-height:calc(100dvh - var(--tabbar) - var(--top-h,70px) - 10px);overflow:auto;padding:10px 10px 14px;border:0;border-top:1px solid var(--line2);border-radius:18px 18px 0 0;background:var(--bg2);box-shadow:0 -12px 40px rgba(0,0,0,.45);animation:sheetUp .18s ease-out}
 body.nav-open .nav-sheet-head{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;padding:2px 4px 4px}
 body.nav-open .nav-backdrop{touch-action:none;display:block;position:fixed;inset:0;bottom:var(--tabbar);z-index:44;background:var(--backdrop)}
 nav.side a{flex-direction:column;justify-content:center;gap:5px;font-size:12px;line-height:1.2;padding:10px 4px;margin:0;min-height:74px;text-align:center;border:1px solid var(--line);background:var(--panel);position:relative}
@@ -642,7 +642,10 @@ html.ios-app{height:auto;min-height:min(100lvh,calc(100% + env(safe-area-inset-t
 #print.pv .pv-src{position:absolute;left:-30000px;top:0;width:680px}
 #print.pv .pv-pages{display:flex;flex-direction:column;align-items:center;width:max-content;margin:0 auto}
 #print.pv .pv-page{position:relative;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.35);overflow:hidden;flex-shrink:0}
-#print.pv .pv-clip{position:absolute;width:680px;overflow:hidden}
+#print.pv .pv-area{position:absolute;width:680px}
+#print.pv .pv-clip{position:absolute;left:0;top:0;width:680px;overflow:hidden}
+#print.pv .pv-foot{position:absolute;left:0;right:0;bottom:0}
+#print.pv .pv-pno{position:absolute;right:0;bottom:100%;margin-bottom:4px;font-size:8pt;color:#555}
 #print.pv .pv-doc{width:680px}
 #print.pv .pv-no{color:#e5e7eb!important;font-size:12px;margin:6px 0 18px;text-align:center}
 #pv-bar{position:fixed;left:0;right:0;top:0;z-index:1001;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--panel);color:var(--text);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.2)}
@@ -658,6 +661,17 @@ body.previewing>*:not(#print):not(#pv-bar):not(#toasts){display:none!important}
 body.previewing .tabbar{display:none}
 @media (max-width:560px){#pv-bar .pv-hide-s{display:none}#pv-bar{gap:6px;padding-left:8px;padding-right:8px}#pv-bar .btn{padding-left:10px;padding-right:10px}}
 @media print{#pv-bar{display:none!important}}
+/* 1.0.54: Drucken aus der Vorschau – die Seiten so ausgeben, wie sie in der Vorschau/im PDF umbrechen */
+@media print{
+html.previewing,html.previewing body{background:#fff!important;overflow:visible!important}
+body.pv-printing>*:not(#print){display:none!important}
+body.pv-printing #print.pv{position:static!important;display:block!important;overflow:visible!important;padding:0!important;margin:0!important;background:#fff!important;width:auto!important;height:auto!important}
+body.pv-printing #print .pv-src,body.pv-printing #print .pv-no{display:none!important}
+body.pv-printing #print .pv-pages{zoom:1!important;width:auto!important;display:block!important;margin:0!important}
+body.pv-printing #print .pv-page{width:auto!important;height:auto!important;box-shadow:none!important;overflow:visible!important;margin:0!important}
+body.pv-printing #print .pv-page~.pv-page{break-before:page;page-break-before:always}
+body.pv-printing #print .pv-area{position:relative!important;left:0!important;top:0!important}
+}
 /* 1.0.13: Aufgabe – nur das Kästchen hakt ab, Tippen auf den Text öffnet die Aufgabe */
 .item.task .task-line{align-items:center;gap:4px}
 .task-box{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;margin:-8px 0 -8px -8px;cursor:pointer}
@@ -929,7 +943,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.53', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.54', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1579,7 +1593,7 @@ for (const ev of ['load', 'pageshow', 'resize']) window.addEventListener(ev, () 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { resetShell(); setTimeout(resetShell, 300); setTimeout(resetShell, 1000); } });
 setTimeout(resetShell, 500); setTimeout(resetShell, 1500);
 if (window.visualViewport) { let lastH = window.visualViewport.height; window.visualViewport.addEventListener('resize', () => { const h = window.visualViewport.height; if (h > lastH + 80) fixViewport(); lastH = h; }); }
-ACTIONS['nav-more'] = () => { const open = !document.body.classList.contains('nav-open'); closeNav(); document.body.classList.toggle('nav-open', open); renderNav(({ order: 'orders', customer: 'customers' })[parseHash().name] || parseHash().name); if (open && !TOUCH()) { const a = $('#nav a.active') || $('#nav a'); if (a) a.focus({ preventScroll: true }); } if (!open) fixViewport(); };
+ACTIONS['nav-more'] = () => { const open = !document.body.classList.contains('nav-open'); closeNav(); if (open) { const t = document.querySelector('body>.top'); document.documentElement.style.setProperty('--top-h', Math.ceil(t ? t.getBoundingClientRect().bottom : 70) + 'px'); } document.body.classList.toggle('nav-open', open); renderNav(({ order: 'orders', customer: 'customers' })[parseHash().name] || parseHash().name); if (open && !TOUCH()) { const a = $('#nav a.active') || $('#nav a'); if (a) a.focus({ preventScroll: true }); } if (!open) fixViewport(); };
 ACTIONS['nav-close'] = () => { closeNav(); fixViewport(); renderNav(({ order: 'orders', customer: 'customers' })[parseHash().name] || parseHash().name); };
 ACTIONS['search-toggle'] = () => { const open = !document.body.classList.contains('search-open'); document.body.classList.remove('nav-open'); document.body.classList.toggle('search-open', open); $('#search-btn').setAttribute('aria-expanded', String(open)); if (open) $('#g-search').focus({ preventScroll: true }); else fixViewport(); };
 document.addEventListener('click', e => { if (e.target.closest('#nav a') && document.body.classList.contains('nav-open')) closeNav(); });
@@ -3375,11 +3389,11 @@ ACTIONS['emp-del'] = async d => {
 ACTIONS['tpl-del'] = async d => { const t = state.catalog.templates.find(x => x.id === d.id); if (!t) return; if (!await confirmDlg({ title: 'Vorlage löschen?', message: `Die Vorlage „${t.title}“ wird gelöscht. Bereits angelegte Checklisten bleiben erhalten.`, confirm: 'Löschen' })) return; state.catalog.templates = state.catalog.templates.filter(x => x !== t); persist(); rerender(); };
 
 // ---------- Druckvorlagen ----------
-function letterHead(o, title, metaRows) {
+function letterHead(o, title, metaRows, fileTitle) {
   const s = state.settings, c = cust(o.customerId);
   const sender = [s.company, s.street, s.zipCity].filter(Boolean).join(' · ');
   return html`<div class="p-letter"><div class="p-addr">${sender ? html`<div class="p-sender">${sender}</div>` : ''}${c ? html`<div>${c.name}</div>${c.contact ? html`<div>${c.contact}</div>` : ''}<div>${c.street}</div><div>${[c.zip, c.city].filter(Boolean).join(' ')}</div>` : ''}</div>
-  <div class="p-company">${coLogo()}${s.company ? html`<strong>${s.company}</strong><br>` : ''}${[s.owner, s.street, s.zipCity, s.phone, s.email].filter(Boolean).map(x => html`${x}<br>`)}<table class="p-meta">${metaRows.map(([k, v]) => html`<tr><td>${k}</td><td>${v}</td></tr>`)}</table></div></div><h1>${title}</h1>`;
+  <div class="p-company">${coLogo()}${s.company ? html`<strong>${s.company}</strong><br>` : ''}${[s.owner, s.street, s.zipCity, s.phone, s.email].filter(Boolean).map(x => html`${x}<br>`)}<table class="p-meta">${metaRows.map(([k, v]) => html`<tr><td>${k}</td><td>${v}</td></tr>`)}</table></div></div><h1 data-title="${fileTitle || title}">${title}</h1>`;
 }
 function letterFoot() {
   const s = state.settings;
@@ -3389,7 +3403,7 @@ function letterFoot() {
 function offerDoc(o) {
   const of = o.offer, c = offerCalc(o);
   if (!of.items.length) throw new Error('Das Angebot enthält noch keine Positionen.');
-  const doc = html`${letterHead(o, `Angebot ${of.number}`, [['Angebots-Nr.', of.number], ['Datum', fmtD(of.date)], ['Gültig bis', fmtD(of.validUntil)], ['Auftrag', o.number]])}
+  const doc = html`${letterHead(o, 'Angebot', [['Angebots-Nr.', of.number], ['Datum', fmtD(of.date)], ['Gültig bis', fmtD(of.validUntil)], ['Auftrags-Nr.', o.number]], `Angebot ${of.number}`)}
   <p><strong>Veranstaltung:</strong> ${o.title}${o.start ? ' · ' + fmtD(o.start) : ''}${o.address ? ' · ' + o.address : ''}</p><p class="prewrap">${of.intro}</p>
   <table class="p-items"><thead><tr><th>Pos.</th><th>Leistung</th><th class="r">Menge</th><th>Einh.</th><th class="r">EP €</th><th class="r">GP €</th></tr></thead><tbody>${of.items.map((i, n) => html`<tr><td>${n + 1}</td><td class="prewrap">${i.title}</td><td class="r">${fmtN(i.qty)}</td><td>${i.unit}</td><td class="r">${fmtN(i.price, 2)}</td><td class="r">${(Math.round(i.qty * i.price * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>`)}</tbody></table>
   <table class="p-sum"><tr><td>Summe netto</td><td class="r">${eur(c.net0)}</td></tr>${c.disc ? html`<tr><td>Nachlass ${fmtN(of.discount)} %</td><td class="r">− ${eur(c.disc)}</td></tr><tr><td>Netto nach Nachlass</td><td class="r">${eur(c.net)}</td></tr>` : ''}${state.settings.smallBusiness ? '' : html`<tr><td>zzgl. ${c.rate} % USt.</td><td class="r">${eur(c.vat)}</td></tr>`}<tr class="p-total"><td>Gesamtbetrag</td><td class="r">${eur(c.gross)}</td></tr></table>
@@ -4886,7 +4900,11 @@ async function pdfCollect(root) {
     const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect(); if (!r.width && !r.height) continue;
     const x = r.left - ox, y = r.top - oy;
-    if (el.matches('tr,figure,.sign,.p-item,.p-sum,.p-total,img,h1,h2,h3')) units.push({ top: y, bottom: y + r.height });
+    if (el.matches('tr,figure,.sign,.p-item,.p-sum,.p-total,img,h1,h2,h3,.p-keep')) {
+      // Unterschriftszeile nicht allein auf eine neue Seite: mit dem Absatz davor zusammenhalten
+      const pv = el.matches('.sign') && el.previousElementSibling, pr = pv && pv.getBoundingClientRect();
+      units.push({ top: pr && pr.height && pr.height < 160 ? pr.top - oy : y, bottom: y + r.height, kwn: /^H[1-3]$/.test(el.tagName) });
+    }
     if (el.classList.contains('p-break')) breaks.push(y);
     const bg = pdfColor(cs.backgroundColor); if (bg && el !== root) prims.push({ t: 'rect', x, y, w: r.width, h: r.height, c: bg });
     for (const [side, bx, by, bw, bh] of [['Top', x, y, r.width, 0], ['Bottom', x, y + r.height, r.width, 0], ['Left', x, y, 0, r.height], ['Right', x + r.width, y, 0, r.height]]) {
@@ -4936,13 +4954,28 @@ async function pdfCollect(root) {
       prims.push({ t: 'text', x: q.left - ox, y: q.top - oy, h: q.height, s: word, fs, bold, italic, c, w: ul ? q.width : 0 });
     }
   }
-  return { prims, units, breaks, height: R.height };
+  // Fußzeile (Firmenangaben, Bank): steht sie am Ende des Dokuments, kommt sie unten auf jede Seite statt in den Textfluss.
+  // So entsteht keine Seite, auf der nur die Fußzeile steht, und Bankverbindung/Steuernummer stehen auf jedem Blatt.
+  const feet = root.querySelectorAll('.p-foot'); let foot = null, height = R.height;
+  if (feet.length === 1) {
+    const fr = feet[0].getBoundingClientRect(), ft = fr.top - oy;
+    if (R.bottom - fr.bottom < 2 && fr.height < PDF_CONTENT_H * 0.25 && fr.height > 0) {
+      foot = { h: fr.height, prims: [] };
+      for (let i = prims.length - 1; i >= 0; i--) if (prims[i].y >= ft - 0.5) { const q = prims.splice(i, 1)[0]; q.y -= ft; foot.prims.unshift(q); }
+      const prev = feet[0].previousElementSibling; height = prev ? prev.getBoundingClientRect().bottom - oy : ft;
+      for (let i = units.length - 1; i >= 0; i--) if (units[i].top >= ft - 0.5) units.splice(i, 1);
+    }
+  }
+  return { prims, units, breaks, height, foot };
 }
+const PDF_FOOT_GAP = 18; // Abstand zwischen Text und Fußzeile (CSS-px)
+const pdfFlowH = col => PDF_CONTENT_H - (col.foot ? col.foot.h + PDF_FOOT_GAP : 0);
 // Seitenumbrüche: keine Zeile, Tabellenzeile, kein Bild und keine Unterschriftenzeile zerschneiden
 function pdfPages(col) {
-  const H = PDF_CONTENT_H, starts = [0];
+  const H = pdfFlowH(col), starts = [0];
   const lines = col.prims.filter(p => p.t === 'text').map(p => ({ top: p.y, bottom: p.y + p.h }));
-  const items = [...col.units.filter(u => u.bottom - u.top < H * 0.9), ...lines].sort((a, b) => a.top - b.top);
+  // Überschriften nicht allein unten auf der Seite stehen lassen: mit dem Anfang des Folgetexts zusammenhalten
+  const items = [...col.units.filter(u => u.bottom - u.top < H * 0.9).map(u => u.kwn ? { top: u.top, bottom: Math.min(u.bottom + 48, col.height) } : u), ...lines].sort((a, b) => a.top - b.top);
   const forced = [...col.breaks].sort((a, b) => a - b);
   for (const u of items) {
     let s = starts[starts.length - 1];
@@ -4987,25 +5020,31 @@ function pdfXmp(title, producer, dt, att) {
 }
 async function buildPdf(root, title, opts = {}) {
   const att = opts.attach || null;
-  const col = await pdfCollect(root), starts = pdfPages(col), H = PDF_CONTENT_H;
-  const imgs = col.prims.filter(p => p.t === 'img'); imgs.forEach((p, i) => { p.name = '/Im' + (i + 1); });
+  const col = await pdfCollect(root), starts = pdfPages(col), H = pdfFlowH(col);
+  const imgs = [...col.prims, ...(col.foot ? col.foot.prims : [])].filter(p => p.t === 'img'); imgs.forEach((p, i) => { p.name = '/Im' + (i + 1); });
   const X = px => pdfNum(PDF_M + px * PDF_PX), Y = py => pdfNum(PDF_H - PDF_M - py * PDF_PX), L = v => pdfNum(v * PDF_PX);
   const pages = starts.map((s, pi) => {
     const e = Math.min(s + H, pi + 1 < starts.length ? starts[pi + 1] : Infinity), out = [`q ${pdfNum(PDF_M - 2)} ${pdfNum(PDF_M - 2)} ${pdfNum(PDF_W - 2 * PDF_M + 4)} ${pdfNum(PDF_H - 2 * PDF_M + 4)} re W n`], used = new Set();
-    for (const p of col.prims) {
-      const top = p.y, bot = p.y + (p.h || p.s || 0);
-      if (p.t === 'text' || p.t === 'box' || p.t === 'img') { if (top < s - 0.5 || top >= e - 0.5) continue; }
-      else if (bot <= s || top >= e) continue;
-      const y = p.y - s;
+    const draw = (p, y) => {
       if (p.t === 'rect') out.push(`${p.c} rg ${X(p.x)} ${Y(y + p.h)} ${L(Math.max(p.w, 0.6))} ${L(Math.max(p.h, 0.6))} re f`);
       else if (p.t === 'img') { used.add(p); out.push(`q ${L(p.w)} 0 0 ${L(p.h)} ${X(p.x)} ${Y(y + p.h)} cm ${p.name} Do Q`); }
       else if (p.t === 'box') out.push(`0 0 0 RG 0.6 w ${X(p.x)} ${Y(y + p.s)} ${L(p.s)} ${L(p.s)} re S` + (p.checked ? ` ${X(p.x + p.s * 0.2)} ${Y(y + p.s * 0.55)} m ${X(p.x + p.s * 0.42)} ${Y(y + p.s * 0.8)} l ${X(p.x + p.s * 0.85)} ${Y(y + p.s * 0.2)} l S` : ''));
       else {
-        const t = pdfText(p.s); if (!t) continue;
+        const t = pdfText(p.s); if (!t) return;
         const base = y + p.h * 0.81, size = pdfNum(p.fs * PDF_PX);
         out.push(`BT ${p.c} rg ${PDF_FONT(p.bold, p.italic)} ${size} Tf ${X(p.x)} ${Y(base)} Td (${t}) Tj ET`);
         if (p.w) out.push(`${p.c} rg ${X(p.x)} ${Y(base + p.fs * 0.12)} ${L(p.w)} 0.5 re f`);
       }
+    };
+    for (const p of col.prims) {
+      const top = p.y, bot = p.y + (p.h || p.s || 0);
+      if (p.t === 'text' || p.t === 'box' || p.t === 'img') { if (top < s - 0.5 || top >= e - 0.5) continue; }
+      else if (bot <= s || top >= e) continue;
+      draw(p, p.y - s);
+    }
+    if (col.foot) {
+      const fy = PDF_CONTENT_H - col.foot.h; col.foot.prims.forEach(p => draw(p, fy + p.y));
+      if (starts.length > 1) { const t = `Seite ${pi + 1} von ${starts.length}`, fs = 10.67; draw({ t: 'text', x: 680 - t.length * fs * 0.52, h: fs * 1.15, s: t, fs, bold: false, italic: false, c: '0.33 0.33 0.33' }, fy - fs * 1.15 - 4); }
     }
     out.push('Q');
     return { content: out.join('\n'), imgs: [...used] };
@@ -5075,8 +5114,10 @@ async function pdfPrepare(tpl, into) {
   return p;
 }
 const pdfName = title => (title.replace(/[^\wäöüÄÖÜß .-]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 80) || 'Dokument') + '.pdf';
+// Dokumenttitel (Dateiname, Vorschau): data-title der Überschrift, sonst ihr Text
+const docTitle = root => { const h1 = root.querySelector('h1'); return (h1 ? h1.dataset.title || h1.textContent : 'Dokument').trim().replace(/\s+/g, ' '); };
 async function pdfFrom(root, opts) {
-  const h1 = root.querySelector('h1'), title = (h1 ? h1.textContent : 'Dokument').trim().replace(/\s+/g, ' ');
+  const title = docTitle(root);
   return { blob: await buildPdf(root, title, opts), name: pdfName(title), title, zugferd: !!(opts && opts.attach) };
 }
 // Druckvorlage → PDF-Datei (ohne Vorschau)
@@ -5124,17 +5165,23 @@ async function printDoc(tpl, opts) {
   render(p, html`<div class="pv-src">${tpl}</div>`);
   const src = p.querySelector('.pv-src');
   await pdfPrepare(tpl, src);
-  const col = await pdfCollect(src), starts = pdfPages(col), H = PDF_CONTENT_H;
-  const h1 = src.querySelector('h1'), title = (h1 ? h1.textContent : 'Dokument').trim().replace(/\s+/g, ' ');
+  const col = await pdfCollect(src), starts = pdfPages(col), H = pdfFlowH(col);
+  const title = docTitle(src), footEl = col.foot ? src.querySelector('.p-foot') : null;
   pv = { tpl, returnFocus, full: false, pdf: null, pdfP: null };
   // Seiten: je ein Ausschnitt einer Kopie des Dokuments
   const pages = document.createElement('div'); pages.className = 'pv-pages';
   starts.forEach((s, i) => {
-    const end = i + 1 < starts.length ? Math.min(s + H, starts[i + 1]) : s + H;
+    const end = Math.min(s + H, i + 1 < starts.length ? starts[i + 1] : col.foot ? col.height : s + H);
     const page = document.createElement('div'); page.className = 'pv-page'; page.style.width = PV_PAGE_W + 'px'; page.style.height = PV_PAGE_H + 'px';
-    const clip = document.createElement('div'); clip.className = 'pv-clip'; Object.assign(clip.style, { left: PV_MARGIN + 'px', top: PV_MARGIN + 'px', height: Math.max(0, end - s) + 'px' });
+    const area = document.createElement('div'); area.className = 'pv-area'; Object.assign(area.style, { left: PV_MARGIN + 'px', top: PV_MARGIN + 'px', height: PDF_CONTENT_H + 'px' });
+    const clip = document.createElement('div'); clip.className = 'pv-clip'; clip.style.height = Math.max(0, end - s) + 'px';
     const doc = src.cloneNode(true); doc.className = 'pv-doc'; doc.removeAttribute('id'); doc.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); doc.style.transform = `translateY(${-s}px)`;
-    clip.appendChild(doc); page.appendChild(clip);
+    clip.appendChild(doc); area.appendChild(clip); page.appendChild(area);
+    if (footEl) { // Fußzeile unten auf jeder Seite, bei mehreren Seiten mit Seitenzahl
+      const fb = document.createElement('div'); fb.className = 'pv-foot'; fb.style.height = col.foot.h + 'px';
+      if (starts.length > 1) { const no = document.createElement('div'); no.className = 'pv-pno'; no.textContent = `Seite ${i + 1} von ${starts.length}`; fb.appendChild(no); }
+      const f = footEl.cloneNode(true); f.style.margin = '0'; fb.appendChild(f); area.appendChild(fb);
+    }
     const no = document.createElement('div'); no.className = 'pv-no'; no.textContent = `Seite ${i + 1} von ${starts.length}`;
     pages.append(page, no);
   });
@@ -5156,7 +5203,7 @@ async function printDoc(tpl, opts) {
     const b = e.target.closest('[data-pv]'); if (!b || !pv) return; const k = b.dataset.pv;
     if (k === 'close') return closePreview();
     if (k === 'zoom') { pv.full = !pv.full; return pvFit(); }
-    if (k === 'print') { const t = pv.tpl; closePreview(); return nativePrint(t); }
+    if (k === 'print') return pvPrint();
     if (k === 'pdf') {
       b.disabled = true;
       try {
@@ -5167,12 +5214,10 @@ async function printDoc(tpl, opts) {
     }
   });
 }
-async function nativePrint(tpl) {
-  const p = $('#print'); render(p, tpl); logoFill(p);
-  await Promise.all([...p.querySelectorAll('img[data-photo]')].map(async img => { try { const u = await photoUrl(img.dataset.photo); if (u) { img.src = u; await img.decode().catch(() => {}); } } catch { img.remove(); } }));
-  document.body.classList.add('printing');
-  const done = () => { document.body.classList.remove('printing'); p.innerHTML = ''; window.removeEventListener('afterprint', done); };
-  window.addEventListener('afterprint', done);
+// Drucken: genau die Seiten der Vorschau ausgeben (gleiche Umbrüche wie im PDF, nichts wird abgeschnitten)
+function pvPrint() {
+  const done = () => { document.body.classList.remove('pv-printing'); window.removeEventListener('afterprint', done); };
+  document.body.classList.add('pv-printing'); window.addEventListener('afterprint', done);
   window.print();
   setTimeout(() => { if (!matchMedia('print').matches) done(); }, 1500);
 }
@@ -5369,15 +5414,16 @@ function invDoc(o, inv, dun) {
   const s = inv.seller || sellerSnap(), b = inv.buyer || buyerSnap(cust(o.customerId) || newCustomer({ name: custName(o) })), c = invCalc(inv), money = v => eur(v);
   const sender = [s.company || s.owner, s.street, s.zipCity].filter(Boolean).join(' · ');
   const period = inv.serviceFrom && inv.serviceTo && inv.serviceFrom !== inv.serviceTo ? `${fmtD(inv.serviceFrom)} – ${fmtD(inv.serviceTo)}` : fmtD(inv.serviceTo || inv.serviceFrom);
-  const meta = [[dun ? 'Rechnungs-Nr.' : 'Rechnungs-Nr.', inv.number || 'Entwurf'], ['Rechnungsdatum', fmtD(inv.date)], ['Leistung', period], ['Auftrag', o.number]];
+  const meta = [[dun ? 'Rechnungs-Nr.' : 'Rechnungs-Nr.', inv.number || 'Entwurf'], ['Rechnungsdatum', fmtD(inv.date)], ['Leistung', period], ['Auftrags-Nr.', o.number]];
   if (inv.buyerRef) meta.push(['Ihre Referenz', inv.buyerRef]);
   if (dun) meta.unshift(['Datum', fmtD(dun.date)]);
   const sg = c.sign, line = i => r2(i.qty * i.price) * sg;
+  const head = dun ? `${DUN_LABEL[dun.level]} zu Rechnung ${inv.number}` : inv.kind === 'Stornorechnung' ? `Stornorechnung zu ${inv.cancelOf}` : inv.number ? inv.kind : `${inv.kind} (Entwurf)`;
   const title = dun ? `${DUN_LABEL[dun.level]} zu Rechnung ${inv.number}` : inv.kind === 'Stornorechnung' ? `Stornorechnung ${inv.number} zu ${inv.cancelOf}` : `${inv.kind} ${inv.number || '(Entwurf)'}`;
   const bank = [s.bankName, s.iban ? 'IBAN ' + s.iban.replace(/(.{4})/g, '$1 ').trim() : '', s.bic ? 'BIC ' + s.bic : ''].filter(Boolean).join(' · ');
   return html`<div class="p-letter"><div class="p-addr">${sender ? html`<div class="p-sender">${sender}</div>` : ''}<div>${b.name}</div>${b.contact ? html`<div>${b.contact}</div>` : ''}<div>${b.street}</div><div>${[b.zip, b.city].filter(Boolean).join(' ')}</div></div>
   <div class="p-company">${coLogo()}${s.company ? html`<strong>${s.company}</strong><br>` : ''}${[s.owner, s.street, s.zipCity, s.phone, s.email].filter(Boolean).map(x => html`${x}<br>`)}<table class="p-meta">${meta.map(([k, v]) => html`<tr><td>${k}</td><td>${v}</td></tr>`)}</table></div></div>
-  <h1>${title}</h1>${!invIssued(inv) ? html`<p><strong>ENTWURF – keine gültige Rechnung</strong></p>` : ''}
+  <h1 data-title="${title}">${head}</h1>${!invIssued(inv) ? html`<p><strong>ENTWURF – keine gültige Rechnung</strong></p>` : ''}
   <p><strong>Veranstaltung:</strong> ${o.title}${o.address ? ' · ' + o.address : ''}</p>
   ${dun ? html`<p class="prewrap">${dun.level === 1 ? 'Sehr geehrte Damen und Herren,\nsicher ist es Ihrer Aufmerksamkeit entgangen: Zu unserer unten genannten Rechnung konnten wir noch keinen (vollständigen) Zahlungseingang feststellen.' : 'Sehr geehrte Damen und Herren,\ntrotz unserer Zahlungserinnerung ist der unten genannte Betrag weiterhin offen. Wir bitten Sie, den Betrag nun umgehend zu überweisen.'}</p>
     <table class="p-sum"><tr><td>Rechnung ${inv.number} vom ${fmtD(inv.date)}, fällig ${fmtD(inv.dueDate)}</td><td class="r">${money(c.due)}</td></tr>${c.paid ? html`<tr><td>bereits gezahlt</td><td class="r">− ${money(c.paid)}</td></tr>` : ''}${c.fees ? html`<tr><td>Mahngebühren</td><td class="r">${money(c.fees)}</td></tr>` : ''}<tr class="p-total"><td>Offener Betrag</td><td class="r">${money(c.open)}</td></tr></table>
