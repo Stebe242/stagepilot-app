@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-/hL5S1o0OAi7dRaY2ID8CCzFO/tZNa2Adqtda4dBXxo='; style-src 'sha256-K9T9/kUsXWzmsAv+ucTNvhUFXc13lKgeyzTFDD/96og='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-QScJdvBQZ0GaoBDCs1qDfWf9IW3v0QVlg3A7GWFSp9s='; style-src 'sha256-K9T9/kUsXWzmsAv+ucTNvhUFXc13lKgeyzTFDD/96og='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -979,7 +979,7 @@ body.search-open .top-search{display:block}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.58', build: '2026-12-08', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.59', build: '2026-12-08', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -10521,8 +10521,8 @@ function navCfgSan(c) {
   const str = (a, n) => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string').slice(0, n).map(x => x.slice(0, 41));
   return { items: str(c.items, 80).filter(x => /^(\|[^|]*|[a-z]{2,20})$/.test(x)), hidden: str(c.hidden, 60).filter(x => /^[a-z]{2,20}$/.test(x)), closed: str(c.closed, 40) };
 }
-const NAV_DEFAULT = ['dashboard', 'sites', 'plan', 'customers', 'orders', 'offers', 'invoices', 'books', 'gear', 'tasks', '|',
-  'team', 'asks', 'times', 'payroll', '|', 'bands', 'checklists', 'photos', '|', 'catalog', 'settings', 'exports', 'backup', 'info'];
+const NAV_DEFAULT = ['dashboard', 'sites', 'plan', 'asks', 'customers', 'orders', 'offers', 'invoices', 'books', 'gear', 'tasks', '|',
+  'team', 'times', 'payroll', '|', 'bands', 'checklists', 'photos', '|', 'catalog', 'settings', 'exports', 'backup', 'info'];
 const navCfg = () => { const c = state.settings.navCfg; return c && typeof c === 'object' && Array.isArray(c.items) ? c : null; };
 const navLabel = k => { const n = NAV.find(x => x && x[0] === k); return n ? n[1] : k; };
 // Vollständige Reihenfolge: gespeicherte Einstellung (oder Standard), neue Menüpunkte (z. B. nach einem Update) kommen in die erste Gruppe
@@ -10609,8 +10609,11 @@ function dtLabel(h) {
   const [id, sub, sel] = arg.split('/');
   if (name === 'order' && id) {
     const o = ord(id), t = typeof OTABS !== 'undefined' && sub ? (OTABS.find(x => x[0] === sub) || [])[1] : '', inv = o && sub === 'rechnung' && sel ? o.invoices.find(i => i.id === sel) : null;
-    if (inv) return { kind: inv.kind, text: `${inv.number || 'Entwurf'} · ${o.title || o.number}` };
-    return { kind: t || 'Auftrag', text: o ? o.title || o.number || 'Auftrag' : 'nicht gefunden' };
+    // Oben die Art mit Nummer (Auftrag A-…, Angebot AN-…, Rechnung RE-…), darunter der Name
+    if (inv) return { kind: `${inv.kind === 'Stornorechnung' ? 'Storno' : inv.kind} ${inv.number || '(Entwurf)'}`, text: o.title || o.number };
+    if (!o) return { kind: t || 'Auftrag', text: 'nicht gefunden' };
+    const no = sub === 'angebot' ? (o.offer && o.offer.number) || '' : o.number || '';
+    return { kind: `${t || 'Auftrag'}${no ? ' ' + no : ''}`, text: o.title || o.number || 'Auftrag' };
   }
   if (name === 'customer' && id) { const c = cust(id); return { kind: 'Kunde', text: c ? c.name || 'Kunde' : 'nicht gefunden' }; }
   if (name === 'bands' && id && state.bands) { const b = state.bands.find(x => x.id === id); return { kind: 'Act', text: b ? b.name : 'nicht gefunden' }; }
