@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5LgNGLmkL5u6s5XPSrwBeU0V5w/B43twlVPEoUv/PQc='; style-src 'sha256-egndzhqWGNxo28/Rx+gQmR4u7kmlxc4bjQEh8hMOs44='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lFPIIKcJXY3gGJ0v6QM0z+Ttd/Gha6/UDI0ovqWGBiQ='; style-src 'sha256-egndzhqWGNxo28/Rx+gQmR4u7kmlxc4bjQEh8hMOs44='; img-src 'self' data: blob:; connect-src 'self' https://whvisvecfcaicujadtkn.supabase.co https://photon.komoot.io https://routing.openstreetmap.de; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f151c">
@@ -915,7 +915,7 @@ tr.sum td{border-top:2px solid var(--line2)}
 (() => {
 // ---- 01_core.js ----
 // ===================== Konfiguration =====================
-const APP = Object.freeze({ name: 'StagePilot', version: '1.0.48', build: '2026-12-07', stage: '' });
+const APP = Object.freeze({ name: 'StagePilot', version: '1.0.49', build: '2026-12-07', stage: '' });
 // Herstellerangaben (CRA Anhang II)
 const VENDOR = Object.freeze({
   name: 'Stephan Zander',
@@ -1394,16 +1394,31 @@ function renderView() {
   if (name === 'backup') { renderSnapshotBox(); renderAutoVersions(); renderAutoFolder(); }
   updateTimerChip(); renderCloudChip();
 }
-// Nach einer Datenänderung neu zeichnen und Fokus möglichst erhalten (Tastaturbedienung).
+// Merkt sich den zuletzt angetippten Knopf: Safari (iPhone) fokussiert Knöpfe beim Antippen nicht.
+let lastTap = null, lastTapAt = 0, userScrollAt = 0;
+for (const ev of ['touchmove', 'wheel', 'keydown']) document.addEventListener(ev, () => { userScrollAt = Date.now(); }, { passive: true });
+const anchorSel = a => {
+  for (const k of ['id', 'data-change', 'data-act', 'data-input']) { const v = a.getAttribute(k); if (!v) continue;
+    return `[${k}="${CSS.escape(v)}"]` + (k === 'id' ? '' : [...a.attributes].filter(x => x.name.startsWith('data-') && x.name !== k && x.value.length < 200).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('')); }
+  return null;
+};
+// Nach einer Datenänderung neu zeichnen: Fokus und Bildschirmposition bleiben erhalten (der angetippte Knopf bleibt, wo er war).
 function rerender() {
-  const a = document.activeElement; let sel = null;
-  if (a && a !== document.body && a.closest('#view')) {
-    const keys = ['id', 'data-change', 'data-act', 'data-input'];
-    for (const k of keys) { const v = a.getAttribute(k); if (v) { sel = `[${k}="${CSS.escape(v)}"]` + (a.dataset.id ? `[data-id="${CSS.escape(a.dataset.id)}"]` : ''); break; } }
-  }
+  const a = document.activeElement, view = $('#view'), focusIn = a && a !== document.body && view && view.contains(a);
+  const anc = focusIn ? a : (lastTap && Date.now() - lastTapAt < 3000 && view && view.contains(lastTap) ? lastTap : null);
+  const sel = anc ? anchorSel(anc) : null, nth = sel ? [...document.querySelectorAll('#view ' + sel)].indexOf(anc) : -1, y0 = anc ? anc.getBoundingClientRect().top : null;
+  const sc = shellScroll() ? document.querySelector('body>.layout') : null, top0 = sc ? sc.scrollTop : window.scrollY;
   renderView();
+  const el = sel ? document.querySelectorAll('#view ' + sel)[Math.max(0, nth)] || null : null;
+  if (sc) sc.scrollTop = top0; else window.scrollTo(window.scrollX, top0);
+  if (el && y0 !== null) { const d = el.getBoundingClientRect().top - y0; if (Math.abs(d) >= 1) { if (sc) sc.scrollTop += d; else window.scrollBy(0, d); } }
+  if (anc === lastTap && el) lastTap = el;
+  // Safari setzt die Scrollposition nach dem Austausch des Inhalts manchmal verzögert zurück – ohne Wischen sofort wieder hinstellen.
+  const want = sc ? sc.scrollTop : window.scrollY, t0 = userScrollAt;
+  const hold = () => { if (userScrollAt !== t0) return; const cur = sc ? sc.scrollTop : window.scrollY; if (Math.abs(cur - want) > 30) { if (sc) sc.scrollTop = want; else window.scrollTo(window.scrollX, want); } };
+  requestAnimationFrame(hold); setTimeout(hold, 60); setTimeout(hold, 250);
   // Auf Touch-Geräten Eingabefelder und Auswahllisten nicht neu fokussieren – sonst öffnet iOS die Liste bzw. Tastatur sofort wieder.
-  if (sel) { const el = document.querySelector('#view ' + sel); if (el && !(TOUCH() && isField(el))) el.focus({ preventScroll: true }); }
+  if (focusIn && el && !(TOUCH() && isField(el))) el.focus({ preventScroll: true });
 }
 // Tabellen auf dem Handy als Karten darstellen: jede Zelle erhält die Spaltenüberschrift als Beschriftung
 function stackTables(root) {
@@ -1437,7 +1452,7 @@ document.addEventListener('click', e => {
   const goEl = e.target.closest('[data-go]');
   if (goEl) { e.preventDefault(); if (goEl.dataset.go === 'orders') { ui.oFilter = goEl.dataset.filter || 'Alle'; ui.oQuery = ''; } else if (goEl.dataset.go === 'offers') ui.offFilter = goEl.dataset.filter || 'Alle'; go('#/' + goEl.dataset.go); return; }
   const b = e.target.closest('[data-act]');
-  if (!b || b.disabled) return;
+  if (!b || b.disabled) return; lastTap = b; lastTapAt = Date.now();
   const fn = ACTIONS[b.dataset.act]; if (!fn) return;
   e.preventDefault();
   Promise.resolve().then(() => fn(b.dataset, b)).catch(handleErr);
