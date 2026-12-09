@@ -1,5 +1,5 @@
 // StagePilot Service Worker – Offline-Betrieb. Speichert nur die App-Dateien, keine Nutzerdaten.
-const CACHE = 'stagepilot-1.0.81';
+const CACHE = 'stagepilot-1.0.82';
 const OCR_CACHE = 'stagepilot-ocr-1'; // Texterkennung: wird beim ersten Einlesen gespeichert und bleibt über Updates erhalten
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
@@ -53,9 +53,13 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const go = (e.notification.data && e.notification.data.url) || '#/';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+  // Ziel merken: iPhone/iPad liefern die Nachricht an eine ruhende App oft nicht aus und öffnen ohne „#…“.
+  // Die App liest das Ziel beim Start, beim Zurückkehren und nach dem Entsperren (pushGoCheck in 41_push.js).
+  e.waitUntil((async () => {
+    try { await (await caches.open('pushgo:' + self.registration.scope)).put('go', new Response(JSON.stringify({ go, at: Date.now() }))); } catch { /* egal */ }
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const c = list.find(x => x.url.startsWith(self.registration.scope));
     if (c) { c.postMessage({ go }); return c.focus(); }
     return self.clients.openWindow(new URL('./' + go, self.registration.scope).href);
-  }));
+  })());
 });
