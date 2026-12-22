@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xaC0ghz9Jn2SLDPSqDufmdqg7+nGFtiLGUp+E9zuSZc='; style-src 'sha256-ulPmPkStIHEh1OCBBrbbeM+Z+3zDt0BfK/zFAhqxxtY='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-61Pk/SsdgWX1LHfn6h7NYO28Gw4ClKPlV1BKq2DVXvw='; style-src 'sha256-ulPmPkStIHEh1OCBBrbbeM+Z+3zDt0BfK/zFAhqxxtY='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>StagePilot</title>
@@ -126,7 +126,7 @@ const QR = (() => {
 })();
 
 // ===================== Gast-Seite: Links für Kunden und Gäste (ohne Konto) =====================
-// Gleiche Datei in HandwerkerPilot und StagePilot. Wird von build-gast.js zu gast.html gebaut.
+// Wird von build-gast.js zu gast.html gebaut.
 // Link: gast.html#<Link-Nr. 22 Zeichen><Schlüssel 22 Zeichen>[.s]  – der Teil hinter # verlässt den Browser nie.
 // Inhalte und Einsendungen sind mit dem Schlüssel aus dem Link verschlüsselt (AES-GCM); der Server sieht nur Chiffrate.
 'use strict';
@@ -232,22 +232,26 @@ function offerCard(of) {
     of.intro ? h('p', { class: 'pre', text: of.intro }) : null, h('div', { class: 'scroll' }, items), sums,
     of.notes ? h('p', { class: 'small pre', text: of.notes }) : null, of.outro ? h('p', { class: 'pre', text: of.outro }) : null,
     of.agb && of.agb.x ? h('details', { class: 'agb' }, h('summary', { text: `${of.agb.t}${of.agb.d ? ' (Stand ' + fmtDate(of.agb.d) + ')' : ''}` }), h('div', { class: 'pre small', text: of.agb.x })) : null,
+    of.wdr && of.wdr.x ? h('details', { class: 'agb', id: 'wdr-text' }, h('summary', { text: 'Widerrufsbelehrung für Verbraucher' }), h('div', { class: 'pre small', text: of.wdr.x })) : null,
     h('div', { class: 'row noprint' }, btn('Drucken / als PDF speichern', () => window.print())), out);
   if (answered) { msg(out, answered.kind === 'accept' ? `Angenommen am ${fmtTs(answered.at)}. Vielen Dank für Ihren Auftrag!` : `Abgelehnt am ${fmtTs(answered.at)}.`, 'ok'); return box; }
   if (of.valid && of.valid < new Date().toISOString().slice(0, 10)) { msg(out, 'Dieses Angebot ist abgelaufen. Bitte sprechen Sie uns an.', 'warn'); return box; }
-  const name = h('input', { autocomplete: 'name', maxlength: 120, required: true }), pad = signPad(), ok = h('input', { type: 'checkbox' }), okAgb = of.agb && of.agb.x ? h('input', { type: 'checkbox', id: 'ok-agb' }) : null;
+  const name = h('input', { autocomplete: 'name', maxlength: 120, required: true }), pad = signPad(), ok = h('input', { type: 'checkbox' }), okAgb = of.agb && of.agb.x ? h('input', { type: 'checkbox', id: 'ok-agb' }) : null,
+    early = of.wdr && of.wdr.s && of.wdr.s <= new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10) ? h('input', { type: 'checkbox', id: 'ok-early' }) : null; // Leistung beginnt schon in der Widerrufsfrist
   const accept = h('div', { class: 'accept noprint' }, h('h3', { text: 'Angebot annehmen' }), field('Ihr Name *', name),
     h('div', { class: 'field' }, h('span', { text: 'Unterschrift *' }), pad.el, h('button', { type: 'button', class: 'link', onclick: pad.clear, text: 'Unterschrift löschen' })),
     h('label', { class: 'check' }, ok, ` Ich nehme das Angebot ${of.number} über ${of.sums[of.sums.length - 1][1]} verbindlich an.`),
-    okAgb ? h('label', { class: 'check' }, okAgb, ' Ich habe die oben stehenden Allgemeinen Geschäfts- und Mietbedingungen gelesen und bin einverstanden.') : null, out);
+    okAgb ? h('label', { class: 'check' }, okAgb, ' Ich habe die oben stehenden Allgemeinen Geschäfts- und Mietbedingungen gelesen und bin einverstanden.') : null,
+    of.wdr ? h('p', { class: 'small muted', text: 'Als Verbraucher haben Sie ein Widerrufsrecht. Einzelheiten stehen oben in der Widerrufsbelehrung.' }) : null,
+    early ? h('label', { class: 'check' }, early, h('span', { text: of.wdr.e + ' (Ihr Termin liegt innerhalb der Widerrufsfrist. Ohne dieses Häkchen melden wir uns vor dem Einsatz bei Ihnen.)' })) : null, out);
   const send = async (kind, extra) => {
     const hash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(JSON.stringify(of)))));
-    await post(kind, { name: name.value.trim().slice(0, 120), hash, number: of.number, ...extra });
+    await post(kind, { name: name.value.trim().slice(0, 120), hash, number: of.number, ...(of.wdr && kind === 'accept' ? { wdr: of.wdr.d, ...(early ? { early: early.checked } : {}) } : {}), ...extra });
   };
-  accept.append(h('div', { class: 'row' }, btn('Verbindlich annehmen', async e => {
+  accept.append(h('div', { class: 'row' }, btn('Zahlungspflichtig beauftragen', async e => {
     try {
       if (!name.value.trim()) throw new Error('Bitte Ihren Namen eintragen.'); if (pad.empty()) throw new Error('Bitte unterschreiben.'); if (!ok.checked) throw new Error('Bitte das Kästchen „verbindlich annehmen“ anhaken.'); if (okAgb && !okAgb.checked) throw new Error('Bitte den Mietbedingungen zustimmen.');
-      e.target.disabled = true; await send('accept', { sig: pad.png() }); accept.replaceChildren(out); msg(out, 'Vielen Dank! Das Angebot ist angenommen. Sie erhalten in Kürze eine Auftragsbestätigung.');
+      e.target.disabled = true; await send('accept', { sig: pad.png() }); accept.replaceChildren(out); msg(out, 'Vielen Dank! Das Angebot ist angenommen. Sie erhalten in Kürze eine Auftragsbestätigung.'); if (DATA.wd) box.after(withdrawCard());
     } catch (x) { e.target.disabled = false; msg(out, x.message, 'err'); }
   }, 'primary'), btn('Ablehnen …', async e => {
     const why = prompt('Schade! Möchten Sie uns kurz sagen, warum? (optional)'); if (why === null) return;
@@ -258,10 +262,36 @@ function offerCard(of) {
   return box;
 }
 
+// ---------- Vertrag widerrufen (§ 356a BGB): Schaltfläche → Angaben → „Widerruf bestätigen“ ----------
+function withdrawCard() {
+  const wd = DATA.wd, co = DATA.co || {}, out = h('div', { 'aria-live': 'polite' }), box = card('Vertrag widerrufen'); box.id = 'withdraw';
+  const done = w => box.replaceChildren(h('h2', { text: 'Vertrag widerrufen' }), h('p', { class: 'note ok', role: 'status', text: `Ihr Widerruf ist am ${fmtTs(w.at)} Uhr eingegangen. Sie erhalten die Eingangsbestätigung per E-Mail an ${w.email}.` }),
+    h('div', { class: 'row' }, btn('Nachweis speichern', () => {
+      const t = `Widerruf\n\nAn: ${[co.name, co.owner, co.street, co.zipCity].filter(Boolean).join(', ')}\nVon: ${w.name} (${w.email})\nVertrag: ${DATA.title}, Angebot ${w.number}\nErklärung: Hiermit widerrufe ich den oben genannten Vertrag.${w.text ? '\nZusatz: ' + w.text : ''}\nEingegangen am: ${fmtTs(w.at)} Uhr\n`;
+      const a = h('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' })), download: 'Widerruf.txt' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    })));
+  if (mem().wdr) { done(mem().wdr); return box; }
+  const intro = h('p', { class: 'muted', text: 'Als Verbraucher können Sie den Vertrag innerhalb der Widerrufsfrist hier widerrufen. Die Frist steht in der Widerrufsbelehrung.' });
+  if (!SHARE.open) { box.append(intro, h('p', {}, 'Bitte senden Sie Ihren Widerruf per E-Mail an ', h('a', { href: 'mailto:' + (co.email || ''), text: co.email || co.name || 'uns' }), '.')); return box; }
+  const row = h('div', { class: 'row' }, btn('Vertrag widerrufen', () => {
+    const name = h('input', { autocomplete: 'name', maxlength: 120, id: 'wd-name' }), num = h('input', { maxlength: 40, id: 'wd-num' }), mail = h('input', { type: 'email', autocomplete: 'email', maxlength: 200, id: 'wd-mail' }), txt = h('textarea', { rows: 2, maxlength: 1000 }); num.value = wd.number || '';
+    row.replaceWith(h('div', {}, field('Ihr Name *', name), field('Vertrag (Angebotsnummer) *', num), field('E-Mail für die Eingangsbestätigung *', mail), field('Zusatz (optional, z. B. nur ein Teil des Vertrags)', txt),
+      h('p', { text: `Hiermit widerrufe ich den Vertrag „${DATA.title}“.` }), h('div', { class: 'row' }, btn('Widerruf bestätigen', async e => {
+        try {
+          const w = { name: name.value.trim(), number: num.value.trim(), email: mail.value.trim(), text: txt.value.trim() };
+          if (!w.name) throw new Error('Bitte Ihren Namen eintragen.'); if (!w.number) throw new Error('Bitte die Angebotsnummer eintragen.'); if (!mail.checkValidity() || !w.email) throw new Error('Bitte eine gültige E-Mail-Adresse eintragen.');
+          e.target.disabled = true; const r = await post('msg', { wdr: true, ...w }); const full = { ...w, at: (r && r.at) || new Date().toISOString() }; remember({ wdr: full }); done(full);
+        } catch (x) { e.target.disabled = false; msg(out, x.message, 'err'); }
+      }, 'primary')))); name.focus();
+  }));
+  box.append(intro, row, out); return box;
+}
+
 // ---------- Kundenportal ----------
 function portal() {
   const d = DATA, parts = [];
   if (d.offer) parts.push(offerCard(d.offer));
+  if (d.wd && SHARE.answered && SHARE.answered.kind === 'accept' && (!d.wd.until || d.wd.until >= new Date().toISOString().slice(0, 10))) parts.push(withdrawCard());
   if (d.info && d.info.length) parts.push(card('Eckdaten', h('dl', { class: 'kv' }, d.info.map(([k, v]) => [h('dt', { text: k }), h('dd', { class: 'pre', text: v })]))));
   if (d.run && d.run.length) parts.push(card('Ablaufplan', h('div', { class: 'scroll' }, h('table', { class: 'items' }, h('tbody', {}, d.run.map(r => h('tr', {}, h('td', { class: 'nowrap', text: r[0] }), h('td', { text: r[1] }), h('td', { class: 'muted', text: r[2] || '' }))))))));
   if (d.form && d.form.length) {
