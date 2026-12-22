@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rsRB2pH0nkQ3nM3CnekQS3I/VNq//X9Fw12Rw0ml/zI='; style-src 'sha256-ulPmPkStIHEh1OCBBrbbeM+Z+3zDt0BfK/zFAhqxxtY='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xaC0ghz9Jn2SLDPSqDufmdqg7+nGFtiLGUp+E9zuSZc='; style-src 'sha256-ulPmPkStIHEh1OCBBrbbeM+Z+3zDt0BfK/zFAhqxxtY='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>StagePilot</title>
@@ -231,20 +231,22 @@ function offerCard(of) {
   const box = card(`Angebot ${of.number}`, h('p', { class: 'muted', text: `vom ${fmtDate(of.date)}${of.valid ? ' · gültig bis ' + fmtDate(of.valid) : ''}` }),
     of.intro ? h('p', { class: 'pre', text: of.intro }) : null, h('div', { class: 'scroll' }, items), sums,
     of.notes ? h('p', { class: 'small pre', text: of.notes }) : null, of.outro ? h('p', { class: 'pre', text: of.outro }) : null,
+    of.agb && of.agb.x ? h('details', { class: 'agb' }, h('summary', { text: `${of.agb.t}${of.agb.d ? ' (Stand ' + fmtDate(of.agb.d) + ')' : ''}` }), h('div', { class: 'pre small', text: of.agb.x })) : null,
     h('div', { class: 'row noprint' }, btn('Drucken / als PDF speichern', () => window.print())), out);
   if (answered) { msg(out, answered.kind === 'accept' ? `Angenommen am ${fmtTs(answered.at)}. Vielen Dank für Ihren Auftrag!` : `Abgelehnt am ${fmtTs(answered.at)}.`, 'ok'); return box; }
   if (of.valid && of.valid < new Date().toISOString().slice(0, 10)) { msg(out, 'Dieses Angebot ist abgelaufen. Bitte sprechen Sie uns an.', 'warn'); return box; }
-  const name = h('input', { autocomplete: 'name', maxlength: 120, required: true }), pad = signPad(), ok = h('input', { type: 'checkbox' });
+  const name = h('input', { autocomplete: 'name', maxlength: 120, required: true }), pad = signPad(), ok = h('input', { type: 'checkbox' }), okAgb = of.agb && of.agb.x ? h('input', { type: 'checkbox', id: 'ok-agb' }) : null;
   const accept = h('div', { class: 'accept noprint' }, h('h3', { text: 'Angebot annehmen' }), field('Ihr Name *', name),
     h('div', { class: 'field' }, h('span', { text: 'Unterschrift *' }), pad.el, h('button', { type: 'button', class: 'link', onclick: pad.clear, text: 'Unterschrift löschen' })),
-    h('label', { class: 'check' }, ok, ` Ich nehme das Angebot ${of.number} über ${of.sums[of.sums.length - 1][1]} verbindlich an.`), out);
+    h('label', { class: 'check' }, ok, ` Ich nehme das Angebot ${of.number} über ${of.sums[of.sums.length - 1][1]} verbindlich an.`),
+    okAgb ? h('label', { class: 'check' }, okAgb, ' Ich habe die oben stehenden Allgemeinen Geschäfts- und Mietbedingungen gelesen und bin einverstanden.') : null, out);
   const send = async (kind, extra) => {
     const hash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(JSON.stringify(of)))));
     await post(kind, { name: name.value.trim().slice(0, 120), hash, number: of.number, ...extra });
   };
   accept.append(h('div', { class: 'row' }, btn('Verbindlich annehmen', async e => {
     try {
-      if (!name.value.trim()) throw new Error('Bitte Ihren Namen eintragen.'); if (pad.empty()) throw new Error('Bitte unterschreiben.'); if (!ok.checked) throw new Error('Bitte das Kästchen „verbindlich annehmen“ anhaken.');
+      if (!name.value.trim()) throw new Error('Bitte Ihren Namen eintragen.'); if (pad.empty()) throw new Error('Bitte unterschreiben.'); if (!ok.checked) throw new Error('Bitte das Kästchen „verbindlich annehmen“ anhaken.'); if (okAgb && !okAgb.checked) throw new Error('Bitte den Mietbedingungen zustimmen.');
       e.target.disabled = true; await send('accept', { sig: pad.png() }); accept.replaceChildren(out); msg(out, 'Vielen Dank! Das Angebot ist angenommen. Sie erhalten in Kürze eine Auftragsbestätigung.');
     } catch (x) { e.target.disabled = false; msg(out, x.message, 'err'); }
   }, 'primary'), btn('Ablehnen …', async e => {
