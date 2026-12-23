@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-G6vkqZfEvKlkl80s7j4LwRufja68IQjP0i+ooGp1wVU='; style-src 'sha256-u+dGAnmiBDJyefvP4oYNX+1+7wxacJ8b4jn0o4/s+no='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Na3+4yNPL3IWFPV7FW0VFEEBJtbLeD4VEYIB8vZzOLs='; style-src 'sha256-JaTJkVRtccdrEDLwObXXSumCAJIOsRsdECCCEngwhg0='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>StagePilot</title>
@@ -51,12 +51,15 @@ body.show{background:#000;color:#fff;overflow:hidden}
 .cap{position:absolute;left:24px;bottom:20px;font-size:1.6rem;text-shadow:0 1px 6px #000}
 .show-qr{position:absolute;right:20px;bottom:20px;width:170px;background:#fff;color:#000;border-radius:12px;padding:8px;text-align:center;font-size:.85rem;font-weight:600}
 .stage .hint{position:absolute;top:12px;left:0;right:0;text-align:center;opacity:.45;font-size:.85rem}
-@media print{body{background:#fff}.noprint,.foot,.card:not(:first-of-type){display:none!important}.card{border:0;box-shadow:none;padding:0}main{max-width:none}}
+@media print{body{background:#fff}.noprint,.foot,.card:not(.printme){display:none!important}.card{border:0;box-shadow:none;padding:0}main{max-width:none}}
 .cat-pick{margin:2px 0 12px}.cat-panel{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;max-height:560px;overflow:auto}.cat-panel input[type=search]{margin-bottom:6px}
 .cat-g summary{font-weight:600;padding:9px 0;cursor:pointer}.cat-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 4px;border-top:1px solid var(--line)}.cat-row.on{background:#eef4ff;border-radius:8px}
 .cat-n{flex:1;min-width:0;overflow-wrap:anywhere}.stepper{display:flex;align-items:center;gap:4px;flex:none}.stepper .st{width:40px;height:40px;border:1px solid #c5cbd6;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:1.2rem;cursor:pointer}
 .stepper .qty{width:62px;text-align:center;padding:6px 4px;min-height:40px}.cat-sum p{margin:8px 0 0}
 .ask{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.ask .w-main{min-width:180px}.ask-in{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ask-in .btn{min-width:64px}.ask-in .btn.on{background:var(--acc);border-color:var(--acc);color:#fff}.ask-in .qty{width:76px;display:inline-block;margin-left:4px}#sent{margin:0 0 14px}
+.inv-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.inv-head h2{margin:0}.tag{border-radius:99px;padding:3px 11px;font-size:.85rem;font-weight:600;background:#eceff3;color:#344054}.tag.ok{background:#dcf5e6;color:#0b6235}.tag.warn{background:#fff0d6;color:#8a4b00}
+.pay-sum strong{font-size:1.5rem}.pay{border-top:1px solid var(--line);margin-top:14px}.pay-in{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}.pay-qr{margin:0;width:190px;text-align:center;background:#fff}.pay .kv{flex:1 1 280px;align-items:center}.pay .kv{grid-template-columns:1fr}.pay .kv dt{font-size:.85rem;margin-bottom:-4px}.pay .kv dd{display:flex;gap:10px;align-items:center;justify-content:space-between;overflow-wrap:anywhere;border-bottom:1px solid var(--line);padding-bottom:6px;font-weight:600}.inv-head~details{margin-top:10px}.sel{user-select:all}
+.btn.small{min-height:36px;padding:4px 10px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -140,23 +143,49 @@ const unb64u = s => unb64(String(s).replace(/-/g, '+').replace(/_/g, '/') + '===
 const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 const uuidOf = b => { const h = hex(b); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
 
+// ---------- Englisch (Kunde mit Sprache „Englisch“, nur Kundenportal) ----------
+// Übersetzt werden nur feste Texte dieser Seite. Alles, was der Betrieb geschrieben hat, bleibt, wie es ist.
+let LANG = 'de'; const TR_ATTR = new Set(['text', 'placeholder', 'aria-label']);
+const EN = {
+  'Pos.': 'Item', Leistung: 'Description', Menge: 'Qty', Einzelpreis: 'Price', Gesamt: 'Total', 'Drucken / als PDF speichern': 'Print / save as PDF', 'Angebot annehmen': 'Accept quotation', 'Ihr Name *': 'Your name *', 'Unterschrift *': 'Signature *', 'Unterschrift löschen': 'Clear signature',
+  'Unterschriftenfeld: mit Finger oder Maus unterschreiben': 'Signature field: sign with your finger or mouse', ' Ich habe die oben stehenden Allgemeinen Geschäfts- und Mietbedingungen gelesen und bin einverstanden.': ' I have read and agree to the General Terms and Rental Conditions above.',
+  'Zahlungspflichtig beauftragen': 'Place binding order', 'Ablehnen …': 'Decline …', 'Bitte Ihren Namen eintragen.': 'Please enter your name.', 'Bitte unterschreiben.': 'Please sign.', 'Bitte das Kästchen „verbindlich annehmen“ anhaken.': 'Please tick the box to accept.', 'Bitte den Mietbedingungen zustimmen.': 'Please agree to the terms.',
+  'Vielen Dank! Das Angebot ist angenommen. Sie erhalten in Kürze eine Auftragsbestätigung.': 'Thank you! The quotation has been accepted. You will receive an order confirmation shortly.', 'Danke für Ihre Rückmeldung. Das Angebot ist als abgelehnt markiert.': 'Thank you for letting us know. The quotation is marked as declined.', 'Dieses Angebot ist abgelaufen. Bitte sprechen Sie uns an.': 'This quotation has expired. Please contact us.',
+  Kopieren: 'Copy', 'Kopiert ✓': 'Copied ✓', Markiert: 'Selected', 'Rechnung herunterladen (PDF)': 'Download invoice (PDF)', 'Die PDF schicken wir Ihnen gern per E-Mail.': 'We will gladly send you the PDF by email.', 'Rechnung ansehen': 'View invoice', 'Überweisen': 'Bank transfer', 'Mit der Banking-App scannen': 'Scan with your banking app (SEPA)', 'Empfänger': 'Payee', Betrag: 'Amount', Verwendungszweck: 'Reference',
+  'Nach der Überweisung kann es einige Tage dauern, bis die Rechnung hier als bezahlt steht.': 'After your transfer it may take a few days until the invoice is shown as paid here.', offen: 'open', ' offen': ' open', bezahlt: 'paid', 'teilweise bezahlt': 'partially paid', storniert: 'cancelled', verrechnet: 'offset',
+  Eckdaten: 'Key facts', Datum: 'Date', Mietzeit: 'Rental period', Aufbau: 'Set-up', Abbau: 'Dismantling', Location: 'Venue', 'Gäste': 'Guests', Beginn: 'Start', Ende: 'End', Ansprechpartner: 'Contact', Ablaufplan: 'Schedule',
+  'Fragen zur Veranstaltung': 'Questions about the event', 'Musik-Fragebogen': 'Music questionnaire', 'Damit beim Termin alles reibungslos klappt.': 'So that everything runs smoothly on the day.', 'Damit Ihr Abend genau so klingt, wie Sie ihn sich wünschen. Sie können die Angaben jederzeit ändern und erneut senden.': 'So that your evening sounds exactly the way you want it. You can change and resend your answers at any time.', 'Ihre Angaben': 'Your details', 'Angaben senden': 'Send answers', 'Gesendet – vielen Dank! Sie können die Angaben jederzeit ändern und erneut senden.': 'Sent, thank you! You can change and resend your answers at any time.',
+  'Musikrichtungen, die Sie und Ihre Gäste mögen': 'Music styles you and your guests like', 'Altersmischung der Gäste / besondere Gäste': 'Age mix of the guests / special guests', 'Einzug: Titel': 'Entrance: song', 'Eröffnungstanz: Titel (ganz oder ausblenden?)': 'First dance: song (full length or fade out?)', 'Besondere Momente (Torte, Spiele, Überraschungen) mit Uhrzeit und Musik': 'Special moments (cake, games, surprises) with time and music', 'Diese Titel unbedingt spielen (je Zeile einer)': 'Must-play songs (one per line)', 'Diese Titel / Richtungen bitte NICHT spielen': 'Please do NOT play these songs / styles', 'Dürfen Gäste sich Lieder wünschen?': 'May guests request songs?', 'Ansprechpartner am Abend (Name, Telefon)': 'Contact on the evening (name, phone)', 'Lautstärke / Lärmschutz vor Ort': 'Volume / noise limits on site',
+  'Ansprechpartner vor Ort (Name, Telefon)': 'On-site contact (name, phone)', 'Zufahrt, Ladezone, Parken': 'Access, loading zone, parking', 'Strom vor Ort (Anschlüsse, Absicherung)': 'Power on site (sockets, fuses)', 'Aufbau ab / Abbau bis': 'Set-up from / dismantling until', 'Was sollen wir sonst wissen?': 'Anything else we should know?',
+  'Playlists & Lieblingssongs': 'Playlists & favourite songs', 'Teilen Sie Playlists (Spotify, Apple Music, YouTube …) oder einzelne Songs: In der App „Teilen“ → „Link kopieren“ und hier einfügen.': 'Share playlists (Spotify, Apple Music, YouTube …) or single songs: choose “Share” → “Copy link” in the app and paste it here.', 'Wofür? (optional)': 'What for? (optional)', 'z. B. „Für den Sektempfang“': 'e.g. “for the reception”', 'Link senden': 'Send link', 'Bitte einen Link einfügen, der mit https:// beginnt.': 'Please paste a link starting with https://.', 'Danke, der Link ist angekommen. Gern noch weitere senden.': 'Thank you, we have received the link. Feel free to send more.',
+  'Dateien & Fotos senden': 'Send files & photos', 'z. B. eigener Ablaufplan, Fotos der Location, Grundriss (Bilder werden verkleinert, PDF bis 2 MB).': 'e.g. your own schedule, photos of the venue, floor plan (images are resized, PDF up to 2 MB).', 'Dateien auswählen': 'Choose files', Hochladen: 'Upload', 'Bitte zuerst Dateien auswählen.': 'Please choose files first.',
+  'Nachricht an uns': 'Message to us', 'Ihre Nachricht': 'Your message', Senden: 'Send', 'Bitte eine Nachricht eingeben.': 'Please enter a message.', 'Danke, Ihre Nachricht ist angekommen.': 'Thank you, we have received your message.', 'Für Ihre Gäste': 'For your guests', 'Zum Ausdrucken für Tischkarten oder Aufsteller – Gäste scannen den Code mit der Handykamera.': 'To print for table cards or displays. Guests scan the code with their phone camera.', 'Musikwünsche': 'Song requests', 'Link öffnen': 'Open link', 'Widerrufsbelehrung für Verbraucher': 'Cancellation policy for consumers (in German)', 'Als Verbraucher haben Sie ein Widerrufsrecht. Einzelheiten stehen oben in der Widerrufsbelehrung.': 'As a consumer you have a right of withdrawal. See the cancellation policy above for details.',
+  'Verantwortlich: ': 'Responsible: ', 'Ihre Angaben werden Ende-zu-Ende-verschlüsselt übertragen und nur von ': 'Your details are transmitted with end-to-end encryption and can only be read by ', ' gelesen. Technischer Dienst: ': '. Technical service: ', ' (Server in der EU). Fotos und Dateien werden spätestens 30 Tage nach Ablauf dieses Links gelöscht.': ' (servers in the EU). Photos and files are deleted no later than 30 days after this link expires.', 'Datenschutzerklärung': 'Privacy policy',
+  'Keine Verbindung. Bitte Internet prüfen und erneut versuchen.': 'No connection. Please check your internet and try again.'
+};
+const EN_RE = [[/^Angebot (\S+)$/, 'Quotation $1'], [/^(.+) kopieren$/, (m, a) => 'Copy ' + (EN[a] || a)], [/^vom (.+?)(?: · gültig bis (.+))?$/, (m, a, b) => `dated ${a.replace(' · storniert durch ', ' · cancelled by ').replace(' · storniert ', ' · cancels ')}${b ? ' · valid until ' + b : ''}`], [/^ zahlbar bis (.+)$/, ' payable by $1'], [/^Angenommen am (.+)\. Vielen Dank für Ihren Auftrag!$/, 'Accepted on $1. Thank you for your order!'], [/^Abgelehnt am (.+)\.$/, 'Declined on $1.'],
+  [/^ Ich nehme das Angebot (\S+) über (.+) verbindlich an\.$/, ' I accept quotation $1 for $2 as a binding order.'], [/^Zuletzt gesendet am (.+)\.$/, 'Last sent on $1.'], [/^Lade hoch … (\d+) von (\d+)$/, 'Uploading … $1 of $2'], [/^(\d+) Datei\(en\) gesendet – vielen Dank!$/, '$1 file(s) sent, thank you!'], [/^„(.+)“ ist größer als 2 MB\.$/, '“$1” is larger than 2 MB.'], [/^„(.+)“: nur Bilder und PDF\.$/, '“$1”: images and PDF only.'], [/^(\d{1,2}[:.]\d{2}) Uhr$/, '$1'], [/^(\d\d\.\d\d\.\d{4}), (\d{1,2}[:.]\d{2}) Uhr$/, '$1, $2']];
+function tr(s) { if (LANG !== 'en' || typeof s !== 'string') return s; if (Object.hasOwn(EN, s)) return EN[s]; for (const [re, to] of EN_RE) if (re.test(s)) return s.replace(re, to); return s; }
+const locale = () => LANG === 'en' ? 'en-GB' : 'de-DE';
+
 // ---------- DOM ----------
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v === null || v === undefined || v === false) continue;
+    if (LANG === 'en' && TR_ATTR.has(k)) { if (k === 'text') el.textContent = tr(v); else el.setAttribute(k, tr(v)); continue; }
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const c of kids.flat(9)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  for (const c of kids.flat(9)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(tr(String(c))));
   return el;
 }
-const svgNode = text => { const t = document.createElement('template'); t.innerHTML = QR.svg(text, 'QR-Code zu dieser Seite'); return t.content.firstChild; }; // eigener, fester SVG-Text
+const svgNode = (text, label = 'QR-Code zu dieser Seite') => { const t = document.createElement('template'); t.innerHTML = QR.svg(text, label); return t.content.firstChild; }; // eigener, fester SVG-Text
 function msg(box, text, kind = 'ok') { box.replaceChildren(h('p', { class: 'note ' + kind, role: kind === 'err' ? 'alert' : 'status', text })); }
-const fmtDate = d => d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
-const fmtTs = d => new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fmtDate = d => d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString(locale(), { weekday: 'short', day: '2-digit', month: LANG === 'en' ? 'short' : '2-digit', year: 'numeric' }) : '';
+const fmtTs = d => new Date(d).toLocaleString(locale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 // ---------- Server ----------
 async function rpc(fn, args) {
@@ -235,6 +264,7 @@ function offerCard(of) {
     of.agb && of.agb.x ? h('details', { class: 'agb' }, h('summary', { text: `${of.agb.t}${of.agb.d ? ' (Stand ' + fmtDate(of.agb.d) + ')' : ''}` }), h('div', { class: 'pre small', text: of.agb.x })) : null,
     of.wdr && of.wdr.x ? h('details', { class: 'agb', id: 'wdr-text' }, h('summary', { text: 'Widerrufsbelehrung für Verbraucher' }), h('div', { class: 'pre small', text: of.wdr.x })) : null,
     h('div', { class: 'row noprint' }, btn('Drucken / als PDF speichern', () => window.print())), out);
+  box.classList.add('printme'); // nur das Angebot kommt aufs Papier
   if (answered) { msg(out, answered.kind === 'accept' ? `Angenommen am ${fmtTs(answered.at)}. Vielen Dank für Ihren Auftrag!` : `Abgelehnt am ${fmtTs(answered.at)}.`, 'ok'); return box; }
   if (of.valid && of.valid < new Date().toISOString().slice(0, 10)) { msg(out, 'Dieses Angebot ist abgelaufen. Bitte sprechen Sie uns an.', 'warn'); return box; }
   const name = h('input', { autocomplete: 'name', maxlength: 120, required: true }), pad = signPad(), ok = h('input', { type: 'checkbox' }), okAgb = of.agb && of.agb.x ? h('input', { type: 'checkbox', id: 'ok-agb' }) : null,
@@ -255,11 +285,33 @@ function offerCard(of) {
       e.target.disabled = true; await send('accept', { sig: pad.png() }); accept.replaceChildren(out); msg(out, 'Vielen Dank! Das Angebot ist angenommen. Sie erhalten in Kürze eine Auftragsbestätigung.'); if (DATA.wd) box.after(withdrawCard());
     } catch (x) { e.target.disabled = false; msg(out, x.message, 'err'); }
   }, 'primary'), btn('Ablehnen …', async e => {
-    const why = prompt('Schade! Möchten Sie uns kurz sagen, warum? (optional)'); if (why === null) return;
+    const why = prompt(LANG === 'en' ? 'Sorry to hear that! Would you like to tell us why? (optional)' : 'Schade! Möchten Sie uns kurz sagen, warum? (optional)'); if (why === null) return;
     try { e.target.disabled = true; await send('decline', { reason: why.slice(0, 1000) }); accept.replaceChildren(out); msg(out, 'Danke für Ihre Rückmeldung. Das Angebot ist als abgelehnt markiert.'); }
     catch (x) { e.target.disabled = false; msg(out, x.message, 'err'); }
   })));
   box.append(accept);
+  return box;
+}
+
+// ---------- Rechnung ansehen, laden, bezahlen ----------
+function copyRow(label, value, copy = value) {
+  const b = btn('Kopieren', async () => { try { await navigator.clipboard.writeText(copy); b.textContent = tr('Kopiert ✓'); } catch { getSelection().selectAllChildren(v); b.textContent = tr('Markiert'); } setTimeout(() => { b.textContent = tr('Kopieren'); }, 2500); }, 'small'), v = h('span', { class: 'sel', text: value });
+  b.setAttribute('aria-label', tr(label + ' kopieren')); return [h('dt', { text: label }), h('dd', {}, v, ' ', b)];
+}
+function invoiceCard(iv, n) {
+  const p = iv.pay, f = iv.pdf, table = h('table', { class: 'items' }, h('thead', {}, h('tr', {}, ['Pos.', 'Leistung', 'Menge', 'Einzelpreis', 'Gesamt'].map((t, i) => h('th', { class: i > 1 ? 'r' : '', text: t })))),
+    h('tbody', {}, iv.items.map(i => h('tr', {}, h('td', { text: i.pos }), h('td', { class: 'pre', text: i.t }), h('td', { class: 'r', text: `${i.q} ${i.u}` }), h('td', { class: 'r', text: i.p }), h('td', { class: 'r', text: i.s })))));
+  const sum = h('table', { class: 'sums' }, iv.sums.map(([k, v], i) => h('tr', { class: i === iv.sums.length - 1 ? 'total' : '' }, h('td', { text: k }), h('td', { class: 'r', text: v }))), (iv.extra || []).map(([k, v]) => h('tr', {}, h('td', { text: k }), h('td', { class: 'r', text: v }))));
+  const save = () => { const a = h('a', { href: URL.createObjectURL(new Blob([unb64(f.b)], { type: 'application/pdf' })), download: String(f.name).replace(/[\\/]/g, '_') }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+  const box = card('', h('div', { class: 'inv-head' }, h('h2', { text: iv.t }), h('span', { class: 'tag ' + (iv.cls || ''), text: iv.st })),
+    h('p', { class: 'muted', text: `vom ${fmtDate(iv.d)}${iv.of ? ' · storniert ' + iv.of : ''}${iv.by ? ' · storniert durch ' + iv.by : ''}` }),
+    p ? h('p', { class: 'pay-sum' }, h('strong', { text: p.sum }), p.due ? ` zahlbar bis ${fmtDate(p.due)}` : ' offen') : null,
+    f && f.b ? h('div', { class: 'row' }, btn('Rechnung herunterladen (PDF)', save, 'primary')) : h('p', { class: 'small muted', text: 'Die PDF schicken wir Ihnen gern per E-Mail.' }),
+    h('details', { class: 'agb', open: n === 0 && !p }, h('summary', { text: 'Rechnung ansehen' }), h('div', { class: 'scroll' }, table), sum, iv.notes ? h('p', { class: 'small pre', text: iv.notes }) : null));
+  if (p && p.iban) box.append(h('div', { class: 'pay' }, h('h3', { text: 'Überweisen' }), h('div', { class: 'pay-in' },
+    /^BCD\n/.test(p.qr || '') ? h('figure', { class: 'pay-qr' }, svgNode(p.qr, 'QR-Code für die Überweisung'), h('figcaption', { class: 'small muted', text: 'Mit der Banking-App scannen' })) : null,
+    h('dl', { class: 'kv' }, copyRow('Empfänger', p.name), copyRow('IBAN', p.iban.replace(/(.{4})/g, '$1 ').trim(), p.iban), p.bic ? copyRow('BIC', p.bic) : null, copyRow('Betrag', p.sum, p.raw), copyRow('Verwendungszweck', p.ref))),
+    h('p', { class: 'small muted', text: 'Nach der Überweisung kann es einige Tage dauern, bis die Rechnung hier als bezahlt steht.' })));
   return box;
 }
 
@@ -291,7 +343,9 @@ function withdrawCard() {
 // ---------- Kundenportal ----------
 function portal() {
   const d = DATA, parts = [];
+  const inv = (Array.isArray(d.invoices) ? d.invoices : []).map(invoiceCard); if (inv.length && !(d.offer && !SHARE.answered)) parts.push(...inv.splice(0)); // offenes Angebot zuerst
   if (d.offer) parts.push(offerCard(d.offer));
+  parts.push(...inv);
   if (d.wd && SHARE.answered && SHARE.answered.kind === 'accept' && (!d.wd.until || d.wd.until >= new Date().toISOString().slice(0, 10))) parts.push(withdrawCard());
   if (d.info && d.info.length) parts.push(card('Eckdaten', h('dl', { class: 'kv' }, d.info.map(([k, v]) => [h('dt', { text: k }), h('dd', { class: 'pre', text: v })]))));
   if (d.run && d.run.length) parts.push(card('Ablaufplan', h('div', { class: 'scroll' }, h('table', { class: 'items' }, h('tbody', {}, d.run.map(r => h('tr', {}, h('td', { class: 'nowrap', text: r[0] }), h('td', { text: r[1] }), h('td', { class: 'muted', text: r[2] || '' }))))))));
@@ -505,6 +559,7 @@ async function start() {
     SHARE = await rpc('share_get', { p_id: ID });
     if (!SHARE) throw new Error('Dieser Link ist abgelaufen oder wurde zurückgezogen. Bitte wenden Sie sich an den Absender.');
     try { DATA = await unseal(SHARE.data, `share|${ID}`); } catch { throw new Error('Dieser Link ist beschädigt. Bitte den ganzen Link öffnen.'); }
+    if (DATA.lang === 'en') { LANG = 'en'; document.documentElement.lang = 'en'; }
     document.title = [DATA.title, DATA.co && DATA.co.name].filter(Boolean).join(' – ') || CFG.app;
     if (SHOW && SHARE.kind === 'photos') return slideshow();
     const body = DATA.kind === 'partner' ? partner() : SHARE.kind === 'portal' ? portal() : SHARE.kind === 'wishes' ? wishes() : SHARE.kind === 'photos' ? photos() : SHARE.kind === 'inquiry' ? inquiry() : [];
