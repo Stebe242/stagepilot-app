@@ -6,17 +6,17 @@ Hersteller: Stephan Zander, Königspfad 13, 52353 Düren · Website und Updates:
 
 | Version | Sicherheitsupdates |
 |---|---|
-| 1.0.x | ✅ bis 31.12.2031 |
+| 1.x (jeweils neueste) | ✅ mindestens 5 Jahre ab Kauf, nicht kürzer als bis 31.12.2031 |
 
 ## Komponenten
 
 - **App:**
   - Eine HTML-Datei bzw. installierbare Web-App.
   - Keine Fremdbibliotheken; strenge CSP.
-  - Verbindungen nur zum Betriebs-Server.
+  - Verbindungen nur zum Betriebs-Server und, falls eingeschaltet, zur Adresssuche (photon.komoot.io, routing.openstreetmap.de).
 - **Server (Team-Betrieb):**
   - Supabase-Projekt in der EU (PostgreSQL mit Row Level Security). Schema: `server/schema.sql`.
-  - Der Server speichert ausschließlich Ende-zu-Ende-verschlüsselte Fachdaten.
+  - Der Server speichert Fachdaten Ende-zu-Ende-verschlüsselt. Ausnahme: Termine für ein freiwillig eingeschaltetes Kalender-Abo.
   - Unverschlüsselt sind nur: E-Mail-Adressen der Konten, Rollen, Zuweisungen, Zeitstempel und der Betriebsname.
 
 ## Sicherheitslücke melden
