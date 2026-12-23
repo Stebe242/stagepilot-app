@@ -60,12 +60,13 @@ footer a{color:var(--muted)}
 <li><strong>Zweck:</strong> Speicherung und Abgleich der Betriebsdaten zwischen den Geräten von Chef, Büro und Mitarbeitern. Verwaltung der Benutzerkonten und Rollen.</li>
 <li><strong>Art der Daten:</strong>
   <ul>
-  <li>Betriebsdaten (verschlüsselt): Kunden- und Kontaktdaten, Auftrags- und Veranstaltungsdaten, Angebote, Rechnungen, Arbeitszeiten, Aufgaben, Fotos, Unterschriften.</li>
+  <li>Betriebsdaten (verschlüsselt): Kunden- und Kontaktdaten, Auftrags- und Veranstaltungsdaten, Angebote, Rechnungen, Eingangsbelege, Arbeitszeiten, Aufgaben, Fotos, Unterschriften.</li>
   <li>Konto- und Verwaltungsdaten (unverschlüsselt): E-Mail-Adressen der Teammitglieder, Name des Betriebs, Rollen, Zuordnung von Mitarbeitern zu Aufträgen, Zeitstempel und technische Protokolldaten (z. B. IP-Adressen bei der Anmeldung). Die Namen der Teammitglieder sind verschlüsselt.</li>
+  <li>Kalender-Abo (für den Server lesbar, nur wenn Nutzer des Auftraggebers es einschalten): Titel, Ort, Tätigkeit, Status und Zeiten von Terminen, Auftragsnummern, Zusagen und Namen zugesagter Personen. Die Angaben werden mit dem Ende des Abos gelöscht.</li>
   </ul></li>
 <li><strong>Online-Links (wenn der Auftraggeber sie nutzt):</strong> verschlüsselte Inhalte der Links (z. B. Angebot, Termin) und verschlüsselte Einsendungen von Kunden und Gästen (z. B. Annahme mit Name und Unterschrift, Nachrichten, Dateien, Fotos, Anfragen) samt Zeitpunkt und Größe. Der Schlüssel steht nur im Link, der Auftragnehmer kann die Inhalte nicht lesen.</li>
 <li><strong>Betroffene:</strong> Kunden und Ansprechpartner des Auftraggebers, Beschäftigte des Auftraggebers, Personen, die über Online-Links des Auftraggebers Daten senden (z. B. Interessenten, Gäste), ggf. Lieferanten und sonstige Kontaktpersonen.</li>
-<li><strong>Besonderheit:</strong> Die Betriebsdaten werden auf den Geräten des Auftraggebers mit einem Schlüssel verschlüsselt (AES-256-GCM), den nur die Geräte des Betriebs kennen. Der Auftragnehmer und seine Unterauftragsverarbeiter können diese Inhalte nicht lesen. Die Verarbeitung durch den Auftragnehmer beschränkt sich insoweit auf das Speichern und Bereitstellen verschlüsselter Datensätze.</li>
+<li><strong>Besonderheit:</strong> Die Betriebsdaten werden auf den Geräten des Auftraggebers mit einem Schlüssel verschlüsselt (AES-256-GCM), den nur die Geräte des Betriebs kennen. Der Auftragnehmer und seine Unterauftragsverarbeiter können diese Inhalte nicht lesen. Ausgenommen sind die Angaben für ein eingeschaltetes Kalender-Abo. Die Verarbeitung durch den Auftragnehmer beschränkt sich insoweit auf das Speichern und Bereitstellen verschlüsselter Datensätze.</li>
 </ol>
 
 <h2>§ 3 Weisungen</h2>
