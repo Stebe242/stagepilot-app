@@ -95,6 +95,8 @@ nav.top .btn{padding:10px 18px;font-size:15px}
 .phones .phone:nth-child(2){transform:translateY(-30px)}
 .phones figcaption{text-align:center;color:var(--muted);font-size:14px;margin-top:14px}
 @media(max-width:860px){.phones .phone{width:44%}.phones .phone:nth-child(2){transform:none}.phones .phone:nth-child(3){display:none}}
+#gaeste .phones{display:grid;grid-template-columns:repeat(4,minmax(0,230px));gap:80px 28px}#gaeste .phones .phone{width:auto;margin:0;transform:none}
+@media(max-width:860px){#gaeste .phones{grid-template-columns:repeat(2,minmax(0,230px));gap:90px 22px}#gaeste .phones .phone:nth-child(3){display:block}#gaeste .phones figcaption{left:0;right:0}}
 
 /* Sicherheit */
 .sec{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
@@ -267,7 +269,6 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
         <li><span><b>Dauermiete</b> für Technik, die wochenlang steht, z. B. auf dem Weihnachtsmarkt – auf Wunsch mit Pauschale und regelmäßigen Kontrollen samt Nachweis</span></li>
         <li><span><b>Auslastung</b>: welche Geräte oft draußen sind, was sie einbringen und was nur herumsteht</span></li>
         <li><span><b>Zumietung</b>: Die App zeigt, was für die nächsten Termine fehlt, und schreibt die Anfrage. Ihre Partnerfirma sagt per Link direkt zu</span></li>
-        <li><span><b>Kundenakte</b>: Verträge, Pläne und jede andere Datei am Kunden und am Auftrag, dazu der ganze Verlauf</span></li>
       </ul>
     </article>
     <article class="group reveal" style="--glow:linear-gradient(135deg,#ffe08a,#ffb938)">
@@ -291,9 +292,12 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
       <ul>
         <li><span><b>Anfrageformular</b> für Ihre Website – Interessenten klicken sich Geräte und Pakete aus Ihrem Katalog, daraus wird automatisch Kunde, Auftrag und <b>Angebotsentwurf</b> – mit Hinweis auf Doppelbuchung</span></li>
         <li><span><b>Angebot online annehmen</b>: Ihr Kunde unterschreibt mit dem Finger, der Auftrag wird automatisch fest</span></li>
-        <li><span><b>Kundenportal</b>: Ablaufplan, Fragebogen, Dateien und Nachrichten an einem Ort</span></li>
+        <li><span><b>Kundenportal</b>: Angebot, Ablaufplan, Fragebogen, Rechnung, Dateien und Nachrichten an einem Ort</span></li>
         <li><span><b>Auftragsbestätigung</b> aus dem Angebot – dazu Muster für AGB und Widerrufsbelehrung, die Sie prüfen und selbst einschalten</span></li>
         <li><span><b>Rechnungen</b> als E-Rechnung (XRechnung und ZUGFeRD), mit eigenen Rechnungsnummern, Abschlägen, offenen Posten und Mahnungen</span></li>
+        <li><span><b>Rechnung im Kundenlink</b>: Ihr Kunde sieht seine Rechnung online, lädt die PDF und überweist per QR-Code. Der Stand „bezahlt“ passt sich an</span></li>
+        <li><span><b>Kundenakte</b>: Verträge, Pläne und jede andere Datei am Kunden und am Auftrag, dazu der ganze Verlauf und was gerade offen ist</span></li>
+        <li><span><b>Auf Englisch</b>: Angebot, Rechnung, Mahnung und Kundenlink für Kunden im Ausland, mit passendem Steuerhinweis für Firmen</span></li>
         <li><span><b>Gewinn je Auftrag</b>: Umsatz abzüglich Belege, Arbeitszeit und Fahrt – nur für Chef und Büro sichtbar</span></li>
         <li><span><b>Auftrag kopieren</b>: Wiederkehrende Veranstaltungen übernehmen Angebot, Packliste und Programm, die Termine rücken mit</span></li>
         <li><span>Wochenplan, Aufgaben, Terminerinnerung per WhatsApp oder E-Mail und <b>Kalender-Abo</b> für iPhone, Google und Outlook</span></li>
@@ -317,8 +321,7 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
         <li><span><b>Kassenbuch</b> mit laufendem Bestand, Kassenzählung und Monatsabschluss</span></li>
         <li><span><b>Auswertung</b>: Ergebnis je Monat mit Vorjahr und Umsatz je Kunde</span></li>
         <li><span><b>Paket für den Steuerberater</b>: Rechnungen, Belege, Listen und <b>DATEV-Datei</b> eines Monats in einer ZIP-Datei – vorher zeigt die App, was noch fehlt</span></li>
-        <li><span><b>Lesezugang für den Steuerberater</b>: Er sieht Rechnungen, Belege und Buchungen selbst ein und kann nichts verändern</span></li>
-        <li><span><b>Englische Unterlagen</b> und Rechnungen an Firmen im Ausland mit dem passenden Steuerhinweis</span></li>
+        <li><span><b>Lesezugang für den Steuerberater</b>: Er sieht Rechnungen, Belege und Buchungen selbst ein und kann nichts verändern. Kostet keinen Mitarbeiter-Zugang</span></li>
       </ul>
     </article>
     <article class="group reveal" style="--glow:linear-gradient(135deg,#d4b8ff,#a77bff)">
@@ -329,7 +332,8 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
         <li><span><b>Team-Abgleich</b> zwischen allen Geräten – Ende-zu-Ende verschlüsselt. Oder <b>ganz ohne Cloud</b>: Daten bleiben nur auf Ihrem Gerät</span></li>
         <li><span><b>Push-Benachrichtigungen</b>: neue Einsätze, Anfragen und Antworten – ein Tipp führt direkt an die richtige Stelle</span></li>
         <li><span><b>Rollen und Rechte</b>: Crew sieht Einsätze und Packlisten, aber keine Preise – <b>Aktivitätsprotokoll</b> zeigt, wer wann was geändert hat</span></li>
-        <li><span><b>Zeiterfassung</b> mit Stoppuhr je Einsatz – Monatssummen für den Lohn mit Nacht-, Sonntags- und Feiertagsstunden, auf Wunsch als Datei für DATEV Lohn</span></li>
+        <li><span><b>Zeiterfassung</b> mit Stoppuhr je Einsatz</span></li>
+        <li><span><b>Stunden fürs Lohnbüro</b>: Monatssummen mit Nacht, Sonntag, Feiertag, Urlaub und Krankheit – als Tabelle, PDF oder Datei für DATEV Lohn und Gehalt und LODAS</span></li>
         <li><span><b>Papierkorb</b>: Gelöschtes 30 Tage lang mit einem Klick zurückholen – dazu automatische Sicherung, Face ID / Touch ID</span></li>
         <li><span><b>Hilfe in der App</b>: Anleitungen mit Suche, und das „?“ neben jeder Überschrift öffnet die passende</span></li>
         <li><span><b>Beispieldaten</b> zum Ausprobieren – mit einem Klick wieder entfernt</span></li>
@@ -340,12 +344,13 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
 </div></section>
 
 <section id="gaeste" class="center" style="padding-top:40px"><div class="wrap">
-  <span class="eyebrow">Neu: Gäste &amp; Kunden online</span><h2 style="margin-top:14px">Ein QR-Code auf dem Tisch. <span class="grad">Die Party macht mit.</span></h2>
-  <p class="lead" style="margin-top:16px">Ihre Gäste scannen den Code, wünschen sich Songs und geben anderen Wünschen ein ♥. Ihr Kunde nimmt das Angebot vorher online an und füllt den Musik-Fragebogen aus – alles ohne App und ohne Konto.</p>
+  <span class="eyebrow">Gäste &amp; Kunden online</span><h2 style="margin-top:14px">Ein QR-Code auf dem Tisch. <span class="grad">Die Party macht mit.</span></h2>
+  <p class="lead" style="margin-top:16px">Ihre Gäste scannen den Code, wünschen sich Songs und geben anderen Wünschen ein ♥. Ihr Kunde nimmt das Angebot vorher online an und füllt den Musik-Fragebogen aus. Nach der Veranstaltung findet er dort auch seine Rechnung – alles ohne App und ohne Konto.</p>
   <div class="phones reveal">
     <figure class="phone"><img src="img/phone_wishes_list.webp" alt="Musikwünsche mit Stimmen auf dem Handy" width="780" height="1688" loading="lazy"><figcaption>Musikwünsche mit ♥-Stimmen</figcaption></figure>
     <figure class="phone"><img src="img/phone_inquiry.webp" alt="Anfrageformular mit Katalog auf dem Handy" width="780" height="1688" loading="lazy"><figcaption>Anfrage mit Ihrem Katalog</figcaption></figure>
     <figure class="phone"><img src="img/phone_accept.webp" alt="Angebot mit Unterschrift annehmen" width="780" height="1688" loading="lazy"><figcaption>Angebot annehmen mit Unterschrift</figcaption></figure>
+    <figure class="phone"><img src="img/phone_invoice.webp" alt="Rechnung im Kundenlink mit QR-Code zum Überweisen" width="780" height="1688" loading="lazy"><figcaption>Rechnung ansehen und bezahlen</figcaption></figure>
   </div>
 </div></section>
 
@@ -362,6 +367,7 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
     <button role="tab" aria-selected="false" data-img="desk_online" data-cap="Online-Links je Auftrag: Kundenportal mit Annahme und Unterschrift, Musik-Fragebogen und Nachrichten.">Kundenportal</button>
     <button role="tab" aria-selected="false" data-img="desk_fragebogen" data-cap="Der ausgefüllte Musik-Fragebogen – Einzug und Eröffnungstanz landen automatisch im Ablaufplan.">Fragebogen</button>
     <button role="tab" aria-selected="false" data-img="desk_wishes" data-cap="Musikwünsche live, sortiert nach Stimmen – mit Spotify-Link, „gespielt“-Häkchen, Druck und CSV.">Musikwünsche</button>
+    <button role="tab" aria-selected="false" data-img="desk_kundenakte" data-cap="Die Kundenakte: was gerade offen ist, der Umsatz, alle Dateien und der ganze Verlauf eines Kunden.">Kundenakte</button>
     <button role="tab" aria-selected="false" data-img="desk_belege" data-cap="Belege: Was ist zu bezahlen, was ist überfällig, was fehlt noch? Mit Datei, Kategorie und Auftrag.">Belege</button>
     <button role="tab" aria-selected="false" data-img="desk_bankimport" data-cap="Kontoauszug einlesen: Die App schlägt passende Rechnungen und Belege vor, Sie bestätigen.">Kontoauszug</button>
     <button role="tab" aria-selected="false" data-img="desk_euer" data-cap="Einnahmen-Überschuss-Rechnung und Umsatzsteuer je Monat und Quartal.">EÜR</button>
@@ -390,7 +396,7 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
   </div>
   <div class="sec-list reveal">
     <div class="sec-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg><div><strong>AES-256-Verschlüsselung</strong><p>Daten und Fotos sind auf dem Gerät mit Passwort geschützt, auf Wunsch mit Face ID / Touch ID.</p></div></div>
-    <div class="sec-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div><strong>Gäste-Links ohne Mitlesen</strong><p>Wünsche, Fragebögen und Unterschriften werden im Browser verschlüsselt. Der Schlüssel steckt nur im Link – unser Server sieht nichts. Nach der Veranstaltung wird alles automatisch gelöscht.</p></div></div>
+    <div class="sec-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div><strong>Gäste-Links ohne Mitlesen</strong><p>Wünsche, Fragebögen und Unterschriften werden im Browser verschlüsselt. Der Schlüssel steckt nur im Link – unser Server sieht nichts. Jeder Link läuft ab und wird dann automatisch gelöscht: Musikwünsche etwa zwei Wochen nach der Veranstaltung, das Kundenportal nach etwa einem Jahr.</p></div></div>
     <div class="sec-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><div><strong>Backups, Auskunft &amp; Löschen</strong><p>Tägliche automatische Sicherung, auf Wunsch ganz ohne Cloud nur auf Ihrem Gerät, DSGVO-Auskunft für Kunden per Klick – und Konto oder Betrieb löschen Sie selbst in der App.</p></div></div>
     <div class="sec-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><strong>Mindestens 5 Jahre Sicherheitsupdates</strong><p>Ab Ihrem Kauf gerechnet, das Enddatum steht auf Ihrer Rechnung. Dazu Stückliste (SBOM) und Meldestelle für Sicherheitslücken – vorbereitet auf den Cyber Resilience Act.</p></div></div>
   </div>
@@ -402,7 +408,7 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
     <div class="plan reveal">
       <h3>Solo</h3><p class="for">Für DJs und Techniker, die alles selbst machen.</p>
       <div class="price"><strong>349 €</strong><span>einmalig</span></div><p class="once">zzgl. MwSt. · kein Abo</p>
-      <ul><li>Alle Funktionen inklusive Musikwünsche und Buchhaltung</li><li>1 Inhaber, auf allen eigenen Geräten</li><li>Updates &amp; Sicherheitsupdates mindestens 5 Jahre ab Kauf</li><li>Daten verschlüsselt auf Ihrem Gerät</li><li>Support per E-Mail</li></ul>
+      <ul><li>Alle Funktionen inklusive Musikwünsche und Buchhaltung</li><li>1 Inhaber, auf allen eigenen Geräten</li><li>Lesezugang für den Steuerberater</li><li>Updates &amp; Sicherheitsupdates mindestens 5 Jahre ab Kauf</li><li>Daten verschlüsselt auf Ihrem Gerät</li><li>Support per E-Mail</li></ul>
       <a class="btn ghost" href="mailto:st.zander@gmx.de?subject=Lizenz%20StagePilot%20Solo">Solo-Lizenz anfragen</a>
     </div>
     <div class="plan best reveal">
@@ -434,7 +440,10 @@ nav.top.solid{background:var(--navbg);-webkit-backdrop-filter:var(--blur);backdr
     <details><summary>Kann ich StagePilot ganz ohne Cloud nutzen?</summary><p>Ja. Lassen Sie den Team-Abgleich einfach ausgeschaltet: Dann bleiben Kunden, Aufträge, Rechnungen und Mietpark ausschließlich auf Ihrem Gerät. Ihr Konto dient nur der Anmeldung und der Lizenz. Ideal, wenn Sie allein arbeiten und Ihre Daten nicht aus der Hand geben möchten. Wichtig: Für die Sicherung sind Sie dann selbst verantwortlich – die App erinnert Sie daran und legt auf Wunsch jeden Tag eine verschlüsselte Sicherungsdatei in einen Ordner (USB-Stick, NAS, Cloud-Laufwerk). Auf dem iPhone die App zum Home-Bildschirm hinzufügen, damit Safari die Daten nicht nach längerer Pause löscht. Team, Push und Online-Links brauchen den Abgleich.</p></details>
     <details><summary>Ich habe aus Versehen etwas gelöscht. Ist es weg?</summary><p>In der Regel nicht. Aufträge, Kunden, Angebote, Belege und vieles mehr liegen 30 Tage im Papierkorb und kommen mit einem Klick zurück. Im Team lassen sich zusätzlich frühere Fassungen der letzten 14 Tage zurückholen.</p></details>
     <details><summary>Funktioniert das ohne Internet?</summary><p>Ja. Nach der Installation läuft StagePilot komplett offline – ideal für Hallen und Keller ohne Empfang. Nur Musikwünsche, Kundenportal, Team-Abgleich, Kalender-Abo, Adressvorschläge und Push brauchen Internet, beim Gast und beim Abholen in der App.</p></details>
-    <details><summary>Ersetzt die Buchhaltung meinen Steuerberater?</summary><p>Nein. Die App erstellt eine Einnahmen-Überschuss-Rechnung und die Umsatzsteuer-Beträge je Monat und Quartal aus Ihren Rechnungen, Belegen und Ihrem Kontoauszug. Einmal im Monat packt sie alles für den Steuerberater in eine ZIP-Datei, auf Wunsch mit DATEV-Buchungsstapel. Welche Konten er verwendet, stimmen Sie einmal mit ihm ab. Die Steuererklärung selbst bleibt beim Steuerberater bzw. bei Ihnen.</p></details>
+    <details><summary>Ersetzt die Buchhaltung meinen Steuerberater?</summary><p>Nein. Die App erstellt eine Einnahmen-Überschuss-Rechnung und die Umsatzsteuer-Beträge je Monat und Quartal aus Ihren Rechnungen, Belegen und Ihrem Kontoauszug. Einmal im Monat packt sie alles für den Steuerberater in eine ZIP-Datei, auf Wunsch mit DATEV-Buchungsstapel. Oder Sie geben ihm einen eigenen Lesezugang. Welche Konten er verwendet, stimmen Sie einmal mit ihm ab. Die Steuererklärung selbst bleibt beim Steuerberater bzw. bei Ihnen.</p></details>
+    <details><summary>Was sieht mein Steuerberater mit dem Lesezugang?</summary><p>Kunden, Aufträge mit gestellten Rechnungen, Belege, Kasse, Buchungen und die EÜR. PDF, DATEV-Datei und Monatspaket lädt er selbst herunter. Ändern kann er nichts. Notizen, Fotos, Zeiten und Personaleinteilung bekommt er gar nicht erst auf sein Gerät. Sie laden ihn per Link ein und können den Zugang jederzeit beenden. Dafür muss der Team-Abgleich eingeschaltet sein.</p></details>
+    <details><summary>Macht StagePilot auch die Lohnabrechnung?</summary><p>Nein, Löhne, Meldungen und Beiträge bleiben beim Lohnbüro. StagePilot erfasst die Stunden und gibt sie am Monatsende weiter: als Tabelle, als Stundenzettel oder als Datei zum Einlesen in DATEV Lohn und Gehalt oder LODAS. Die erste Datei sollte Ihr Lohnbüro einmal prüfen.</p></details>
+    <details><summary>Kann ich Kunden im Ausland Rechnungen schreiben?</summary><p>Ja. Stellen Sie beim Kunden Land und Sprache ein. Die Unterlagen kommen dann auf Englisch, und bei Firmen schlägt die App den passenden Steuerfall vor, zum Beispiel Reverse Charge in der EU. Ihre eigenen Positionen und AGB übersetzt sie nicht. Lassen Sie den ersten Fall vom Steuerberater prüfen.</p></details>
     <details><summary>Wie gut liest die App Belege aus?</summary><p>E-Rechnungen (XRechnung, ZUGFeRD) enthalten die Angaben als Daten und werden sehr genau übernommen. Bei PDFs, Scans und Fotos erkennt die App den Text direkt auf Ihrem Gerät – kein Beleg geht dafür an einen fremden Dienst. Dabei kann sie sich verlesen, vor allem bei zerknitterten oder verblassten Bons. Deshalb sind es immer Vorschläge, die Sie vor dem Speichern prüfen.</p></details>
     <details><summary>Kann ich die Original-Belege danach wegwerfen?</summary><p>Verlassen Sie sich dafür nicht allein auf StagePilot: Die App ist eine praktische Ablage, aber kein geprüftes (zertifiziertes) Archiv. Bewahren Sie Originale und digitale Rechnungen im Originalformat weiter auf und klären Sie mit Ihrem Steuerberater, was Sie wegwerfen dürfen.</p></details>
     <details><summary>Ersetzt die Traversen-Berechnung eine Statik?</summary><p>Nein. StagePilot rechnet Lasten je Hängepunkt als Näherung und warnt bei Überschreitung der eingegebenen Werte. Die Abnahme von Rigging und Stromverteilung bleibt Sache einer sachkundigen Person nach den geltenden Regeln.</p></details>
