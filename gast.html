@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-61Pk/SsdgWX1LHfn6h7NYO28Gw4ClKPlV1BKq2DVXvw='; style-src 'sha256-ulPmPkStIHEh1OCBBrbbeM+Z+3zDt0BfK/zFAhqxxtY='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-G6vkqZfEvKlkl80s7j4LwRufja68IQjP0i+ooGp1wVU='; style-src 'sha256-u+dGAnmiBDJyefvP4oYNX+1+7wxacJ8b4jn0o4/s+no='; img-src data: blob:; connect-src https://whvisvecfcaicujadtkn.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>StagePilot</title>
@@ -56,6 +56,7 @@ body.show{background:#000;color:#fff;overflow:hidden}
 .cat-g summary{font-weight:600;padding:9px 0;cursor:pointer}.cat-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 4px;border-top:1px solid var(--line)}.cat-row.on{background:#eef4ff;border-radius:8px}
 .cat-n{flex:1;min-width:0;overflow-wrap:anywhere}.stepper{display:flex;align-items:center;gap:4px;flex:none}.stepper .st{width:40px;height:40px;border:1px solid #c5cbd6;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:1.2rem;cursor:pointer}
 .stepper .qty{width:62px;text-align:center;padding:6px 4px;min-height:40px}.cat-sum p{margin:8px 0 0}
+.ask{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.ask .w-main{min-width:180px}.ask-in{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ask-in .btn{min-width:64px}.ask-in .btn.on{background:var(--acc);border-color:var(--acc);color:#fff}.ask-in .qty{width:76px;display:inline-block;margin-left:4px}#sent{margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -344,6 +345,32 @@ function portal() {
   return parts;
 }
 
+// ---------- Partnerfirma: Materialanfrage beantworten ----------
+function partner() {
+  const key = i => [i.i, i.q, i.f, i.t].join('|'), sent = mem().hire || {}, items = (DATA.items || []).filter(i => i && i.n), rows = [], G = new Map(), out = h('div', { 'aria-live': 'polite' }), day = d => fmtDate(d);
+  for (const i of items) { const k = i.f + '|' + i.t; if (!G.has(k)) G.set(k, []); G.get(k).push(i); }
+  const line = i => {
+    const was = sent[key(i)], head = h('div', { class: 'w-main' }, h('strong', { text: `${i.q}× ${i.n}` })), st = t => h('div', { class: 'ask' }, head, h('span', { class: 'muted', text: t }));
+    if (i.s === 'ok') return st('Zugesagt ✓'); if (i.s === 'da') return st('Bei uns, Rückgabe wie vereinbart'); if (i.s !== 'ask') return st('Wird gerade geändert');
+    if (was !== undefined) return st(was === i.q ? 'Ihre Antwort: Ja' : was ? `Ihre Antwort: ${was} von ${i.q}` : 'Ihre Antwort: Nein');
+    const n = h('input', { type: 'number', min: 0, max: i.q, step: 1, inputmode: 'numeric', class: 'qty', 'aria-label': `Zusage für ${i.n}, höchstens ${i.q}` }), yes = btn('Ja', () => set(i.q)), no = btn('Nein', () => set(0)), mark = () => { const v = n.value.trim(); yes.classList.toggle('on', v !== '' && +v === i.q); no.classList.toggle('on', v !== '' && +v === 0); }, set = v => { n.value = String(v); mark(); };
+    n.addEventListener('input', mark); rows.push({ i, n, set }); return h('div', { class: 'ask' }, head, h('div', { class: 'ask-in' }, yes, no, h('label', { class: 'small' }, 'oder nur ', n)));
+  };
+  const parts = [...G.values()].map(l => card(`Abholung ${day(l[0].f)}`, h('p', { class: 'muted', text: `Rückgabe ${day(l[0].t)}` }), l.map(line)));
+  const name = h('input', { autocomplete: 'name', maxlength: 120 }), txt = h('textarea', { rows: 3, maxlength: 3000 }); name.value = mem().name || '';
+  const intro = card('', h('p', { text: rows.length ? 'Bitte sagen Sie uns je Position, ob das klappt. Auch ein Teil hilft uns. Abgeschickt wird erst mit „Antwort senden“.' : items.length ? 'Alles ist beantwortet. Vielen Dank!' : 'Zurzeit ist nichts angefragt.' }), rows.length > 1 ? h('div', { class: 'row' }, btn('Alles zusagen', () => rows.forEach(r => r.set(r.i.q)))) : null, h('p', { class: 'small muted', text: `Stand: ${fmtTs(SHARE.updated_at)}` }));
+  const end = card(rows.length ? 'Antwort senden' : 'Nachricht an uns', field('Ihr Name', name), field(rows.length ? 'Bemerkung (z. B. abweichende Abholzeit)' : 'Ihre Nachricht', txt), h('div', { class: 'row' }, btn(rows.length ? 'Antwort senden' : 'Senden', async e => {
+    try {
+      const a = rows.filter(r => r.n.value.trim() !== '' || r.n.validity.badInput).map(r => ({ r, v: r.n.valueAsNumber })); const bad = a.find(x => !Number.isInteger(x.v) || x.v < 0 || x.v > x.r.i.q); if (bad) { bad.r.n.focus(); throw new Error(`${bad.r.i.n}: Bitte eine Zahl von 0 bis ${bad.r.i.q} eintragen.`); }
+      const t = txt.value.trim().slice(0, 3000); if (!a.length && !t) throw new Error(rows.length ? 'Bitte mindestens eine Position beantworten.' : 'Bitte eine Nachricht eingeben.');
+      const miss = rows.length - a.length; e.target.disabled = true; const who = name.value.trim().slice(0, 120), done = { ...(mem().hire || {}) }; let first = true;
+      for (let k = 0; first || k < a.length; k += 100) { const part = a.slice(k, k + 100); await post('msg', { v: 1, name: who, text: first ? t : '', a: part.map(x => ({ i: x.r.i.i, q: x.r.i.q, f: x.r.i.f, t: x.r.i.t, n: x.v })) }); first = false; for (const x of part) done[key(x.r.i)] = x.v; remember({ hire: done, name: who }); }
+      txt.value = ''; const body = partner(); $('#app').replaceChildren(header(), h('div', { role: 'status', class: 'note ok', id: 'sent', text: miss ? `Danke, Ihre Antwort ist angekommen. ${miss} ${miss === 1 ? 'Position ist' : 'Positionen sind'} noch offen.` : 'Danke, Ihre Antwort ist angekommen.' }), ...body, footer()); window.scrollTo(0, 0);
+    } catch (x) { msg(out, x.message, 'err'); e.target.disabled = false; }
+  }, 'primary')), out, h('p', { class: 'small muted', text: 'Hat sich nach dem Absenden etwas geändert? Schreiben Sie uns hier eine Nachricht.' }));
+  return [intro, ...parts, end];
+}
+
 // ---------- Musikwünsche ----------
 function wishes() {
   const out = h('div', { 'aria-live': 'polite' }), list = h('ol', { class: 'wishes' }), title = h('input', { maxlength: 150, required: true, placeholder: 'z. B. Atemlos durch die Nacht' }), artist = h('input', { maxlength: 150, placeholder: 'z. B. Helene Fischer' }), by = h('input', { maxlength: 60, autocomplete: 'given-name' }), link = h('input', { type: 'url', maxlength: 300, placeholder: 'optional: Spotify-Link' });
@@ -480,7 +507,7 @@ async function start() {
     try { DATA = await unseal(SHARE.data, `share|${ID}`); } catch { throw new Error('Dieser Link ist beschädigt. Bitte den ganzen Link öffnen.'); }
     document.title = [DATA.title, DATA.co && DATA.co.name].filter(Boolean).join(' – ') || CFG.app;
     if (SHOW && SHARE.kind === 'photos') return slideshow();
-    const body = SHARE.kind === 'portal' ? portal() : SHARE.kind === 'wishes' ? wishes() : SHARE.kind === 'photos' ? photos() : SHARE.kind === 'inquiry' ? inquiry() : [];
+    const body = DATA.kind === 'partner' ? partner() : SHARE.kind === 'portal' ? portal() : SHARE.kind === 'wishes' ? wishes() : SHARE.kind === 'photos' ? photos() : SHARE.kind === 'inquiry' ? inquiry() : [];
     main.replaceChildren(header(), ...body, footer());
     document.body.classList.toggle('embed', SHARE.kind === 'inquiry' && window.self !== window.top);
   } catch (e) { main.replaceChildren(h('section', { class: 'card' }, h('h1', { text: 'Link kann nicht geöffnet werden' }), h('p', { text: e.message }))); }
