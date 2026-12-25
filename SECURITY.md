@@ -11,8 +11,8 @@ Hersteller: Stephan Zander, Königspfad 13, 52353 Düren · Website und Updates:
 ## Komponenten
 
 - **App:**
-  - Eine HTML-Datei bzw. installierbare Web-App.
-  - Keine Fremdbibliotheken; strenge CSP.
+  - Eine HTML-Datei bzw. installierbare Web-App. Strenge Inhaltssicherheitsrichtlinie (CSP), keine Skripte von fremden Servern.
+  - Mitgelieferte Fremdkomponenten nur für die Texterkennung beim Einlesen von Ridern und Belegen (werden erst bei Bedarf geladen): pdf.js und tesseract.js. Vollständige Liste mit Versionen und Lizenzen in der Software-Stückliste `sbom.cdx.json`.
   - Verbindungen nur zum Betriebs-Server und, falls eingeschaltet, zur Adresssuche (photon.komoot.io, routing.openstreetmap.de).
 - **Server (Team-Betrieb):**
   - Supabase-Projekt in der EU (PostgreSQL mit Row Level Security). Schema: `server/schema.sql`.
